@@ -138,64 +138,9 @@ when the code is disposable. The skill is knowing which case you're in.
           "It's the set of big, structural decisions about how a codebase is organized and how its parts interact. They're expensive to change later, unlike everyday coding decisions, which are cheap to change.",
       },
       {
-        question: "Does every piece of software have an architecture, even a small script?",
-        answer:
-          "Yes. Even an unstructured script has an implicit structure (e.g., everything in one file, in one order). Architecture as a discipline means making those decisions on purpose, not by accident.",
-      },
-      {
-        question: "How is an architectural decision different from an everyday coding decision?",
-        answer:
-          "An architectural decision is expensive and risky to reverse once other code depends on it (e.g., how modules may talk to each other). A coding decision, like a variable name or one function's implementation, is cheap and low-risk to change.",
-      },
-      {
-        question: "What actually makes an architectural decision 'expensive' to reverse, mechanically?",
-        answer:
-          "How much depends on it. Nothing but its own function depends on a variable name. Every later feature depends on a rule like 'all database access goes through one layer', so undoing it means finding and rewriting every place that assumed it.",
-      },
-      {
         question: "Is software architecture the same thing as choosing a framework or technology stack?",
         answer:
           "No. Picking React or Postgres is a technology choice, often reversible with effort. Architecture is how you organize logic *around* that technology: the boundaries, layers, and data flow. A bad architecture on a great framework is still bad.",
-      },
-      {
-        question: "What's a practical heuristic for telling whether a decision you're about to make is architectural?",
-        answer:
-          "Ask how much would need to change if you reversed it next month. 'Just this function' means a coding decision. 'Every feature that touched this area since' means it's architectural.",
-      },
-      {
-        question: "Is architecture something you decide once at the start of a project and then move on from?",
-        answer:
-          "No. It's an ongoing set of decisions that every pull request reinforces or erodes. A codebase's architecture in year two is the sum of every structural choice along the way, not just the day-one whiteboard.",
-      },
-      {
-        question: "What goes wrong when a team treats architecture as something only senior engineers do?",
-        answer:
-          "Everyone still makes structural decisions daily, like where to put a new module or whether to call another layer directly. If only seniors are expected to think about it, those decisions get made without discipline, and the architecture erodes one convenient shortcut at a time.",
-      },
-      {
-        question: "Can you give an example of over-architecting, and explain why it's a real cost even if the code works?",
-        answer:
-          "Building a plugin system with several abstraction layers for a script that only ever runs one fixed way. It works, but every reader must trace through interfaces and indirection for flexibility the project will never use. That's an ongoing comprehension cost for a benefit that never arrives.",
-      },
-      {
-        question: "Can you give an example of under-architecting, and what symptom would show up in the codebase?",
-        answer:
-          "A growing app where every screen's component queries the database directly. The symptom: one schema change means touching dozens of unrelated UI files, and nobody can predict what a change will break, because no boundary contains the effect.",
-      },
-      {
-        question: "How would you decide whether a two-week prototype needs deliberate architecture?",
-        answer:
-          "Ask whether it will be thrown away or become the real product. If it's truly disposable, layers and boundaries are wasted effort. If it may live on (prototypes often do), make at least the cheapest structural decisions, like keeping concerns separated, from the start.",
-      },
-      {
-        question: "Two teams build the exact same feature with different internal structures. Are both making architectural decisions?",
-        answer:
-          "Yes. Architecture isn't about what the software does (both shipped identical behavior) but how the code is organized to produce it. That structural choice is the architecture, even if users never see it.",
-      },
-      {
-        question: "What's the relationship between architecture and the total cost of a system over its lifetime?",
-        answer:
-          "Architecture sets the cost of every future change, not just the first build. A system built fast with no structure may look cheaper on day one. But if every later feature means understanding and risking the whole codebase, it costs far more over the years than one with deliberate boundaries.",
       },
       {
         question: "Why do boundaries — who's allowed to call whom — matter more than which specific technologies are used?",
@@ -203,24 +148,9 @@ when the code is disposable. The skill is knowing which case you're in.
           "Boundaries control blast radius: how far a change's effect can spread. You can usually swap technologies behind a boundary without touching the rest. Without boundaries, no technology choice will contain a bad change.",
       },
       {
-        question: "How does architecture show up differently in a 200-line script versus a codebase worked on by 50 engineers?",
+        question: "What's the relationship between architecture and the total cost of a system over its lifetime?",
         answer:
-          "In a 200-line script, the architecture may just be the order statements run in. That's implicit and low-stakes, since one person holds it all in their head. With 50 engineers, nobody can hold the whole system, so explicit boundaries and conventions are the only way people can predict where logic lives and change it safely.",
-      },
-      {
-        question: "What's a red flag in a pull request that suggests an architectural decision is being made informally?",
-        answer:
-          "A change that quietly adds a new way for one part to reach into another, like a UI component importing a database client 'just this once'. It looks like a small local fix, but it sets a precedent other changes will copy.",
-      },
-      {
-        question: "If you joined a new team, how would you go about learning the architecture of an existing codebase?",
-        answer:
-          "Look for the real boundaries, not a diagram: which modules are only imported in one direction, where business rules actually live versus where they should, and what a typical feature touches. Reading a few real pull requests often shows the lived architecture faster than any document.",
-      },
-      {
-        question: "Why might a technically correct implementation still represent bad architecture?",
-        answer:
-          "'Correct' only measures whether today's output matches the requirement. Architecture is judged by how well the system absorbs the *next* change. A correct feature built by copy-pasting business logic into five files is bad architecture, because the next change to that logic must be made five times.",
+          "Architecture sets the cost of every future change, not just the first build. A system built fast with no structure may look cheaper on day one. But if every later feature means understanding and risking the whole codebase, it costs far more over the years than one with deliberate boundaries.",
       },
     ],
     relatedTopics: ["separation-of-concerns", "coupling-and-cohesion", "layered-architecture"],

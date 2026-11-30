@@ -7,20 +7,18 @@ export const databasesBeginnerTopics: Topic[] = [
     level: "beginner",
     description: "Software that stores data in an organized shape you can search, filter, and change directly.",
     explanation: `
-Imagine keeping all your app's data in one big text file. To find "all
-orders Amara placed last week," you'd have to read every line yourself,
-every time.
+Keep all your app's data in one big text file, and finding "all orders
+Amara placed last week" means reading every line yourself, every time.
 
-A **database** is software that avoids this. It stores data in organized,
-labeled structures (usually **tables**, which look like spreadsheets). It
-also has its own language for asking questions, like "give me every order
-from Amara, sorted by date." The database does the searching for you, and
-fast, even across millions of records.
+A **database** stores data in organized, labeled structures (usually
+**tables**, which look like spreadsheets) and has its own language for
+questions like "every order from Amara, sorted by date." It does the
+searching for you, fast, even across millions of records.
 
-So you don't just store data in a database. You *query* it.
+You don't just store data in a database. You *query* it.
     `.trim(),
     analogy:
-      "A shoebox of receipts 'stores' your spending, but finding anything means digging through the whole box. A database is a filing cabinet with labeled folders, an index at the front, and a clerk who hands you the folder you ask for in seconds.",
+      "A shoebox of receipts 'stores' your spending, but finding anything means digging through the whole box. A database is a filing cabinet with labeled folders, an index at the front, and a clerk who hands you the folder you ask for.",
     examples: [
       {
         title: "Asking a database a question directly",
@@ -28,10 +26,10 @@ So you don't just store data in a database. You *query* it.
 FROM users
 WHERE signed_up_at > '2026-01-01';`,
         language: "sql",
-        explanation: "A real query, not pseudocode. It asks for every user who signed up after a date, and the database does the searching.",
+        explanation: "A real query. It asks for every user who signed up after a date, and the database does the searching.",
         walkthrough: [
-          { code: "SELECT name, email", explanation: "Which information you want back: just the name and email." },
-          { code: "FROM users", explanation: "Tells the database which table to look in." },
+          { code: "SELECT name, email", explanation: "Which columns you want back." },
+          { code: "FROM users", explanation: "Which table to look in." },
           { code: "WHERE signed_up_at > '2026-01-01';", explanation: "Keeps only the rows that match this condition." },
         ],
       },
@@ -42,18 +40,18 @@ users        (people who use the app)
 orders       (purchases people have made)
 products     (items available to buy)
 reviews      (feedback people left on products)`,
-        explanation: "A real database is usually a collection of related tables that together hold your app's data.",
+        explanation: "A database is usually a collection of related tables that together hold your app's data.",
       },
     ],
     howItWorks: `
-A database runs as its own program (like PostgreSQL, MySQL, or SQLite),
-usually separate from your app. Your app connects to it and sends a query
-written in **SQL** (Structured Query Language). The database works out the
-fastest way to find and return the data you asked for.
+A database runs as its own program (PostgreSQL, MySQL, SQLite), usually
+separate from your app. Your app connects and sends a query written in
+**SQL** (Structured Query Language). The database works out the fastest
+way to find and return the data.
 
-The database knows the data's structure: which columns exist, their types,
-and how tables relate. So it can search, filter, sort, and combine data far
-faster than your own code scanning everything.
+It knows the data's structure (columns, types, how tables relate), so it
+searches, filters, sorts, and combines data far faster than your own code
+scanning everything.
     `.trim(),
     whyItExists: `
 Apps need data that:
@@ -62,45 +60,37 @@ Apps need data that:
 - many users can read and write at once
 - can be searched in ways nobody predicted up front
 
-Plain files struggle with all three. They're slow to search, concurrent
-writes can corrupt them, and each new question needs new one-off code. A
-database solves storage, search, and safe concurrent access together, with
-one standard query language.
+Plain files fail all three: slow to search, corrupted by concurrent
+writes, and each new question needs new one-off code. A database solves
+storage, search, and safe concurrent access together, with one standard
+query language.
     `.trim(),
     whenToUse: `
-Use a database once your data must persist between runs, may be read or
-written by several people or processes at once, or needs searching in ways
-you can't fully predict.
+Once data must persist between runs, may be read or written by several
+people or processes at once, or needs searching in ways you can't predict.
     `.trim(),
     whenNotToUse: `
-For tiny, single-user, throwaway scripts (a quick calculation, a config
-file that never changes), a plain file or in-memory variable is simpler. A
-database there is unnecessary overhead.
+Tiny, single-user, throwaway scripts (a quick calculation, a config file
+that never changes). A plain file or in-memory variable is simpler.
     `.trim(),
     commonMistakes: [
-      "Thinking a database is just 'a place files are stored' instead of a system you query.",
-      "Writing custom search code when the database can already filter and sort for you.",
-      "Treating a spreadsheet file as a database. A spreadsheet has no query language and no safe way for several people to write at once.",
+      "Thinking a database is 'a place files are stored' instead of a system you query.",
+      "Writing custom search code when the database can already filter and sort.",
+      "Treating a spreadsheet file as a database. It has no query language and no safe way for several people to write at once.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "List three questions you might ask about data in a to-do list app (e.g. 'show me all incomplete tasks'). For each, name the data you'd need." },
-      { difficulty: "Medium", prompt: "In your own words, explain why searching a large text file by hand is slower than asking a database." },
+      { difficulty: "Medium", prompt: "Explain why searching a large text file by hand is slower than asking a database." },
       { difficulty: "Hard", prompt: "Describe the tables a simple blog app would need, and a question you'd ask each one." },
     ],
     interviewQuestions: [
-      { question: "What is a database, in plain terms?", answer: "Software that stores data in an organized structure and gives you a query language to search, filter, and change it directly, instead of scanning it by hand." },
-      { question: "Why not just store application data in a plain text file?", answer: "Plain files are slow to search (you scan the whole file every time), can be corrupted when two processes write at once, and need new custom code for every new question. A database solves all three by understanding the data's structure and offering a shared query language." },
-      { question: "What's the difference between a database and a spreadsheet file like Excel?", answer: "A spreadsheet is a single file with no query language and no safe way for several people to write at once. 'Querying' it means filtering or scrolling by hand. A database is running software that understands the data's structure and lets many clients read and write at once through a standard language like SQL." },
-      { question: "What does it mean to *query* a database, as opposed to just reading data from it?", answer: "You describe *what* you want ('every order from Amara, sorted by date') and the database works out *how* to find it. Your code doesn't loop through the data looking for matches." },
-      { question: "Why can a database search millions of rows faster than application code scanning them one by one?", answer: "The database knows the data's structure (types, relationships) and can use indexes to jump to matching rows instead of checking each one. Code looping over raw data has no such shortcut unless it builds one itself." },
+      { question: "What is a database, in plain terms?", answer: "Software that stores data in an organized structure and gives you a query language to search, filter, and change it, instead of scanning it by hand." },
+      { question: "Why not just store application data in a plain text file?", answer: "Plain files are slow to search (you scan the whole file every time), can be corrupted when two processes write at once, and need new code for every new question. A database solves all three by understanding the data's structure and offering a shared query language." },
+      { question: "What's the difference between a database and a spreadsheet file like Excel?", answer: "A spreadsheet is a single file with no query language and no safe way for several people to write at once; 'querying' it means filtering or scrolling by hand. A database is running software that understands the data's structure and lets many clients read and write at once through a language like SQL." },
+      { question: "What does it mean to *query* a database, as opposed to just reading data from it?", answer: "You describe *what* you want ('every order from Amara, sorted by date') and the database works out *how* to find it. Your code doesn't loop through the data." },
       { question: "What is SQL, and why does it matter that so many different databases understand it?", answer: "SQL (Structured Query Language) is a standard language for saying what data you want or how to change it. Most relational databases understand it (with small dialect differences), so your skills and much of your query code carry over between PostgreSQL, MySQL, and SQLite." },
-      { question: "You're building a to-do list app. What kind of data belongs in a database rather than just in application variables?", answer: "Anything that must survive after the app closes and be found later: the tasks, their completed status, due dates. A database keeps data between runs and lets you query it ('show me all incomplete tasks'). An in-memory variable can't." },
-      { question: "A teammate says a small app can just keep all its data in an in-memory array instead of a database. What breaks first as that app grows?", answer: "The data vanishes when the process restarts. Two requests changing the array at once can race and corrupt it. And every new question needs new search code. These are exactly the three problems databases solve." },
-      { question: "What does it mean that a database usually runs as its own separate piece of software from your application?", answer: "Your app connects to the database (often over a network connection, even on the same machine) and sends queries. The database process owns the data files and stores, searches, and protects them, independent of any one app process's lifecycle." },
-      { question: "Why does a plain file struggle when two processes try to write to it at the same time, but a database generally doesn't?", answer: "A plain file has no coordination, so two writes at once can interleave and corrupt it. A database manages concurrent access internally (locking, isolation), so simultaneous writers don't step on each other." },
-      { question: "Is a database the same thing as a table?", answer: "No. A table holds one kind of record (like `users`). A database is the whole system, often a named collection of related tables like `users`, `orders`, and `products`, that you can query together." },
-      { question: "What's the practical risk of writing your own ad-hoc 'search' logic over a JSON file instead of reaching for a real database?", answer: "You slowly rebuild what a database already does well (filtering, sorting, safe concurrent writes) without years of engineering behind it. The result is usually slower, buggier, and harder to extend." },
-      { question: "When would a plain file or an in-memory variable actually be the right choice over a database?", answer: "For a tiny, single-user, throwaway script, like a quick calculation or a config file nobody else writes to. A database earns its keep once data must persist, be shared, or be queried flexibly." },
+      { question: "Is a database the same thing as a table?", answer: "No. A table holds one kind of record (like `users`). A database is the whole system: a named collection of related tables like `users`, `orders`, and `products` you can query together." },
+      { question: "When would a plain file or an in-memory variable actually be the right choice over a database?", answer: "A tiny, single-user, throwaway script: a quick calculation or a config file nobody else writes to. A database earns its keep once data must persist, be shared, or be queried flexibly." },
     ],
     relatedTopics: ["tables-rows-columns", "basic-sql-queries"],
     keywords: ["database", "SQL", "data storage", "query"],
@@ -111,19 +101,19 @@ database there is unnecessary overhead.
     level: "beginner",
     description: "The spreadsheet-like grid that relational databases use to organize data.",
     explanation: `
-In a **relational database**, data lives in **tables**, and each table
-looks like a spreadsheet.
+In a **relational database**, data lives in **tables**, each shaped like
+a spreadsheet.
 
-- **Columns** define what information is tracked (like \`name\`, \`email\`,
-\`age\`) and what type of data each holds.
+- **Columns** define what is tracked (\`name\`, \`email\`, \`age\`) and the
+type of each value.
 - **Rows** are individual records: one user, one order, one product.
 
-Every row has a value for every column (or the value is explicitly left
-empty). A \`users\` table with columns \`id\`, \`name\`, and \`email\` might have
-one row per person who signed up.
+Every row has a value for every column (or is explicitly left empty). A
+\`users\` table with columns \`id\`, \`name\`, and \`email\` has one row per
+person who signed up.
     `.trim(),
     analogy:
-      "A table is like a class attendance sheet. The columns are the headers across the top (name, student ID, grade), and each row is one student's details filled into those columns.",
+      "A table is a class attendance sheet. The columns are the headers across the top (name, student ID, grade); each row is one student's details.",
     examples: [
       {
         title: "A users table",
@@ -134,13 +124,13 @@ one row per person who signed up.
   age INTEGER
 );`,
         language: "sql",
-        explanation: "This defines the table's shape: every row will have exactly these four columns, each holding a specific kind of value.",
+        explanation: "Defines the table's shape: every row has exactly these four columns, each holding a specific kind of value.",
         walkthrough: [
-          { code: "CREATE TABLE users (", explanation: "Starts the definition of a new table named users." },
-          { code: "id INTEGER,", explanation: "A column named id that will always hold a whole number." },
-          { code: "name TEXT,", explanation: "A column named name that will hold text." },
-          { code: "email TEXT,", explanation: "A column named email, also text." },
-          { code: "age INTEGER", explanation: "A column named age, another whole number." },
+          { code: "CREATE TABLE users (", explanation: "Starts a new table named users." },
+          { code: "id INTEGER,", explanation: "A column id that always holds a whole number." },
+          { code: "name TEXT,", explanation: "A column name that holds text." },
+          { code: "email TEXT,", explanation: "A column email, also text." },
+          { code: "age INTEGER", explanation: "A column age, another whole number." },
           { code: ");", explanation: "Closes the table definition." },
         ],
       },
@@ -151,71 +141,68 @@ one row per person who signed up.
 1  | Amara   | amara@example.com   | 29
 2  | Kenji   | kenji@example.com   | 34
 3  | Priya   | priya@example.com   | 41`,
-        explanation: "Each row is one complete record, lined up under the same columns the table defines.",
+        explanation: "Each row is one complete record under the columns the table defines.",
       },
     ],
     howItWorks: `
-When a table is created, its designer picks the columns up front: their
-names and the type of value each holds (text, integer, date, and so on).
-After that, every row must fit that shape: one value per column, of the
-right type.
+The table's designer picks the columns up front: names and the type each
+holds (text, integer, date, and so on). After that, every row must fit:
+one value per column, of the right type.
 
 The database stores rows efficiently on disk and tracks the table's
-structure (its **schema**), so it always knows what a row should look
-like.
+structure (its **schema**), so it always knows what a row looks like.
     `.trim(),
     whyItExists: `
-Giving every row the same shape lets the database reason about data
-reliably. It always knows that, in \`users\`, column 3 is an email and is
-text, without checking each row. That consistency is what makes fast,
-predictable queries possible.
+Same shape for every row means the database always knows that, in
+\`users\`, column 3 is an email and is text, without checking each row.
+That consistency makes fast, predictable queries possible.
     `.trim(),
     whenToUse: `
-Use rows and columns when your data is many similar records with the same
-fields: users, orders, products, log entries. That covers most app data.
+Many similar records with the same fields: users, orders, products, log
+entries. That covers most app data.
     `.trim(),
     whenNotToUse: `
-If every record has a different, unpredictable set of fields, fixed columns
-get awkward. A flexible, document-style structure (used by some NoSQL
+When every record has a different, unpredictable set of fields, fixed
+columns get awkward. A document-style structure (used by some NoSQL
 databases) may fit better.
     `.trim(),
     commonMistakes: [
       "Mixing up columns and rows. A column is a field shared by all records; a row is one record.",
-      "Cramming several unrelated pieces of information into one column instead of giving each its own column.",
-      "Assuming every row must look identical in the raw file. The database, not the disk layout, guarantees the row shape.",
+      "Cramming several unrelated pieces of information into one column.",
+      "Assuming every row looks identical in the raw file. The database, not the disk layout, guarantees the row shape.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Design the columns for a 'books' table in a personal library app. List each column name and the kind of value it holds." },
-      { difficulty: "Medium", prompt: "Write three example rows (as a small text table) that fit your 'books' table from the previous exercise." },
-      { difficulty: "Hard", prompt: "Explain why one combined 'first name and last name' column is usually worse than two separate columns." },
+      { difficulty: "Medium", prompt: "Write three example rows (as a small text table) that fit your 'books' table." },
+      { difficulty: "Hard", prompt: "Explain why one combined 'first name and last name' column is usually worse than two columns." },
     ],
     interviewQuestions: [
       { question: "What is the difference between a row and a column in a database table?", answer: "A column is one field shared by every record (like email). A row is one record, with a value for each column." },
-      { question: "What is a table's schema?", answer: "The definition of a table's structure: its columns and the type of data each holds." },
-      { question: "Why does every row in a table need to follow the same set of columns?", answer: "So the database can read and search every row the same way. That's what makes queries fast and predictable." },
+      { question: "What is a table's schema?", answer: "The definition of a table's structure: its columns and the type each holds." },
+      { question: "Why does every row in a table need to follow the same set of columns?", answer: "So the database can read and search every row the same way. That makes queries fast and predictable." },
       { question: "What does it mean for a column to hold `NULL`, versus an empty string or the number 0?", answer: "`NULL` means 'no value, unknown, or not applicable'. It's a distinct marker, not an empty string (a real, zero-length text value) or 0 (a real number). Comparisons and calculations treat `NULL` specially." },
-      { question: "Why would you mark a column `NOT NULL`?", answer: "So the database rejects any row without a real value there. Every row is guaranteed a value, instead of relying on app code to remember to set it." },
-      { question: "If a column has no `NOT NULL` constraint, what happens if an INSERT statement omits it?", answer: "The database stores `NULL` there (or the column's `DEFAULT` value, if one is defined). No error is raised." },
-      { question: "What's the difference between a column's `DEFAULT` value and simply allowing `NULL`?", answer: "`DEFAULT` fills in a real value automatically when none is given, so the column still holds actual data. Allowing `NULL` lets 'no value' be stored. A column can have neither, either, or (less commonly) both." },
+      { question: "Why would you mark a column `NOT NULL`?", answer: "So the database rejects any row without a real value there, instead of relying on app code to remember to set it." },
+      { question: "If a column has no `NOT NULL` constraint, what happens if an INSERT statement omits it?", answer: "The database stores `NULL` (or the column's `DEFAULT`, if defined). No error." },
+      { question: "What's the difference between a column's `DEFAULT` value and simply allowing `NULL`?", answer: "`DEFAULT` fills in a real value when none is given. Allowing `NULL` lets 'no value' be stored. A column can have neither, either, or (less commonly) both." },
       { question: "Why is storing money as an integer number of cents safer than storing it as a floating-point number of dollars?", answer: "Binary floating point can't represent many decimal fractions exactly, so 0.10 + 0.20 may not be exactly 0.30. A whole number of cents has no fraction to round wrongly." },
-      { question: "Why does declaring `age` as `INTEGER` instead of `TEXT` matter, beyond just being 'a number'?", answer: "The database can then reject non-numeric values, compare and sort numerically instead of character by character, and run math like `age + 1` without converting first." },
-      { question: "What would go wrong if `age` were stored as `TEXT` instead of `INTEGER`?", answer: "Sorting would go character by character, so '9' sorts after '10' and '80' (because '1' comes before '9'). Math like `age + 1` wouldn't work reliably without converting first." },
-      { question: "What breaks if you cram multiple unrelated pieces of information into one column, like a single text value holding a name, age, and city together?", answer: "The database allows it (it's just text), but you can no longer filter, sort, or update one piece on its own. Any query that needs just the age or city must first parse the value apart." },
-      { question: "Why is splitting 'first name' and 'last name' into two separate columns usually better than one combined column?", answer: "You can sort, search, and format by either part (say, alphabetize by last name) without parsing a combined string. Parsing gets error-prone with multi-part names, prefixes, or suffixes." },
-      { question: "Can you add a new column to a table that already has rows in it? What happens to those existing rows for the new column?", answer: "Yes, with `ALTER TABLE ... ADD COLUMN`. Existing rows get `NULL` (or the column's `DEFAULT`, if set), since there's no way to know what value they should have had." },
-      { question: "Why can't two rows in the same table have a different set of columns?", answer: "The schema fixes the columns for the whole table. So the database and every query can rely on a column meaning the same thing in every row." },
-      { question: "What's a practical downside of making too many columns on a table nullable 'just in case'?", answer: "A `NULL` becomes ambiguous: 'doesn't apply' or 'nobody set it'? Every query on that column must also handle `NULL`, adding complexity and bugs across the app." },
-      { question: "Give an example where `NULL` in a column is the correct design choice rather than a mistake.", answer: "`middle_name` being `NULL` for someone with no middle name is fine; it really doesn't apply. Compare an `email` column that should be `NOT NULL` and is left empty by accident, which should never be allowed." },
+      { question: "Why does declaring `age` as `INTEGER` instead of `TEXT` matter, beyond just being 'a number'?", answer: "The database can reject non-numeric values, compare and sort numerically instead of character by character, and run math like `age + 1` without converting." },
+      { question: "What would go wrong if `age` were stored as `TEXT` instead of `INTEGER`?", answer: "Sorting goes character by character, so '9' sorts after '10' and '80' ('1' comes before '9'). Math like `age + 1` doesn't work reliably without converting." },
+      { question: "What breaks if you cram multiple unrelated pieces of information into one column, like a single text value holding a name, age, and city together?", answer: "The database allows it (it's just text), but you can't filter, sort, or update one piece on its own. Any query needing just the age or city must parse the value apart first." },
+      { question: "Why is splitting 'first name' and 'last name' into two separate columns usually better than one combined column?", answer: "You can sort, search, and format by either part (alphabetize by last name) without parsing a combined string. Parsing is error-prone with multi-part names, prefixes, or suffixes." },
+      { question: "Can you add a new column to a table that already has rows in it? What happens to those existing rows for the new column?", answer: "Yes, with `ALTER TABLE ... ADD COLUMN`. Existing rows get `NULL` (or the column's `DEFAULT`, if set), since nobody knows what value they should have had." },
+      { question: "Why can't two rows in the same table have a different set of columns?", answer: "The schema fixes the columns for the whole table, so the database and every query can rely on a column meaning the same thing in every row." },
+      { question: "What's a practical downside of making too many columns on a table nullable 'just in case'?", answer: "`NULL` becomes ambiguous: 'doesn't apply' or 'nobody set it'? Every query on that column must handle `NULL`, adding complexity and bugs." },
+      { question: "Give an example where `NULL` in a column is the correct design choice rather than a mistake.", answer: "`middle_name` being `NULL` for someone with no middle name; it really doesn't apply. Compare an `email` column that should be `NOT NULL` and is left empty by accident." },
       { question: "Does `WHERE middle_name = ''` match rows where `middle_name` was never set (is `NULL`)?", answer: "No. An empty string is a real, zero-length value, not `NULL`. A `NULL` row won't match `= ''`, or even `= NULL`. You need `IS NULL`." },
-      { question: "What does it mean that a table's schema is decided 'up front,' and who typically decides it?", answer: "Before any data goes in, the table's designer chooses its columns, names, and types with `CREATE TABLE`. Every row must then fit that shape, though the schema can still change later with commands like `ALTER TABLE`." },
-      { question: "Why might a flexible, document-style structure fit better than fixed columns for some data?", answer: "When each record has a different, unpredictable set of fields, fixed columns lead to lots of unused `NULL` columns or awkward workarounds. A document model lets each record carry only the fields it needs." },
-      { question: "In `CREATE TABLE users (id INTEGER, name TEXT, email TEXT, age INTEGER);`, does the order the columns are declared in matter for storing or querying data?", answer: "Not for meaning. Every clause (`SELECT`, `WHERE`, `SET`, and so on) refers to columns by name, so order is mostly about readability. It does matter for `INSERT ... VALUES` with no column list, which matches values by position." },
-      { question: "Are `age = NULL` and `age = 0` the same thing for a row?", answer: "No. `0` is a known value: the age really is zero. `NULL` means the age is unknown or never recorded. Treating them as the same implies you know something you don't." },
-      { question: "Why does the database, rather than the raw disk layout, guarantee that every row matches the declared columns?", answer: "The engine stores rows however is efficient (variable-length encoding, compression, and so on), so rows don't need identical bytes on disk. The guarantee that every row has a value for every column comes from the schema the engine enforces." },
-      { question: "What's the risk of designing a `tags` column that holds a comma-separated list of values?", answer: "You can't easily filter for 'rows with tag X' using a simple, index-friendly condition. You can't enforce uniqueness or consistent formatting inside the string. Every query has to split it apart first. Use a related table (or an array/JSON type, if supported) instead." },
-      { question: "Why does storing a date in a proper `DATE` or `TIMESTAMP` type matter, rather than storing it as `TEXT`?", answer: "A real date type lets the database check that the value is a real calendar date, compare and range-filter dates correctly regardless of format, and use date functions like extracting the year. With `TEXT`, correctness depends on consistent formatting, and nothing stops an invalid value like '13/45/2026'." },
-      { question: "Does every database have a native `BOOLEAN` type?", answer: "No. SQLite, for example, has no separate boolean storage type and stores true/false as the integers 1 and 0. It still acts like a boolean in queries, but the storage differs by database." },
-      { question: "What is a `CHECK` constraint, and how does it relate to schema design?", answer: "A rule on a column or table that the database enforces on every insert or update, beyond type and nullability. For example, `CHECK (age >= 0)` rejects negative ages. This puts a basic business rule in the schema instead of relying on all app code to validate it." },
+      { question: "What does it mean that a table's schema is decided 'up front,' and who typically decides it?", answer: "Before any data goes in, the table's designer chooses columns, names, and types with `CREATE TABLE`. Every row must then fit, though the schema can change later with `ALTER TABLE`." },
+      { question: "Why might a flexible, document-style structure fit better than fixed columns for some data?", answer: "When each record has a different, unpredictable set of fields, fixed columns mean lots of unused `NULL` columns or awkward workarounds. A document model lets each record carry only the fields it needs." },
+      { question: "In `CREATE TABLE users (id INTEGER, name TEXT, email TEXT, age INTEGER);`, does the order the columns are declared in matter for storing or querying data?", answer: "Not for meaning. Every clause (`SELECT`, `WHERE`, `SET`, and so on) refers to columns by name. It does matter for `INSERT ... VALUES` with no column list, which matches values by position." },
+      { question: "Are `age = NULL` and `age = 0` the same thing for a row?", answer: "No. `0` is a known value: the age really is zero. `NULL` means unknown or never recorded. Treating them as the same claims knowledge you don't have." },
+      { question: "Why does the database, rather than the raw disk layout, guarantee that every row matches the declared columns?", answer: "The engine stores rows however is efficient (variable-length encoding, compression), so rows don't need identical bytes on disk. The guarantee comes from the schema the engine enforces." },
+      { question: "What's the risk of designing a `tags` column that holds a comma-separated list of values?", answer: "You can't filter for 'rows with tag X' with a simple, index-friendly condition, can't enforce uniqueness or consistent formatting inside the string, and every query must split it apart first. Use a related table (or an array/JSON type, if supported)." },
+      { question: "Why does storing a date in a proper `DATE` or `TIMESTAMP` type matter, rather than storing it as `TEXT`?", answer: "A date type checks the value is a real calendar date, compares and range-filters correctly regardless of format, and supports date functions like extracting the year. With `TEXT`, correctness depends on consistent formatting, and nothing stops '13/45/2026'." },
+      { question: "Does every database have a native `BOOLEAN` type?", answer: "No. SQLite has no separate boolean storage type and stores true/false as the integers 1 and 0. It still acts like a boolean in queries, but storage differs by database." },
+      { question: "What is a `CHECK` constraint, and how does it relate to schema design?", answer: "A rule on a column or table enforced on every insert or update, beyond type and nullability. `CHECK (age >= 0)` rejects negative ages. It puts a basic business rule in the schema instead of relying on all app code to validate it." },
     ],
     prerequisites: ["what-is-a-database"],
     relatedTopics: ["what-is-a-database", "primary-and-foreign-keys", "basic-sql-queries"],
@@ -228,17 +215,17 @@ databases) may fit better.
     description: "How a database identifies one exact row, and how rows in different tables point to each other.",
     explanation: `
 If two customers are both named "Sam Lee," how does the database tell them
-apart? It needs a column whose value is unique for every row. That column
-is the **primary key**, usually an auto-generated \`id\` number.
+apart? It needs a column whose value is unique per row: the **primary
+key**, usually an auto-generated \`id\` number.
 
-Once every row has a unique id, tables can *reference* each other. An
-\`orders\` table doesn't copy the user's name and email into every order. It
-stores the user's \`id\` in a column like \`user_id\`. That column is a
-**foreign key**: it points to a primary key in another table, linking the
-rows without duplicating data.
+With unique ids, tables can *reference* each other. An \`orders\` table
+doesn't copy the user's name and email into every order. It stores the
+user's \`id\` in a column like \`user_id\`. That's a **foreign key**: it
+points to a primary key in another table, linking rows without
+duplicating data.
     `.trim(),
     analogy:
-      "A primary key is like a student ID number: no two students share one, even with the same name. A foreign key is like writing that ID on a library checkout card instead of the student's full name and address. It points back to the one record that has all the details.",
+      "A primary key is a student ID number: no two students share one, even with the same name. A foreign key is writing that ID on a library checkout card instead of the student's full name and address. It points back to the one record with all the details.",
     examples: [
       {
         title: "A primary key",
@@ -248,10 +235,10 @@ rows without duplicating data.
   email TEXT
 );`,
         language: "sql",
-        explanation: "PRIMARY KEY tells the database that id uniquely identifies each row. It won't allow two rows with the same id.",
+        explanation: "PRIMARY KEY means id uniquely identifies each row. Two rows with the same id are not allowed.",
         walkthrough: [
-          { code: "CREATE TABLE users (", explanation: "Begins the users table definition." },
-          { code: "id INTEGER PRIMARY KEY,", explanation: "Uniquely identifies each row. Inserting a duplicate id is rejected." },
+          { code: "CREATE TABLE users (", explanation: "Begins the users table." },
+          { code: "id INTEGER PRIMARY KEY,", explanation: "Uniquely identifies each row. A duplicate id is rejected." },
           { code: "name TEXT,", explanation: "A regular column, not required to be unique." },
           { code: "email TEXT", explanation: "Another regular column." },
           { code: ");", explanation: "Closes the definition." },
@@ -275,17 +262,17 @@ rows without duplicating data.
       },
     ],
     howItWorks: `
-The database enforces a primary key itself. It refuses any insert or
-update that would duplicate a value in that column. Most tables use an
+The database enforces the primary key: it refuses any insert or update
+that would duplicate a value in that column. Most tables use an
 auto-incrementing integer id, since it's unique and never changes.
 
 A foreign key is a regular column whose values should match a primary key
 in another table. Many databases enforce this too, refusing an order whose
-user_id doesn't exist in users. That keeps the two tables consistent.
+user_id doesn't exist in users.
     `.trim(),
     whyItExists: `
-Without a unique id, you couldn't safely update or delete "this one
-record." You might match several similar rows by accident.
+Without a unique id, you can't safely update or delete "this one record."
+You might match several similar rows by accident.
 
 Without foreign keys, you'd copy full details (name, email, address) into
 every related table. That wastes space and becomes a mess as soon as the
@@ -294,55 +281,55 @@ copied data changes.
     whenToUse: `
 Give almost every table a primary key. It's the basis for updating,
 deleting, and linking specific rows. Add a foreign key whenever a row
-"belongs to" or references a row in another table, like an order belonging
-to a user.
+"belongs to" or references a row in another table, like an order to a
+user.
     `.trim(),
     whenNotToUse: `
-There's rarely a reason to skip a primary key on a real table. You can
-skip foreign keys for small, throwaway, or deliberately denormalized
-datasets where the tables don't need to stay in sync.
+Rarely skip a primary key on a real table. Foreign keys can be skipped for
+small, throwaway, or deliberately denormalized datasets where tables don't
+need to stay in sync.
     `.trim(),
     commonMistakes: [
-      "Using a real-world value like an email as the primary key, which breaks when a user changes their email.",
-      "Skipping the foreign key column and copying a related row's full details everywhere instead.",
+      "Using a real-world value like an email as the primary key. It breaks when the user changes their email.",
+      "Skipping the foreign key column and copying a related row's full details everywhere.",
       "Thinking a foreign key keeps data in sync on its own. It only links rows; queries still need a join to show combined data.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Explain why an auto-incrementing id is usually a better primary key than a person's name." },
-      { difficulty: "Medium", prompt: "Design a 'comments' table that belongs to both a 'posts' table and a 'users' table (who wrote it, and on which post). Name the foreign key columns you'd add." },
-      { difficulty: "Hard", prompt: "Describe what could go wrong if you inserted a comment whose user_id doesn't match any real user." },
+      { difficulty: "Medium", prompt: "Design a 'comments' table that belongs to both a 'posts' table and a 'users' table (who wrote it, on which post). Name the foreign key columns you'd add." },
+      { difficulty: "Hard", prompt: "Describe what could go wrong if you inserted a comment whose user_id matches no real user." },
     ],
     interviewQuestions: [
-      { question: "What is a primary key?", answer: "A column (or set of columns) whose value uniquely identifies each row in a table, enforced by the database to never have duplicates." },
-      { question: "What is a foreign key?", answer: "A column in one table that stores the primary key value of a row in another table, creating a link between the two without duplicating data." },
-      { question: "Why use a generated id instead of a real-world value like an email as a primary key?", answer: "Real-world values can change over time (like an email being updated), which breaks anything referencing it; a generated id never changes." },
-      { question: "What is a composite primary key?", answer: "A primary key made of several columns together. The combination must be unique, even though no single column is. For example, `order_items` could use `(order_id, product_id)`, so a product appears only once per order." },
-      { question: "When would you reach for a composite primary key instead of a single auto-incrementing id column?", answer: "When a row is fully defined by a combination of foreign keys and nothing else needs to identify it. The classic case is a join table, like `order_items` linking `orders` and `products`, where 'this order plus this product' is the row." },
-      { question: "Must a foreign key always reference the other table's primary key specifically?", answer: "No. It can reference any column that's guaranteed unique (usually via a `UNIQUE` constraint). Referencing the primary key is just the most common and simplest case." },
+      { question: "What is a primary key?", answer: "A column (or set of columns) whose value uniquely identifies each row. The database enforces that it never has duplicates." },
+      { question: "What is a foreign key?", answer: "A column that stores the primary key value of a row in another table, linking the two without duplicating data." },
+      { question: "Why use a generated id instead of a real-world value like an email as a primary key?", answer: "Real-world values can change (an email gets updated), which breaks anything referencing them. A generated id never changes." },
+      { question: "What is a composite primary key?", answer: "A primary key made of several columns. The combination must be unique, even though no single column is. `order_items` could use `(order_id, product_id)`, so a product appears only once per order." },
+      { question: "When would you reach for a composite primary key instead of a single auto-incrementing id column?", answer: "When a row is fully defined by a combination of foreign keys. The classic case is a join table like `order_items` linking `orders` and `products`, where 'this order plus this product' is the row." },
+      { question: "Must a foreign key always reference the other table's primary key specifically?", answer: "No. It can reference any column guaranteed unique (usually via a `UNIQUE` constraint). The primary key is just the most common and simplest case." },
       { question: "What is referential integrity, in plain terms?", answer: "The guarantee that every foreign key value matches a real row in the table it references. No order can point at a `user_id` that doesn't exist." },
-      { question: "If a foreign key constraint is enforced, what happens when you try to insert a row whose foreign key value doesn't exist in the referenced table?", answer: "The database rejects the insert with a constraint violation error. It won't store a row pointing at a missing record." },
-      { question: "What does `ON DELETE CASCADE` do on a foreign key?", answer: "When the referenced row (say, a user) is deleted, the database also deletes every row that references it (that user's orders), instead of leaving them pointing at nothing." },
-      { question: "What does `ON DELETE SET NULL` do, and what does it require of the foreign key column?", answer: "When the referenced row is deleted, referencing rows keep existing but their foreign key is set to `NULL`. The foreign key column must therefore allow `NULL`." },
-      { question: "What does `ON DELETE RESTRICT` (or the default `NO ACTION` in many databases) do?", answer: "It blocks the delete. The database won't delete the referenced row while any other row still references it, so you must deal with those references first." },
+      { question: "If a foreign key constraint is enforced, what happens when you try to insert a row whose foreign key value doesn't exist in the referenced table?", answer: "The database rejects the insert with a constraint violation error." },
+      { question: "What does `ON DELETE CASCADE` do on a foreign key?", answer: "When the referenced row (a user) is deleted, the database also deletes every row referencing it (that user's orders), instead of leaving them pointing at nothing." },
+      { question: "What does `ON DELETE SET NULL` do, and what does it require of the foreign key column?", answer: "When the referenced row is deleted, referencing rows stay but their foreign key becomes `NULL`. So the column must allow `NULL`." },
+      { question: "What does `ON DELETE RESTRICT` (or the default `NO ACTION` in many databases) do?", answer: "Blocks the delete while any row still references the target. You must deal with those references first." },
       { question: "Running `DELETE FROM users WHERE id = 1;` fails with a foreign key constraint violation. What's the most likely cause?", answer: "A row in another table (like `orders`) still points at that user, and the foreign key uses `RESTRICT`/`NO ACTION` (a common default) rather than `CASCADE` or `SET NULL`. The database refuses to leave the reference dangling." },
-      { question: "Between `ON DELETE CASCADE` and `ON DELETE RESTRICT`, which is generally the safer default, and why?", answer: "`RESTRICT`. It forces you to decide what happens to dependent rows, instead of silently deleting a possibly large chain of related data. `CASCADE` is powerful but can remove far more than expected when relationships run deep." },
-      { question: "Can a primary key column contain `NULL`?", answer: "No. A primary key means both unique and `NOT NULL`. A `NULL` can't reliably identify a row, and one `NULL` isn't even equal to another." },
-      { question: "Can a foreign key column contain `NULL`, and what does that mean?", answer: "Yes, unless it's also marked `NOT NULL`. A `NULL` foreign key usually means 'no reference right now', like an order with no assigned sales rep. It's an optional relationship, not a broken one." },
+      { question: "Between `ON DELETE CASCADE` and `ON DELETE RESTRICT`, which is generally the safer default, and why?", answer: "`RESTRICT`. It forces you to decide what happens to dependent rows, instead of silently deleting a possibly large chain of related data. `CASCADE` can remove far more than expected when relationships run deep." },
+      { question: "Can a primary key column contain `NULL`?", answer: "No. A primary key is both unique and `NOT NULL`. `NULL` can't identify a row, and one `NULL` isn't even equal to another." },
+      { question: "Can a foreign key column contain `NULL`, and what does that mean?", answer: "Yes, unless also marked `NOT NULL`. A `NULL` foreign key means 'no reference right now', like an order with no assigned sales rep. An optional relationship, not a broken one." },
       { question: "What is the difference between a natural key and a surrogate key?", answer: "A natural key is a real-world value already unique to the row, like a national ID or email. A surrogate key is an artificial value the database generates just to identify the row, like an auto-incrementing id, with no meaning outside the database." },
-      { question: "What's a downside of using a natural key like an email as a primary key, beyond the fact that emails can change?", answer: "Natural keys are often longer or more complex than an integer, so they're slower to index and join on. That cost spreads to every table that uses them as a foreign key." },
-      { question: "Can a table have more than one column, or combination of columns, that could each serve as a unique identifier? What are those called?", answer: "Yes. Each is a candidate key. The table picks one as its primary key; the others can still be enforced with `UNIQUE` constraints." },
-      { question: "What's the difference between a `UNIQUE` constraint and a `PRIMARY KEY` constraint?", answer: "Both enforce uniqueness, but a table has only one primary key and can have many `UNIQUE` constraints. Unlike a primary key, a `UNIQUE` column can usually hold `NULL`, often more than once in most databases, since `NULL` never equals another `NULL`." },
-      { question: "What happens if you try to insert a row whose primary key value already exists in the table?", answer: "The database rejects it with a uniqueness violation error. It never silently overwrites or duplicates the existing row." },
-      { question: "Design a `comments` table that belongs to both a `posts` table and a `users` table. What foreign key columns would it need?", answer: "Two foreign keys: `post_id INTEGER REFERENCES posts(id)` for the post, and `user_id INTEGER REFERENCES users(id)` for the author, plus its own primary key, `id`." },
-      { question: "What is a self-referencing foreign key? Give an example.", answer: "A foreign key that references the primary key of its own table. For example, `employees` with `manager_id INTEGER REFERENCES employees(id)`, where a manager is just another employee row." },
-      { question: "Given `orders(id PK, user_id FK -> users.id ON DELETE CASCADE)`, what happens to a user's orders if that user's row is deleted?", answer: "All orders whose `user_id` points at that user are deleted too, because of `ON DELETE CASCADE`." },
-      { question: "Given `orders(id PK, assigned_rep_id FK -> employees.id ON DELETE SET NULL)`, what happens to an order if the employee assigned to it is deleted?", answer: "The order stays, but its `assigned_rep_id` is set to `NULL`, so it's now unassigned." },
-      { question: "Does adding a foreign key column automatically combine that table's data with the referenced table's data in query results?", answer: "No. A foreign key only creates (and optionally enforces) the link. To see data from both tables in one result, you still write a `JOIN`." },
-      { question: "Why does inserting an order with a `user_id` that doesn't correspond to any real user cause problems, even without an actively enforced foreign key constraint?", answer: "Queries joining orders to users find nothing for that row, reports can silently undercount it, and later nobody can tell whether it's a typo or an intentionally orphaned record. Referential integrity exists to prevent exactly this." },
-      { question: "In a composite primary key like `(order_id, product_id)`, does the order the two columns are listed in change what's enforced?", answer: "No. The combination must be unique either way. But column order can affect which queries can use the underlying index efficiently." },
-      { question: "Is it valid, from the database's point of view, to create a table with no primary key at all?", answer: "Most databases allow it, but it's rarely wise. Without one, there's no guaranteed way to target, update, or delete one specific row, and other tables can't cleanly reference it." },
-      { question: "What's the practical difference between a column that's `NOT NULL` and `UNIQUE` versus that same column being declared `PRIMARY KEY`?", answer: "`NOT NULL` plus `UNIQUE` enforces the same two rules as a primary key. But a table has only one primary key, marking the main identifier other tables should reference, while it can have many `NOT NULL` `UNIQUE` columns." },
-      { question: "If `orders` has `ON DELETE CASCADE` back to `users`, and `order_items` has `ON DELETE CASCADE` back to `orders`, what happens when a single user row is deleted?", answer: "The user's orders are deleted, and each of those deletes removes that order's order_items. One delete can ripple through several tables when `CASCADE` is chained, which is why `RESTRICT` is often the preferred default." },
+      { question: "What's a downside of using a natural key like an email as a primary key, beyond the fact that emails can change?", answer: "Natural keys are often longer or more complex than an integer, so they're slower to index and join on. That cost spreads to every table using them as a foreign key." },
+      { question: "Can a table have more than one column, or combination of columns, that could each serve as a unique identifier? What are those called?", answer: "Yes. Each is a candidate key. One becomes the primary key; the others can still be enforced with `UNIQUE` constraints." },
+      { question: "What's the difference between a `UNIQUE` constraint and a `PRIMARY KEY` constraint?", answer: "Both enforce uniqueness, but a table has one primary key and can have many `UNIQUE` constraints. A `UNIQUE` column can usually hold `NULL`, often more than once in most databases, since `NULL` never equals another `NULL`." },
+      { question: "What happens if you try to insert a row whose primary key value already exists in the table?", answer: "The database rejects it with a uniqueness violation error. It never silently overwrites or duplicates the row." },
+      { question: "Design a `comments` table that belongs to both a `posts` table and a `users` table. What foreign key columns would it need?", answer: "`post_id INTEGER REFERENCES posts(id)` for the post and `user_id INTEGER REFERENCES users(id)` for the author, plus its own primary key, `id`." },
+      { question: "What is a self-referencing foreign key? Give an example.", answer: "A foreign key referencing the primary key of its own table. `employees` with `manager_id INTEGER REFERENCES employees(id)`, where a manager is just another employee row." },
+      { question: "Given `orders(id PK, user_id FK -> users.id ON DELETE CASCADE)`, what happens to a user's orders if that user's row is deleted?", answer: "All orders whose `user_id` points at that user are deleted too." },
+      { question: "Given `orders(id PK, assigned_rep_id FK -> employees.id ON DELETE SET NULL)`, what happens to an order if the employee assigned to it is deleted?", answer: "The order stays, but its `assigned_rep_id` becomes `NULL`: unassigned." },
+      { question: "Does adding a foreign key column automatically combine that table's data with the referenced table's data in query results?", answer: "No. A foreign key only creates (and optionally enforces) the link. To see both tables in one result, you still write a `JOIN`." },
+      { question: "Why does inserting an order with a `user_id` that doesn't correspond to any real user cause problems, even without an actively enforced foreign key constraint?", answer: "Joins from orders to users find nothing for that row, reports silently undercount it, and later nobody can tell whether it's a typo or an intentionally orphaned record. Referential integrity prevents exactly this." },
+      { question: "In a composite primary key like `(order_id, product_id)`, does the order the two columns are listed in change what's enforced?", answer: "No. The combination must be unique either way. But column order affects which queries can use the underlying index efficiently." },
+      { question: "Is it valid, from the database's point of view, to create a table with no primary key at all?", answer: "Most databases allow it, but it's rarely wise. There's no guaranteed way to target, update, or delete one specific row, and other tables can't cleanly reference it." },
+      { question: "What's the practical difference between a column that's `NOT NULL` and `UNIQUE` versus that same column being declared `PRIMARY KEY`?", answer: "`NOT NULL` plus `UNIQUE` enforces the same two rules. But a table has only one primary key, marking the main identifier other tables should reference, while it can have many `NOT NULL` `UNIQUE` columns." },
+      { question: "If `orders` has `ON DELETE CASCADE` back to `users`, and `order_items` has `ON DELETE CASCADE` back to `orders`, what happens when a single user row is deleted?", answer: "The user's orders are deleted, and each of those deletes removes that order's order_items. Chained `CASCADE` lets one delete ripple through several tables, which is why `RESTRICT` is often the preferred default." },
     ],
     prerequisites: ["tables-rows-columns"],
     relatedTopics: ["tables-rows-columns", "basic-sql-queries", "joins", "normalization"],

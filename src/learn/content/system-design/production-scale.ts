@@ -7,30 +7,28 @@ export const systemDesignProductionTopics: Topic[] = [
     level: "advanced",
     description: "Tiny, fast structures that answer 'have I seen this?' or 'how many?' approximately, trading a small, known error for huge memory savings.",
     explanation: `
-Some questions are expensive to answer exactly at scale. "Is this username
-taken?", "How many unique visitors did we have today?", "Which search
-terms are trending right now?" An exact answer means storing every item,
-which can take gigabytes.
+Some questions are expensive to answer exactly at scale: "Is this
+username taken?", "How many unique visitors today?", "Which search terms
+are trending?" An exact answer means storing every item, which can take
+gigabytes.
 
-**Probabilistic data structures** give an answer that is *almost* right,
-with an error rate you choose up front, using a tiny fraction of the
-memory. The main ones:
+**Probabilistic data structures** give an *almost* right answer, with an
+error rate you choose up front, in a tiny fraction of the memory:
 
 - **Bloom filter**: "Is X in the set?" Answers **definitely not** or
-  **probably yes**. It never gives a false negative, but can give a false
-  positive.
+  **probably yes**. Never a false negative, sometimes a false positive.
 - **Counting Bloom filter**: a Bloom filter that also supports deletion.
 - **HyperLogLog (HLL)**: "How many *distinct* items have I seen?" Counts
   billions of unique values in about 12 KB with roughly 1% error.
-- **Count-Min Sketch**: "How often has X appeared?" Gives a frequency
-  estimate that can be too high but never too low.
+- **Count-Min Sketch**: "How often has X appeared?" A frequency estimate
+  that can be too high but never too low.
 
-The key idea for a senior engineer: these structures move a cost (disk
-reads, network calls, memory) from "always" to "rarely", and the error is
-**one-sided and bounded**, so you can design around it.
+These structures move a cost (disk reads, network calls, memory) from
+"always" to "rarely", and the error is **one-sided and bounded**, so you
+can design around it.
     `.trim(),
     analogy:
-      "A Bloom filter is like a bouncer with a short list of features instead of photos: 'tall, red hat, glasses'. If you don't match, you definitely aren't on the list. If you do match, you're probably on it, but someone else in a red hat and glasses could slip through, so the bouncer double-checks the real list only for matches.",
+      "A Bloom filter is a bouncer with a list of features instead of photos: 'tall, red hat, glasses'. No match means you're definitely not on the list. A match means you probably are, but someone else in a red hat and glasses could slip through, so the bouncer checks the real list only for matches.",
     examples: [
       {
         title: "A minimal Bloom filter in TypeScript",
@@ -75,12 +73,12 @@ function fnv1a(text: string): number {
   return hash >>> 0;
 }`,
         explanation:
-          "Adding sets k bits. Checking reads the same k bits: if any is 0 the item was never added; if all are 1 it probably was.",
+          "Adding sets k bits. Checking reads the same k bits: any 0 means never added; all 1s means probably added.",
         walkthrough: [
-          { code: "this.bits = new Uint8Array(...)", explanation: "The whole filter is just an array of bits, all starting at 0." },
-          { code: "private positions(item)", explanation: "Turns one item into k bit positions using two hashes combined k ways." },
-          { code: "add(item)", explanation: "Sets every one of the item's k bits to 1." },
-          { code: "mightContain(item)", explanation: "Returns false if any bit is 0 (definitely absent), true if all are 1 (probably present)." },
+          { code: "this.bits = new Uint8Array(...)", explanation: "The whole filter is an array of bits, all starting at 0." },
+          { code: "private positions(item)", explanation: "Turns one item into k bit positions from two hashes combined k ways." },
+          { code: "add(item)", explanation: "Sets the item's k bits to 1." },
+          { code: "mightContain(item)", explanation: "False if any bit is 0 (definitely absent), true if all are 1 (probably present)." },
         ],
       },
       {
@@ -97,7 +95,7 @@ bloomSize(100_000_000, 0.01);
 // => ~958.5 million bits (~114 MB), 7 hash functions
 // About 9.6 bits per item for 1%, ~14.4 bits for 0.1%.`,
         explanation:
-          "Each 10x drop in false-positive rate costs about 4.8 more bits per item. Storing 100M 32-byte keys exactly would take over 3 GB.",
+          "Each 10x drop in false-positive rate costs about 4.8 more bits per item. 100M 32-byte keys stored exactly would take over 3 GB.",
       },
       {
         title: "HyperLogLog and Count-Min Sketch in Redis",
@@ -112,47 +110,44 @@ CMS.INITBYPROB searches 0.001 0.01     # error 0.1% of total, 99% confidence
 CMS.INCRBY searches "pizza" 1
 CMS.QUERY searches "pizza"`,
         explanation:
-          "HLL sketches merge losslessly, so you can count per day and union into weeks without re-reading raw data.",
+          "HLL sketches merge losslessly: count per day, union into weeks, never re-read raw data.",
       },
     ],
     howItWorks: `
-**Bloom filter.** A bit array of size **m** and **k** hash functions. To
-add an item, hash it k times and set those k bits. To query, check the
-same k bits. A 0 anywhere proves absence. All 1s could be a coincidence:
-other items may have set those bits. After inserting **n** items:
+**Bloom filter.** A bit array of size **m** and **k** hash functions.
+Add: hash the item k times and set those bits. Query: check the same k
+bits. A 0 anywhere proves absence. All 1s could be other items' bits.
+After inserting **n** items:
 
 - False-positive rate: **p ≈ (1 − e^(−kn/m))^k**
 - Best number of hashes: **k = (m/n) · ln 2**
-- Bits needed for a target p: **m = −n · ln p / (ln 2)²**, about
+- Bits for a target p: **m = −n · ln p / (ln 2)²**, about
   **1.44 · log2(1/p)** bits per item.
 
-You can't delete from a plain Bloom filter: clearing a bit might erase
-another item that shares it. If you insert more than n items, p climbs
-fast, so size for peak, or use a **scalable Bloom filter** that adds new
-layers as it fills.
+You can't delete: clearing a bit might erase another item sharing it.
+Past n items, p climbs fast, so size for peak or use a **scalable Bloom
+filter** that adds layers as it fills.
 
-**Counting Bloom filter.** Replace each bit with a small counter (often 4
-bits). Add increments k counters; delete decrements them. It costs ~4x
-the memory and counters can overflow. Deleting an item that was never
-added corrupts the filter, so only delete what you know you inserted.
-**Cuckoo filters** are a common alternative that support deletion with
-less overhead.
+**Counting Bloom filter.** Each bit becomes a small counter (often 4
+bits). Add increments k counters; delete decrements them. Costs ~4x the
+memory, and counters can overflow. Deleting an item never added corrupts
+the filter, so only delete what you inserted. **Cuckoo filters** support
+deletion with less overhead.
 
 **HyperLogLog.** Hash each item to a uniform bit string. A run of r
-leading zeros is roughly a 1-in-2^r event, so the longest run you've seen
-hints at how many distinct items exist. One estimate is noisy, so HLL
-splits the hash into **m registers** (using the first bits to pick a
-register), keeps the max run per register, and combines them with a
-harmonic mean. Standard error is about **1.04 / √m**. Redis uses 16,384
-registers (~12 KB), giving ~0.81%. Two HLLs merge by taking the max of
-each register, which makes them ideal for distributed counting.
+leading zeros is roughly a 1-in-2^r event, so the longest run seen hints
+at the distinct count. One estimate is noisy, so HLL splits the hash into
+**m registers** (the first bits pick the register), keeps the max run per
+register, and combines them with a harmonic mean. Standard error is about
+**1.04 / √m**. Redis uses 16,384 registers (~12 KB), giving ~0.81%. Two
+HLLs merge by taking the per-register max, ideal for distributed counting.
 
 **Count-Min Sketch.** A grid of **d** rows × **w** columns of counters,
-one hash function per row. To increment X, add 1 to one counter in each
-row. To estimate X, take the **minimum** across rows. Collisions only add,
-so the estimate is never too low. With w = ⌈e/ε⌉ and d = ⌈ln(1/δ)⌉, the
-overestimate is at most ε × (total count) with probability 1 − δ. Pair it
-with a small heap to track **top-k** heavy hitters.
+one hash per row. Increment X: add 1 to one counter per row. Estimate X:
+take the **minimum** across rows. Collisions only add, so the estimate is
+never too low. With w = ⌈e/ε⌉ and d = ⌈ln(1/δ)⌉, the overestimate is at
+most ε × (total count) with probability 1 − δ. Pair it with a small heap
+to track **top-k** heavy hitters.
     `.trim(),
     diagram: `
 Bloom filter, m = 16 bits, k = 3
@@ -167,18 +162,17 @@ query("cow") -> 2, 4, 14  all 1  -> "probably yes"  (false positive!)
 query("eel") -> 2, 5, 11  bit 5 = 0 -> "definitely no"
     `.trim(),
     whyItExists: `
-At scale, the expensive part is usually not computing but *looking*: a
-disk seek, a network call, a full scan. If most lookups are for things
-that don't exist, a small in-memory filter that rules them out saves
-almost all of that work. Likewise, exact distinct counts and frequency
-tables grow with the data, while sketches stay a fixed size and can be
-merged across machines.
+At scale the expensive part is *looking*, not computing: a disk seek, a
+network call, a full scan. If most lookups are for things that don't
+exist, a small in-memory filter that rules them out saves almost all of
+that work. Exact distinct counts and frequency tables grow with the data;
+sketches stay a fixed size and merge across machines.
     `.trim(),
     whenToUse: `
-- **LSM-tree databases** (Cassandra, RocksDB, HBase, LevelDB) keep a
-  Bloom filter per SSTable so reads skip files that can't hold the key.
-- **CDNs and caches**: Akamai described using a Bloom filter to avoid
-  caching "one-hit wonders", only storing an object on its second request.
+- **LSM-tree databases** (Cassandra, RocksDB, HBase, LevelDB): a Bloom
+  filter per SSTable lets reads skip files that can't hold the key.
+- **CDNs and caches**: Akamai used a Bloom filter to avoid caching
+  "one-hit wonders", storing an object only on its second request.
 - **Pre-checks before expensive lookups**: username availability, "already
   crawled this URL?", "has this user seen this recommendation?", malicious
   URL lists.
@@ -189,20 +183,19 @@ merged across machines.
   the other side before shuffling.
     `.trim(),
     whenNotToUse: `
-- When you need an exact answer (billing, balances, permissions). Use a
-  real set, a database index, or an exact count.
-- When the set is small. A hash set of a few thousand items is simple and
-  exact.
-- When false positives are dangerous and there's no cheap exact check
-  behind the filter. A Bloom filter is a fast "no", not a proof of "yes".
-- When you must list or delete members. Bloom filters and HLL can't
-  enumerate what's inside. Use a counting/cuckoo filter or the real data.
+- Exact answers (billing, balances, permissions): use a real set, a
+  database index, or an exact count.
+- Small sets: a hash set of a few thousand items is simple and exact.
+- False positives are dangerous and no cheap exact check sits behind the
+  filter. A Bloom filter is a fast "no", not a proof of "yes".
+- Listing or deleting members: Bloom filters and HLL can't enumerate
+  contents. Use a counting/cuckoo filter or the real data.
     `.trim(),
     commonMistakes: [
       "Treating a Bloom filter 'yes' as authoritative instead of confirming against the real store.",
-      "Sizing for today's item count, then inserting 5x more. The false-positive rate rises sharply once the filter is overfilled.",
-      "Deleting from a plain Bloom filter by clearing bits, which creates false negatives for other items.",
-      "Using correlated or weak hash functions, which makes the real error rate much worse than the formula predicts.",
+      "Sizing for today's item count, then inserting 5x more. The false-positive rate rises sharply once overfilled.",
+      "Deleting from a plain Bloom filter by clearing bits, creating false negatives for other items.",
+      "Using correlated or weak hash functions, so the real error rate is far worse than the formula predicts.",
       "Expecting Count-Min Sketch to be accurate for rare items. Its error is relative to the total count, so low-frequency estimates are mostly noise.",
     ],
     exercises: [
@@ -211,16 +204,16 @@ merged across machines.
       { difficulty: "Hard", prompt: "Design daily, weekly and monthly unique-visitor counts for 500M events/day across 200 servers without storing raw user IDs centrally. Explain how merging works and what the error is." },
     ],
     interviewQuestions: [
-      { question: "What does a Bloom filter guarantee?", answer: "No false negatives: if it says an item is absent, it is absent. A 'present' answer may be a false positive with a tunable probability." },
-      { question: "How do you choose the size and number of hash functions?", answer: "For n items and target rate p: m = −n·ln p / (ln 2)² bits and k = (m/n)·ln 2 hashes. That is about 9.6 bits per item for 1% and 7 hashes." },
-      { question: "Why can't you delete from a standard Bloom filter?", answer: "Bits are shared between items. Clearing one item's bits can clear bits another item relies on, creating false negatives. Use a counting Bloom filter or a cuckoo filter if you need deletes." },
-      { question: "How do LSM-tree databases use Bloom filters?", answer: "Each immutable SSTable has a filter over its keys. A point read checks filters first and only reads SSTables that might contain the key, cutting disk I/O for missing keys dramatically." },
-      { question: "How does HyperLogLog estimate cardinality?", answer: "It hashes items, uses some bits to choose a register, and records the longest run of leading zeros per register. Long runs are rare, so they indicate many distinct items. A harmonic mean across registers gives the estimate, with error about 1.04/√m." },
-      { question: "Why is HyperLogLog good for distributed systems?", answer: "Sketches are small and fixed-size, and two sketches merge by taking the per-register max. Each node counts locally; you union results without double counting and without moving raw data." },
-      { question: "What does a Count-Min Sketch overestimate, and why?", answer: "Frequencies. Hash collisions add other items' counts into a cell, never subtract, so each row's counter is at least the true count. Taking the minimum across rows limits the overestimate to about ε times the total." },
-      { question: "Your Bloom filter's false-positive rate in production is 8% instead of the designed 1%. What happened?", answer: "Most likely it is overfilled (more items than it was sized for) or the hash functions are poor or correlated. Check the actual insert count against n and the fill ratio of set bits; resize or move to a scalable filter." },
-      { question: "How would you find the top 100 trending hashtags in a high-volume stream with limited memory?", answer: "Use a Count-Min Sketch per time window for frequency estimates plus a min-heap of size 100 for current candidates. Update the heap when an item's estimate beats the smallest. Rotate or decay windows for 'trending'. Accept small overestimates for popular items." },
-      { question: "When would you pick a cuckoo filter over a Bloom filter?", answer: "When you need deletion, or a very low false-positive rate where cuckoo filters can use less space. Bloom filters remain simpler, insert never fails, and they handle unions with a bitwise OR." },
+      { question: "What does a Bloom filter guarantee?", answer: "No false negatives: 'absent' means absent. 'Present' may be a false positive with a tunable probability." },
+      { question: "How do you choose the size and number of hash functions?", answer: "For n items and target rate p: m = −n·ln p / (ln 2)² bits and k = (m/n)·ln 2 hashes. About 9.6 bits per item and 7 hashes for 1%." },
+      { question: "Why can't you delete from a standard Bloom filter?", answer: "Bits are shared between items. Clearing one item's bits can clear bits another relies on, creating false negatives. Use a counting Bloom filter or a cuckoo filter for deletes." },
+      { question: "How do LSM-tree databases use Bloom filters?", answer: "Each immutable SSTable has a filter over its keys. A point read checks filters first and reads only SSTables that might contain the key, cutting disk I/O for missing keys dramatically." },
+      { question: "How does HyperLogLog estimate cardinality?", answer: "It hashes items, uses some bits to pick a register, and records the longest run of leading zeros per register. Long runs are rare, so they indicate many distinct items. A harmonic mean across registers gives the estimate, with error about 1.04/√m." },
+      { question: "Why is HyperLogLog good for distributed systems?", answer: "Sketches are small and fixed-size, and merge by per-register max. Each node counts locally; you union results without double counting or moving raw data." },
+      { question: "What does a Count-Min Sketch overestimate, and why?", answer: "Frequencies. Hash collisions add other items' counts into a cell, never subtract, so each row's counter is at least the true count. The minimum across rows limits the overestimate to about ε times the total." },
+      { question: "Your Bloom filter's false-positive rate in production is 8% instead of the designed 1%. What happened?", answer: "Most likely it is overfilled (more items than sized for) or the hash functions are poor or correlated. Check the insert count against n and the fill ratio of set bits; resize or move to a scalable filter." },
+      { question: "How would you find the top 100 trending hashtags in a high-volume stream with limited memory?", answer: "A Count-Min Sketch per time window for frequency estimates plus a min-heap of size 100 for candidates. Update the heap when an item's estimate beats the smallest. Rotate or decay windows for 'trending'. Accept small overestimates for popular items." },
+      { question: "When would you pick a cuckoo filter over a Bloom filter?", answer: "When you need deletion, or a very low false-positive rate where cuckoo filters use less space. Bloom filters are simpler, insert never fails, and unions are a bitwise OR." },
     ],
     prerequisites: ["databases", "caching"],
     relatedTopics: ["storage-engines", "caching", "cdn", "stream-and-batch-processing", "data-warehouses-and-olap", "search-and-inverted-index"],
@@ -232,26 +225,26 @@ merged across machines.
     level: "advanced",
     description: "Finding things near a point fast, using geohash, quadtrees and S2/H3 cells instead of scanning every location.",
     explanation: `
-"Show drivers within 2 km of me" sounds simple. But a database index on
-latitude, or on longitude, only narrows one dimension. Filtering
+"Show drivers within 2 km of me" sounds simple. But an index on latitude
+or longitude narrows only one dimension. Filtering
 **lat BETWEEN a AND b AND lng BETWEEN c AND d** with two separate indexes
 still touches a huge strip of the map.
 
 **Geospatial indexing** turns 2D positions into something a normal index
-can search quickly. The common approaches:
+can search quickly:
 
 - **Geohash**: encodes a point as a short string. Nearby points usually
   share a prefix, so a prefix search finds neighbours.
-- **Quadtree**: splits the map into four squares, and splits busy squares
-  again, so dense cities get small cells and oceans get big ones.
+- **Quadtree**: splits the map into four squares, and busy squares again,
+  so dense cities get small cells and oceans big ones.
 - **S2 (Google) and H3 (Uber)**: hierarchical cell systems over the whole
   globe. Each cell has a 64-bit ID at a chosen resolution.
 
-All of them share one idea: **bucket the world into cells, index by cell,
-then filter precisely by real distance.**
+All share one idea: **bucket the world into cells, index by cell, then
+filter precisely by real distance.**
     `.trim(),
     analogy:
-      "It's like postal codes. To find pizza places near you, you don't measure the distance to every pizza place on Earth; you look in your postal code and the ones next to it, then check exact distances on that short list.",
+      "Postal codes. To find pizza places near you, you don't measure the distance to every one on Earth; you look in your postal code and the neighbouring ones, then check exact distances on that short list.",
     examples: [
       {
         title: "Nearby search with a geohash prefix",
@@ -273,12 +266,12 @@ async function findNearbyDrivers(lat: number, lng: number, radiusMeters: number)
     .sort((a, b) => a.distance - b.distance);
 }`,
         explanation:
-          "Two phases: a coarse cell lookup using an ordinary index, then an exact distance filter. The 3x3 block covers any radius smaller than one cell.",
+          "Two phases: a coarse cell lookup on an ordinary index, then an exact distance filter. The 3x3 block covers any radius smaller than one cell.",
         walkthrough: [
           { code: "const center = geohash.encode(lat, lng, 6);", explanation: "Turns the user's location into a 6-character cell ID." },
           { code: "const cells = [center, ...geohash.neighbors(center)];", explanation: "Adds the 8 surrounding cells so drivers just across a border aren't missed." },
-          { code: "WHERE geohash6 = ANY($1)", explanation: "A fast index lookup for 9 cell IDs instead of scanning every driver." },
-          { code: ".filter((driver) => driver.distance <= radiusMeters)", explanation: "Exact distance check removes cell-corner candidates that are actually too far." },
+          { code: "WHERE geohash6 = ANY($1)", explanation: "A fast index lookup for 9 cell IDs instead of a scan of every driver." },
+          { code: ".filter((driver) => driver.distance <= radiusMeters)", explanation: "Exact distance check drops cell-corner candidates that are too far." },
         ],
       },
       {
@@ -288,7 +281,7 @@ async function findNearbyDrivers(lat: number, lng: number, radiusMeters: number)
 GEOADD drivers:sf -122.4090 37.7835 driver:42
 GEOSEARCH drivers:sf FROMLONLAT -122.4150 37.7800 BYRADIUS 2 km ASC COUNT 10 WITHDIST`,
         explanation:
-          "Redis stores a 52-bit geohash-style score in a sorted set and does the neighbour-cell search for you. Good for fast-changing positions held in memory.",
+          "Redis stores a 52-bit geohash-style score in a sorted set and does the neighbour-cell search for you. Good for fast-changing positions in memory.",
       },
       {
         title: "PostGIS for durable, complex queries",
@@ -301,45 +294,43 @@ WHERE ST_DWithin(location, ST_MakePoint(-122.415, 37.78)::geography, 2000)
 ORDER BY location <-> ST_MakePoint(-122.415, 37.78)::geography
 LIMIT 20;`,
         explanation:
-          "A GiST index (an R-tree style structure) supports radius, polygon and nearest-neighbour queries on stored places.",
+          "A GiST index (R-tree style) supports radius, polygon and nearest-neighbour queries on stored places.",
       },
     ],
     howItWorks: `
-**Geohash.** Alternately bisect longitude and latitude, writing a 1 if the
-point is in the upper half and 0 otherwise. Interleave the bits and encode
-5 bits per base-32 character. Longer strings mean smaller cells: 5 chars ≈
-4.9 km × 4.9 km, 6 chars ≈ 1.2 km × 0.6 km, 7 chars ≈ 153 m × 153 m. The
-bits follow a **Z-order curve**, so a prefix is a rectangle and points in
-one rectangle are contiguous in a sorted index.
+**Geohash.** Alternately bisect longitude and latitude, writing 1 for the
+upper half and 0 otherwise. Interleave the bits and encode 5 bits per
+base-32 character. Longer strings mean smaller cells: 5 chars ≈ 4.9 km ×
+4.9 km, 6 chars ≈ 1.2 km × 0.6 km, 7 chars ≈ 153 m × 153 m. The bits
+follow a **Z-order curve**, so a prefix is a rectangle and its points are
+contiguous in a sorted index.
 
 **The boundary problem.** Two points a metre apart can sit on either side
-of a cell edge and share no prefix at all (worst case: across the equator
-or the prime meridian). That's why you always query the cell **plus its
-neighbours**, then filter by real distance. Cell size must be chosen so the
-search radius fits inside that 3×3 block.
+of a cell edge and share no prefix (worst case: across the equator or the
+prime meridian). So always query the cell **plus its neighbours**, then
+filter by real distance. Choose a cell size so the search radius fits
+inside that 3×3 block.
 
-**Quadtree.** Start with one square for the whole map. When a node holds
-more than a set number of points, split it into four children. Density
-adapts automatically: Manhattan may be 18 levels deep while the Pacific is
-one node. Good for in-memory indexes of fairly static points (businesses).
-Updating moving objects means removing and reinserting, and rebalancing
-splits and merges.
+**Quadtree.** One square for the whole map. When a node holds more than a
+set number of points, split it into four children. Density adapts:
+Manhattan may be 18 levels deep while the Pacific is one node. Good for
+in-memory indexes of fairly static points (businesses). Moving objects
+mean remove and reinsert, plus rebalancing splits and merges.
 
 **S2.** Projects the sphere onto the six faces of a cube, then divides
 each face with a quadtree ordered along a **Hilbert curve** (better locality
 than Z-order). 31 levels (0 to 30); a cell ID is a 64-bit integer, and a
-region can be covered by a small set of cells of mixed levels, each one a
-contiguous range of IDs. Used by Google, MongoDB's 2dsphere index and
-others.
+region is covered by a small set of mixed-level cells, each a contiguous
+range of IDs. Used by Google, MongoDB's 2dsphere index and others.
 
-**H3.** Uber's hexagonal grid with 16 resolutions (0–15). Hexagons have six
-neighbours all at the same distance, which makes **k-ring** searches
-("everything within k hops") and smoothing (surge pricing, demand heatmaps)
-uniform. Children don't nest perfectly inside parents, and each resolution
-has 12 pentagons, which code must tolerate.
+**H3.** Uber's hexagonal grid with 16 resolutions (0–15). A hexagon's six
+neighbours are all equidistant, so **k-ring** searches ("everything within
+k hops") and smoothing (surge pricing, demand heatmaps) are uniform.
+Children don't nest perfectly in parents, and each resolution has 12
+pentagons, which code must tolerate.
 
 **At scale.** Shard by a coarse cell (city or S2 level ~6–10) so a query
-touches one or a few shards. For moving drivers, keep latest positions in
+touches one or a few shards. Keep moving drivers' latest positions in
 memory (Redis or an in-house service), update every few seconds, and
 expire stale entries. Hot cells (an airport, a stadium) need finer cells or
 splitting.
@@ -359,30 +350,30 @@ Geohash 3x3 neighbour search          Quadtree adapts to density
     `.trim(),
     whyItExists: `
 B-tree indexes sort one dimension. Location is two dimensions on a sphere,
-and the questions people ask ("near me", "inside this zone", "k nearest")
-need both at once. Mapping 2D cells to 1D IDs lets ordinary sorted indexes,
-key-value stores and sharding schemes handle spatial queries, which is
-what ride-hailing, delivery, maps, dating and local search all need.
+and the questions ("near me", "inside this zone", "k nearest") need both
+at once. Mapping 2D cells to 1D IDs lets ordinary sorted indexes,
+key-value stores and sharding schemes handle spatial queries, which
+ride-hailing, delivery, maps, dating and local search all need.
     `.trim(),
     whenToUse: `
 - **Proximity search**: nearby drivers, restaurants, stores, friends.
-- **Matching and dispatch**: find the k nearest available couriers.
+- **Matching and dispatch**: the k nearest available couriers.
 - **Geofencing**: is this point inside a delivery zone or airport polygon?
-  (Cover the polygon with cells, then do an exact point-in-polygon test.)
+  (Cover the polygon with cells, then an exact point-in-polygon test.)
 - **Aggregation**: demand heatmaps and surge zones keyed by H3 cell.
 - **Sharding** location data so each query hits few partitions.
     `.trim(),
     whenNotToUse: `
-- A few thousand points: just compute distances in memory, or use PostGIS
-  and let it handle the index.
+- A few thousand points: compute distances in memory, or let PostGIS
+  handle the index.
 - Region-level filters (country, city) where a normal column is enough.
 - Routing or travel-time questions. "Nearest by straight line" is not
-  "nearest by road"; you need a road graph and an ETA service for that.
+  "nearest by road"; that needs a road graph and an ETA service.
     `.trim(),
     commonMistakes: [
       "Searching only the user's own cell and missing results just across the boundary.",
-      "Picking a cell size smaller than the search radius, so even the 3x3 neighbour block doesn't cover it.",
-      "Treating latitude and longitude as flat x/y and using Euclidean distance. A degree of longitude shrinks toward the poles; use haversine or a geography type.",
+      "A cell size smaller than the search radius, so even the 3x3 neighbour block doesn't cover it.",
+      "Treating latitude and longitude as flat x/y with Euclidean distance. A degree of longitude shrinks toward the poles; use haversine or a geography type.",
       "Writing every GPS ping to the primary database. Keep live positions in memory and persist trips or samples asynchronously.",
       "Ignoring hot cells: one airport cell can hold thousands of drivers and become a hot shard.",
     ],
@@ -392,16 +383,16 @@ what ride-hailing, delivery, maps, dating and local search all need.
       { difficulty: "Hard", prompt: "Design the driver-location service for a ride-hailing app: 1 million active drivers sending a position every 4 seconds, and riders requesting the 10 nearest drivers. Cover write path, index, sharding, hot cells and staleness." },
     ],
     interviewQuestions: [
-      { question: "Why can't a regular B-tree on latitude and longitude answer 'nearby' queries efficiently?", answer: "It sorts by one column, so a range on latitude returns a whole horizontal band of the world that then has to be filtered by longitude. Spatial indexes cover both dimensions at once." },
-      { question: "What is a geohash?", answer: "A base-32 string made by interleaving bits from repeated halving of longitude and latitude. Each extra character shrinks the cell; shared prefixes usually mean nearby points." },
-      { question: "What is the geohash boundary problem and how do you handle it?", answer: "Nearby points on opposite sides of a cell edge can have unrelated prefixes. Query the target cell plus its 8 neighbours, then filter candidates by exact distance." },
-      { question: "When would you use a quadtree over a fixed grid?", answer: "When density varies a lot. A quadtree subdivides only busy areas, keeping the number of points per cell roughly bounded, whereas a fixed grid has huge cells in cities or millions of empty cells elsewhere." },
+      { question: "Why can't a regular B-tree on latitude and longitude answer 'nearby' queries efficiently?", answer: "It sorts by one column, so a latitude range returns a whole horizontal band of the world that must then be filtered by longitude. Spatial indexes cover both dimensions at once." },
+      { question: "What is a geohash?", answer: "A base-32 string from interleaving bits of repeated halving of longitude and latitude. Each extra character shrinks the cell; shared prefixes usually mean nearby points." },
+      { question: "What is the geohash boundary problem and how do you handle it?", answer: "Nearby points on opposite sides of a cell edge can have unrelated prefixes. Query the target cell plus its 8 neighbours, then filter by exact distance." },
+      { question: "When would you use a quadtree over a fixed grid?", answer: "When density varies a lot. A quadtree subdivides only busy areas, keeping points per cell roughly bounded; a fixed grid has huge cells in cities or millions of empty cells elsewhere." },
       { question: "What advantages do H3 hexagons have?", answer: "Every neighbour of a hexagon is equidistant from its centre and shares an edge, so k-ring searches and spatial smoothing are uniform. Squares have edge and corner neighbours at different distances." },
-      { question: "What does S2 do differently from geohash?", answer: "It works on the sphere by projecting onto a cube and orders cells with a Hilbert curve, giving better locality and less distortion. Regions are covered by a set of mixed-level cells, each mapping to a contiguous range of 64-bit IDs." },
-      { question: "How would you store rapidly changing driver locations?", answer: "In memory, keyed by cell (for example Redis GEO or a sharded in-house service), overwriting the latest position and expiring stale drivers with a TTL. Stream raw pings to a log for analytics instead of writing each to the primary database." },
+      { question: "What does S2 do differently from geohash?", answer: "It works on the sphere by projecting onto a cube and orders cells with a Hilbert curve, for better locality and less distortion. Regions are covered by mixed-level cells, each a contiguous range of 64-bit IDs." },
+      { question: "How would you store rapidly changing driver locations?", answer: "In memory, keyed by cell (Redis GEO or a sharded in-house service), overwriting the latest position and expiring stale drivers with a TTL. Stream raw pings to a log for analytics instead of writing each to the primary database." },
       { question: "How do you shard geospatial data?", answer: "By a coarse cell ID or by city/region, so most queries hit one shard. Watch for skew: dense cities need more shards, and queries near a shard boundary must fan out to neighbours." },
-      { question: "How do you answer 'k nearest' when you don't know the radius?", answer: "Start with a small ring of cells and expand ring by ring (or level by level) until you have at least k candidates and the next ring can't contain anything closer than the current k-th result. Then sort by exact distance." },
-      { question: "Straight-line nearest isn't always best for dispatch. How would you improve matching?", answer: "Use the spatial index only to get a candidate set, then rank by ETA from a routing service, factoring in road network, direction of travel and traffic. Batch matching across many riders can beat greedy nearest-driver assignment." },
+      { question: "How do you answer 'k nearest' when you don't know the radius?", answer: "Start with a small ring of cells and expand ring by ring (or level by level) until you have at least k candidates and the next ring can't hold anything closer than the current k-th result. Then sort by exact distance." },
+      { question: "Straight-line nearest isn't always best for dispatch. How would you improve matching?", answer: "Use the spatial index only for a candidate set, then rank by ETA from a routing service (road network, direction of travel, traffic). Batch matching across many riders can beat greedy nearest-driver assignment." },
     ],
     prerequisites: ["databases", "sharding"],
     relatedTopics: ["sharding", "caching", "hot-keys-and-thundering-herd", "search-and-inverted-index", "consistent-hashing"],
@@ -417,24 +408,21 @@ Sharding and caching assume load spreads evenly across keys. Real traffic
 doesn't. A celebrity posts, a product goes viral, a match ends, and one
 key suddenly gets thousands of times more traffic than the rest.
 
-Two related failure modes follow:
+Two failure modes follow:
 
-- **Hot key / hot partition**: one key (or one shard holding it) gets far
-  more traffic than a single node can handle, even though the cluster as
-  a whole has spare capacity. Adding more shards doesn't help, because
-  the key lives on one of them.
+- **Hot key / hot partition**: one key (or the shard holding it) gets
+  more traffic than one node can handle while the cluster has spare
+  capacity. More shards don't help: the key lives on one of them.
 - **Thundering herd / cache stampede**: a popular cache entry expires (or
-  a cache restarts), and thousands of requests miss at the same moment.
-  All of them hit the database to rebuild the same value, and the
-  database falls over.
+  a cache restarts), thousands of requests miss at once, all hit the
+  database to rebuild the same value, and the database falls over.
 
-The fixes come in a few families: **coalesce** duplicate work
-(single-flight), **refresh early** so popular entries never fully expire,
-**spread** hot keys across nodes (salting, replication, local caches), and
-**smooth timing** with jitter.
+The fixes: **coalesce** duplicate work (single-flight), **refresh early**
+so popular entries never fully expire, **spread** hot keys across nodes
+(salting, replication, local caches), and **smooth timing** with jitter.
     `.trim(),
     analogy:
-      "A bakery sells out of its famous bread at noon. If 200 customers each run to the kitchen to bake a new loaf, the kitchen jams. Better: one baker bakes while everyone else waits for that loaf, and the baker starts the next batch a little before the shelf empties.",
+      "A bakery sells out of its famous bread at noon. If 200 customers each run to the kitchen to bake a loaf, the kitchen jams. Better: one baker bakes while everyone waits for that loaf, and starts the next batch a little before the shelf empties.",
     examples: [
       {
         title: "Single-flight: one rebuild per key, everyone shares the result",
@@ -459,9 +447,9 @@ async function getWithSingleFlight<T>(key: string, load: () => Promise<T>): Prom
   return rebuild;
 }`,
         explanation:
-          "Coalesces concurrent misses within one process (like Go's singleflight). Across many servers you still get one rebuild per server, which is usually fine; use a short distributed lock if it isn't.",
+          "Coalesces concurrent misses within one process (like Go's singleflight). Across servers you still get one rebuild per server, usually fine; if not, use a short distributed lock.",
         walkthrough: [
-          { code: "const inFlight = new Map<string, Promise<unknown>>();", explanation: "Tracks rebuilds currently running, keyed by cache key." },
+          { code: "const inFlight = new Map<string, Promise<unknown>>();", explanation: "Rebuilds currently running, keyed by cache key." },
           { code: "if (existing) return existing as Promise<T>;", explanation: "If someone is already loading this key, wait for their result instead of hitting the database again." },
           { code: "const rebuild = load().then(...)", explanation: "The first caller loads the value and writes it to the cache." },
           { code: ".finally(() => inFlight.delete(key));", explanation: "Clears the entry on success or failure so the next miss can retry." },
@@ -478,7 +466,7 @@ function shouldRefreshEarly(entry: CacheEntry, beta = 1.0): boolean {
   return Date.now() + earlyByMs >= entry.expiresAt;
 }`,
         explanation:
-          "Each reader independently rolls the dice. As expiry approaches, one request (usually) refreshes the value in the background before it actually expires, so there is never a moment when everyone misses.",
+          "Each reader rolls the dice independently. As expiry nears, one request (usually) refreshes the value in the background before it expires, so everyone never misses at once.",
       },
       {
         title: "Key salting for a hot write counter",
@@ -498,20 +486,19 @@ async function getLikes(postId: string) {
   return counts.reduce((sum, count) => sum + Number(count ?? 0), 0);
 }`,
         explanation:
-          "Splitting turns one hot key into N cooler ones. Writes get cheaper, reads get more expensive, so only split keys you know are hot.",
+          "Splitting turns one hot key into N cooler ones. Writes get cheaper, reads more expensive, so only split keys you know are hot.",
       },
     ],
     howItWorks: `
-**Detecting hot keys.** You can't fix what you can't see. Sample requests
-per key at the proxy or client, keep top-k with a Count-Min Sketch, and
-alert on per-shard skew (one node at 90% CPU while others idle). Redis
-offers **--hotkeys** (with an LFU eviction policy) and many managed stores
-publish per-partition metrics.
+**Detecting hot keys.** Sample requests per key at the proxy or client,
+keep top-k with a Count-Min Sketch, and alert on per-shard skew (one node
+at 90% CPU while others idle). Redis offers **--hotkeys** (with an LFU
+eviction policy); many managed stores publish per-partition metrics.
 
 **Read-hot keys.**
-- **Local (in-process) cache** with a short TTL (1–5 s). Thousands of app
-  servers each hold a copy, so the shared cache sees one request per
-  server per TTL instead of every user request.
+- **Local (in-process) cache** with a short TTL (1–5 s). Each app server
+  holds a copy, so the shared cache sees one request per server per TTL
+  instead of every user request.
 - **Replicate the key**: store copies as key#1..key#N on different nodes
   and read a random one. Writes must update all copies.
 - **CDN or edge caching** for public content.
@@ -523,23 +510,23 @@ publish per-partition metrics.
 - **Isolate** known hot entities on dedicated partitions.
 
 **Cache stampede.**
-- **Request coalescing (single-flight)**: within a process, only one
-  caller rebuilds a key; others await the same promise. Across processes,
-  a short-TTL lock (SET key NX PX) lets one server rebuild while others
+- **Request coalescing (single-flight)**: within a process, one caller
+  rebuilds a key; others await the same promise. Across processes, a
+  short-TTL lock (SET key NX PX) lets one server rebuild while others
   serve stale data or wait briefly.
-- **Stale-while-revalidate**: keep serving the old value past its soft
-  TTL while one request refreshes it in the background. Requires a hard
-  TTL longer than the soft one.
+- **Stale-while-revalidate**: serve the old value past its soft TTL while
+  one request refreshes it in the background. Needs a hard TTL longer
+  than the soft one.
 - **Probabilistic early expiration (XFetch)**: each read refreshes early
   with a probability that rises as expiry nears.
-- **TTL jitter**: add ±10–20% randomness so keys written together don't
+- **TTL jitter**: ±10–20% randomness so keys written together don't
   expire together.
 - **Warm caches** before cutover after a deploy or cache-cluster restart.
 
-**Thundering herd beyond caches.** The same pattern hits when a service
-recovers and every client retries at once, or when cron jobs all fire at
-:00. Fix with exponential backoff **with jitter**, retry budgets, and
-spreading scheduled work.
+**Thundering herd beyond caches.** The same pattern hits when a recovered
+service gets every client's retry at once, or cron jobs all fire at :00.
+Fix with exponential backoff **with jitter**, retry budgets, and spreading
+scheduled work.
     `.trim(),
     diagram: `
 Without coalescing                    With single-flight
@@ -555,11 +542,11 @@ likes:42 -> shard 3 (100% CPU)        likes:42:0  -> shard 1
                                       likes:42:15 -> shard 2   (sum on read)
     `.trim(),
     whyItExists: `
-Popularity follows a power law: a small number of keys get most of the
-traffic, and the extremes arrive suddenly. Horizontal scaling helps only
-when load spreads across keys. Hot-key and stampede techniques handle the
-cases where it doesn't, which are exactly the moments (launches, viral
-events, outages) when failure is most visible.
+Popularity follows a power law: a few keys get most of the traffic, and
+the extremes arrive suddenly. Horizontal scaling helps only when load
+spreads across keys. Hot-key and stampede techniques handle the cases
+where it doesn't, which are exactly the moments (launches, viral events,
+outages) when failure is most visible.
     `.trim(),
     whenToUse: `
 - Social feeds, celebrity profiles, viral posts, live-event scoreboards.
@@ -570,20 +557,20 @@ events, outages) when failure is most visible.
 - After deploys or cache restarts, when many keys are cold at once.
     `.trim(),
     whenNotToUse: `
-- Don't salt every key "just in case". It multiplies read cost and adds
+- Don't salt every key "just in case": it multiplies read cost and adds
   complexity. Detect hot keys first, then treat those.
 - Local caches are wrong for data that must be immediately consistent
-  (balances, permissions just revoked) unless you can accept TTL-long
-  staleness.
+  (balances, just-revoked permissions) unless TTL-long staleness is
+  acceptable.
 - Probabilistic early refresh matters for expensive or very popular
-  entries; for cheap, cold keys plain TTLs are fine.
+  entries; plain TTLs are fine for cheap, cold keys.
     `.trim(),
     commonMistakes: [
-      "Adding shards to fix a hot key. The key still lives on one shard; you need to split, replicate or cache it.",
-      "Setting the same TTL on keys populated together, so they all expire in the same second.",
-      "Implementing single-flight but not clearing the in-flight entry on failure, so one error poisons the key until restart.",
-      "Retrying without jitter after an outage, so recovering services are knocked over again by synchronized retries.",
-      "Using a distributed lock for rebuilds without a timeout, so a crashed holder blocks the key forever.",
+      "Adding shards to fix a hot key. The key still lives on one shard; split, replicate or cache it instead.",
+      "The same TTL on keys populated together, so they all expire in the same second.",
+      "Single-flight that doesn't clear the in-flight entry on failure, so one error poisons the key until restart.",
+      "Retrying without jitter after an outage, so synchronized retries knock recovering services over again.",
+      "A distributed lock for rebuilds without a timeout, so a crashed holder blocks the key forever.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Explain the difference between a hot key and a cache stampede, with one example of each." },
@@ -591,16 +578,16 @@ events, outages) when failure is most visible.
       { difficulty: "Hard", prompt: "Design the like counter for posts where a celebrity post can receive 200,000 likes per second. Cover write path, read path, consistency of the displayed count and how you detect which posts need special handling." },
     ],
     interviewQuestions: [
-      { question: "What is a hot key?", answer: "A single key receiving disproportionate traffic, so the node or partition holding it is overloaded even though the rest of the cluster has spare capacity." },
-      { question: "What is a cache stampede?", answer: "When a popular cache entry expires or the cache is cold, many concurrent requests miss at once and all hit the backing store to recompute the same value, often overloading it." },
-      { question: "What is request coalescing (single-flight)?", answer: "Deduplicating concurrent requests for the same key so only one does the expensive work and the others wait for and share its result." },
-      { question: "Why add jitter to TTLs?", answer: "Entries written at the same time with the same TTL expire at the same time, creating periodic stampedes. Random jitter spreads expirations out." },
-      { question: "How does probabilistic early expiration work?", answer: "Each read refreshes the value early with a probability that rises as expiry approaches and as recompute cost grows (XFetch: refresh if now − recomputeTime·β·ln(rand) ≥ expiry). Usually one request refreshes before expiry, so there's no mass miss." },
-      { question: "How do you handle a key that is hot for reads?", answer: "Cache it close to the caller: in-process caches with short TTLs, replicate it as several keys on different nodes and read one at random, or put it behind a CDN. Choose based on how stale it can be." },
+      { question: "What is a hot key?", answer: "A single key with disproportionate traffic, so the node or partition holding it is overloaded while the rest of the cluster has spare capacity." },
+      { question: "What is a cache stampede?", answer: "A popular cache entry expires or the cache is cold, many concurrent requests miss at once, and all hit the backing store to recompute the same value, often overloading it." },
+      { question: "What is request coalescing (single-flight)?", answer: "Deduplicating concurrent requests for the same key so one does the expensive work and the others wait for and share its result." },
+      { question: "Why add jitter to TTLs?", answer: "Entries written together with the same TTL expire together, creating periodic stampedes. Random jitter spreads expirations out." },
+      { question: "How does probabilistic early expiration work?", answer: "Each read refreshes early with a probability that rises as expiry approaches and recompute cost grows (XFetch: refresh if now − recomputeTime·β·ln(rand) ≥ expiry). Usually one request refreshes before expiry, so there's no mass miss." },
+      { question: "How do you handle a key that is hot for reads?", answer: "Cache it close to the caller: in-process caches with short TTLs, replicas as several keys on different nodes read at random, or a CDN. Choose by how stale it can be." },
       { question: "How do you handle a key that is hot for writes?", answer: "Split it into N sub-keys and aggregate on read, or buffer increments and flush in batches. Both trade read cost or freshness for write throughput." },
-      { question: "What is stale-while-revalidate and what's its trade-off?", answer: "Serve the expired value while one request refreshes it in the background. Latency and backend load stay flat, at the cost of serving slightly stale data for a short window." },
+      { question: "What is stale-while-revalidate and what's its trade-off?", answer: "Serve the expired value while one request refreshes it in the background. Latency and backend load stay flat; data is slightly stale for a short window." },
       { question: "How would you detect hot keys in production?", answer: "Sample per-key request counts at clients or proxies, track top-k with a sketch, and watch per-shard CPU, QPS and latency skew. Alert when one shard diverges, and feed detected keys into automatic local caching or splitting." },
-      { question: "A cache cluster restarts and the database immediately saturates. How do you prevent this next time?", answer: "Warm the cache before taking traffic, restart nodes gradually, use request coalescing and serve-stale on misses, rate-limit or shed load to the database, and have clients retry with exponential backoff and jitter. Consider a replicated cache so one node's loss doesn't empty everything." },
+      { question: "A cache cluster restarts and the database immediately saturates. How do you prevent this next time?", answer: "Warm the cache before taking traffic, restart nodes gradually, coalesce requests and serve stale on misses, rate-limit or shed load to the database, and retry with exponential backoff and jitter. Consider a replicated cache so one node's loss doesn't empty everything." },
     ],
     prerequisites: ["caching", "sharding"],
     relatedTopics: ["caching", "cache-eviction-policies", "sharding", "consistent-hashing", "timeouts-retries-and-backoff", "backpressure-and-load-shedding", "bloom-filters-and-probabilistic-structures", "distributed-locks-and-fencing"],

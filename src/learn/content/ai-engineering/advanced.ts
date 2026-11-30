@@ -11,18 +11,18 @@ export const aiAdvancedTopics: Topic[] = [
     level: "advanced",
     description: "Measure retrieval with recall@k, precision@k, MRR and nDCG, and answers with faithfulness and relevance, using a golden dataset and LLM-as-judge.",
     explanation: md(
-      "A RAG system has two halves that fail in different ways: the **retriever** (did we fetch the right chunks?) and the **generator** (did the model write a correct answer *from those chunks*?). Final answers alone can't tell you which half broke, so good evaluation measures each one separately.",
+      "A RAG system has two halves that fail differently: the **retriever** (did we fetch the right chunks?) and the **generator** (did the model answer correctly *from those chunks*?). Final answers alone can't tell you which half broke, so measure each separately.",
       "**Evaluation** means running your system on a fixed set of questions with known good outcomes and turning the results into numbers you can compare across versions. Without numbers, every change to chunk size, embedding model, prompt or reranker is a guess, and 'it looked fine on the three questions I tried' is how regressions ship.",
-      "**Retrieval metrics** need a *labelled set*: for each question, the ids of the chunks (or documents) a human judged relevant. Then, for the top **k** results your retriever returned:",
-      "- **recall@k**: what fraction of all relevant items appear in the top k? *Did we find what we needed?* Usually the most important RAG retrieval metric, because the model cannot use a chunk that was never retrieved.\n- **precision@k**: what fraction of the top k items are relevant? *How much noise did we hand the model?* Low precision wastes tokens and can distract the model.\n- **MRR (mean reciprocal rank)**: for each question take 1 / (rank of the first relevant item), or 0 if none, then average over questions. Rewards putting a good result at the very top.\n- **nDCG@k (normalized discounted cumulative gain)**: sums the relevance of each result, discounted by position (divided by log2(rank + 1)), then divides by the best possible score so the result is between 0 and 1. It handles *graded* relevance (2 = perfect, 1 = partly useful) and rewards good ordering across the whole list, not just the first hit.",
+      "**Retrieval metrics** need a *labelled set*: for each question, the ids of the chunks (or documents) a human judged relevant. Then, for the top **k** results returned:",
+      "- **recall@k**: what fraction of all relevant items appear in the top k? *Did we find what we needed?* Usually the most important RAG retrieval metric: the model can't use a chunk that was never retrieved.\n- **precision@k**: what fraction of the top k are relevant? *How much noise did we hand the model?* Low precision wastes tokens and can distract the model.\n- **MRR (mean reciprocal rank)**: per question, 1 / (rank of the first relevant item), or 0 if none, averaged over questions. Rewards a good result at the very top.\n- **nDCG@k (normalized discounted cumulative gain)**: sums each result's relevance, discounted by position (divided by log2(rank + 1)), then divides by the best possible score so the result is between 0 and 1. Handles *graded* relevance (2 = perfect, 1 = partly useful) and rewards good ordering across the whole list, not just the first hit.",
       "**Generation metrics** judge the answer itself:",
-      "- **Faithfulness** (also called *groundedness*): is every claim in the answer supported by the retrieved context? An answer can be true in the real world but unfaithful if the context did not say it. That is a hallucination waiting to happen.\n- **Answer relevance**: does the answer address the question that was asked?\n- **Correctness**: does it match a reference answer written by an expert? Needs a reference; faithfulness does not.\n- **Context relevance**: was the retrieved context on-topic? (A softer, LLM-judged cousin of precision.)",
-      "A **golden dataset** (or *eval set*) is the set of questions, relevant chunk ids and reference answers you test against. It is the most valuable artifact in a RAG project. Build it from real user questions where possible, include hard and unanswerable cases (where the right behaviour is 'I don't know'), and version it in git next to the code.",
-      "**LLM-as-judge** means using a language model to grade answers against a written **rubric** (a precise scoring guide). It scales far better than human review and agrees reasonably well with humans when the rubric is specific. But it has biases (it may prefer longer answers, or its own phrasing), so validate the judge against a sample of human labels before trusting it.",
-      "Evaluation becomes **regression testing** when you run the suite automatically in CI on every change and fail the build if key metrics drop below a threshold. It works like unit tests, but for quality.",
+      "- **Faithfulness** (or *groundedness*): is every claim in the answer supported by the retrieved context? An answer can be true in the real world but unfaithful if the context didn't say it. That is a hallucination waiting to happen.\n- **Answer relevance**: does the answer address the question asked?\n- **Correctness**: does it match an expert-written reference answer? Needs a reference; faithfulness doesn't.\n- **Context relevance**: was the retrieved context on-topic? (A softer, LLM-judged cousin of precision.)",
+      "A **golden dataset** (or *eval set*) is the questions, relevant chunk ids and reference answers you test against. It is the most valuable artifact in a RAG project. Build it from real user questions where possible, include hard and unanswerable cases (where the right answer is 'I don't know'), and version it in git next to the code.",
+      "**LLM-as-judge** uses a language model to grade answers against a written **rubric** (a precise scoring guide). It scales far better than human review and agrees reasonably well with humans when the rubric is specific. But it has biases (it may prefer longer answers, or its own phrasing), so validate it against a sample of human labels first.",
+      "Evaluation becomes **regression testing** when CI runs the suite on every change and fails the build if key metrics drop below a threshold. Unit tests, but for quality.",
     ),
     analogy:
-      "Grading a RAG system is like grading an open-book exam in two steps. First: did the student open the book at the right pages? (retrieval metrics). Second: does their answer match what those pages say, and does it answer the question? (faithfulness and relevance). A student who opens the wrong pages and one who misreads the right page both get it wrong, but you coach them differently.",
+      "Grading a RAG system is like grading an open-book exam in two steps. First: did the student open the right pages? (retrieval metrics). Second: does the answer match those pages and answer the question? (faithfulness and relevance). Opening the wrong pages and misreading the right page both fail, but you coach them differently.",
     examples: [
       {
         title: "Retrieval metrics on a small labelled set (runnable)",
@@ -75,13 +75,13 @@ console.log("MEAN recall@3   ", mean(rows.map(r => r.recall)).toFixed(3));
 console.log("MEAN precision@3", mean(rows.map(r => r.precision)).toFixed(3));
 console.log("MRR             ", mean(rows.map(r => r.rr)).toFixed(3));
 console.log("MEAN nDCG@3     ", mean(rows.map(r => r.ndcg)).toFixed(3));`,
-        explanation: "Question 1 finds one of two relevant docs at rank 2 (recall 0.5, RR 0.5). Question 2 is perfect. Question 3 never retrieves d9, so it scores 0 on every metric: a retrieval miss that no prompt change can fix. Look at per-question rows, not just averages; the zeros show you where to dig.",
+        explanation: "Question 1 finds one of two relevant docs at rank 2 (recall 0.5, RR 0.5). Question 2 is perfect. Question 3 never retrieves d9, so it scores 0 everywhere: a retrieval miss no prompt change can fix. Read per-question rows, not just averages; the zeros show where to dig.",
         walkthrough: [
           { code: "retrieved.slice(0, k)", explanation: "Every @k metric looks only at the first k results, because that is all you will paste into the prompt." },
-          { code: "relevant.filter(id => top.includes(id)).length / relevant.length", explanation: "Recall divides hits by the number of relevant items: did we find everything we needed?" },
+          { code: "relevant.filter(id => top.includes(id)).length / relevant.length", explanation: "Recall divides hits by the number of relevant items: did we find everything?" },
           { code: "top.filter(id => relevant.includes(id)).length / k", explanation: "Precision divides hits by k: how much of what we retrieved was useful?" },
           { code: "return 1 / (i + 1);", explanation: "Reciprocal rank: 1 if the first relevant item is at rank 1, 0.5 at rank 2, 0.33 at rank 3, and so on." },
-          { code: "dcg += 1 / Math.log2(i + 2);", explanation: "nDCG discounts lower ranks logarithmically; dividing by the ideal score (idcg) puts it on a 0 to 1 scale." },
+          { code: "dcg += 1 / Math.log2(i + 2);", explanation: "nDCG discounts lower ranks logarithmically; dividing by the ideal score (idcg) scales it to 0 to 1." },
         ],
       },
       {
@@ -101,7 +101,7 @@ for (const sentence of answer.split(". ")) {
   const score = supported.length / w.length;
   console.log(score >= 0.75 ? "SUPPORTED  " : "UNSUPPORTED", score.toFixed(2), "|", sentence);
 }`,
-        explanation: "Word overlap catches the invented '24 hours' claim here, but it is easily fooled: 'Refunds are NOT available within 30 days' overlaps perfectly and means the opposite. That is why production systems use an LLM judge that reasons about meaning, sentence by sentence.",
+        explanation: "Word overlap catches the invented '24 hours' claim, but is easily fooled: 'Refunds are NOT available within 30 days' overlaps perfectly and means the opposite. So production systems use an LLM judge that reasons about meaning, sentence by sentence.",
       },
       {
         title: "LLM-as-judge with a rubric and structured output (Python)",
@@ -162,7 +162,7 @@ if __name__ == "__main__":
         "You have 30 days. Refunds are processed within 24 hours.",
     )
     print(v.verdict, v.faithfulness, v.relevance, v.unsupported_claims)`,
-        explanation: "The judge gets the question, the exact context the generator saw, and the answer, and must return a typed Verdict. The rubric sits in the system prompt so it is identical for every graded item. Asking for unsupported_claims verbatim makes the grade auditable: you can read why something failed.",
+        explanation: "The judge gets the question, the exact context the generator saw, and the answer, and must return a typed Verdict. The rubric sits in the system prompt so every item is graded the same way. Asking for unsupported_claims verbatim makes the grade auditable: you can read why something failed.",
       },
       {
         title: "Golden dataset + regression test in CI (Python, pytest)",
@@ -211,18 +211,18 @@ def test_answer_faithfulness():
             failures.append((item["id"], v.unsupported_claims))
     pass_rate = 1 - len(failures) / len(GOLDEN)
     assert pass_rate >= 0.9, f"faithfulness pass rate {pass_rate:.2f}: {failures[:5]}"`,
-        explanation: "Retrieval metrics are cheap and deterministic, so they run on every pull request. Judge-based tests cost tokens and vary a little between runs, so they run on a schedule or before release. The thresholds (0.85, 0.9) are examples: set yours from your current baseline and raise them as you improve.",
+        explanation: "Retrieval metrics are cheap and deterministic, so they run on every pull request. Judge-based tests cost tokens and vary a little between runs, so they run on a schedule or before release. The thresholds (0.85, 0.9) are examples: set yours from your baseline and raise them as you improve.",
       },
     ],
     howItWorks: md(
-      "**Building the golden dataset.** Start with 30 to 100 questions; that is enough to catch big regressions. Sources, best first:",
-      "- Real user questions from logs (anonymised).\n- Questions from support tickets.\n- Questions written by domain experts.\n- Synthetic questions an LLM generates from your chunks. Useful for coverage, but they tend to reuse the chunk's exact wording, which makes retrieval look easier than it is.",
+      "**Building the golden dataset.** Start with 30 to 100 questions; enough to catch big regressions. Sources, best first:",
+      "- Real user questions from logs (anonymised).\n- Support tickets.\n- Questions written by domain experts.\n- Synthetic questions an LLM generates from your chunks. Good for coverage, but they reuse the chunk's wording, which makes retrieval look easier than it is.",
       "For each question, record the relevant chunk or document ids and a short reference answer. Add tags (topic, difficulty, 'unanswerable', 'multi-hop') so you can break scores down by slice.",
       "**Labelling chunk ids is fragile**: re-chunking changes ids. Many teams label at the *document* or *section* level (for example `billing/refunds.md#refund-window`) and count a retrieved chunk as relevant if it comes from a labelled section. Decide this rule once and write it down.",
-      "**Running an eval** is a loop. For each item: call retrieve, compute retrieval metrics against the labels, call generate with the retrieved chunks, then grade the answer (reference comparison and/or LLM judge). Store every input, output and score per item, not just the averages, so you can diff two runs and see exactly which questions got better or worse.",
-      "**Validating the judge.** Have a human grade about 50 answers with the same rubric, run the judge on the same answers, and measure agreement (simplest: the percentage of matching pass/fail labels). If agreement is poor, tighten the rubric with concrete examples of each score, ask for the reasons before the score, or grade one criterion per call. Re-check whenever you change the judge prompt or model.",
+      "**Running an eval** is a loop. For each item: retrieve, compute retrieval metrics against the labels, generate with the retrieved chunks, then grade the answer (reference comparison and/or LLM judge). Store every input, output and score per item, not just averages, so you can diff two runs and see exactly which questions changed.",
+      "**Validating the judge.** Have a human grade about 50 answers with the same rubric, run the judge on them, and measure agreement (simplest: the percentage of matching pass/fail labels). If agreement is poor, add concrete examples of each score to the rubric, ask for reasons before the score, or grade one criterion per call. Re-check whenever you change the judge prompt or model.",
       "**Judge hygiene:**",
-      "- Keep the judge prompt fixed while comparing system versions.\n- For faithfulness, grade claims against the *context*, not world knowledge.\n- Randomise order when comparing two answers side by side (judges can favour the first one shown).\n- Don't let the system under test grade itself with the same prompt it used to answer.",
+      "- Keep the judge prompt fixed while comparing system versions.\n- For faithfulness, grade claims against the *context*, not world knowledge.\n- Randomise order when comparing two answers side by side (judges can favour the first shown).\n- Don't let the system under test grade itself with the prompt it used to answer.",
     ),
     diagram: `golden.jsonl ──> for each question
                     │
@@ -241,41 +241,41 @@ def test_answer_faithfulness():
           v
      per-item results ──> averages ──> CI gate`,
     whyItExists: md(
-      "LLM output is fuzzy, so 'does it work?' can't be answered with a single assertion. Teams that skip evaluation tune by vibes: a prompt tweak that fixes one complaint silently breaks ten other questions. Metrics let you track, compare and protect quality in CI.",
-      "Retrieval and generation are measured separately because the fixes are completely different. A retrieval miss needs better chunking, embeddings, hybrid search or reranking. An unfaithful answer needs a better prompt, a stronger instruction to abstain, or citations.",
+      "LLM output is fuzzy, so 'does it work?' can't be answered with one assertion. Teams that skip evaluation tune by vibes: a prompt tweak that fixes one complaint silently breaks ten other questions. Metrics let you track, compare and protect quality in CI.",
+      "Retrieval and generation are measured separately because the fixes differ. A retrieval miss needs better chunking, embeddings, hybrid search or reranking. An unfaithful answer needs a better prompt, a stronger instruction to abstain, or citations.",
     ),
     whenToUse: md(
-      "From the first working prototype onward. Build a small golden set before you optimise and measure a baseline. Then change one thing at a time (chunk size, k, embedding model, reranker, prompt) and keep only changes that improve the numbers you care about. Run retrieval metrics on every pull request and judge-based metrics nightly or before releases.",
+      "From the first working prototype onward. Build a small golden set and measure a baseline before you optimise. Then change one thing at a time (chunk size, k, embedding model, reranker, prompt) and keep only changes that improve the numbers you care about. Run retrieval metrics on every pull request and judge-based metrics nightly or before releases.",
     ),
     whenNotToUse: md(
-      "Don't chase a single average: a rise in mean recall can hide a collapse on one important slice, so always check per-tag breakdowns. Don't treat an LLM judge as ground truth in high-stakes domains (medical, legal, financial) without regular human review. And don't spend weeks perfecting metrics before you have a working pipeline; a rough 30-question set today beats a perfect benchmark next quarter.",
+      "Don't chase a single average: a rise in mean recall can hide a collapse on one important slice, so check per-tag breakdowns. Don't treat an LLM judge as ground truth in high-stakes domains (medical, legal, financial) without regular human review. Don't spend weeks perfecting metrics before you have a working pipeline; a rough 30-question set today beats a perfect benchmark next quarter.",
     ),
     commonMistakes: [
-      "Evaluating only final answers, so you cannot tell whether retrieval or generation failed.",
+      "Evaluating only final answers, so you can't tell whether retrieval or generation failed.",
       "Using an eval set generated entirely by an LLM from your own chunks, which inflates retrieval scores because the wording matches.",
       "Leaving out unanswerable questions, so a system that always answers confidently looks great.",
-      "Changing the eval set and the system at the same time, so the numbers are not comparable.",
-      "Trusting an LLM judge without ever measuring its agreement with human labels.",
+      "Changing the eval set and the system at the same time, so the numbers aren't comparable.",
+      "Trusting an LLM judge without measuring its agreement with human labels.",
       "Reporting precision@k with a large k and concluding retrieval is 'noisy', when recall is what limits answer quality.",
-      "Only storing averages, which makes it impossible to see which specific questions regressed.",
+      "Storing only averages, so you can't see which questions regressed.",
       "Labelling chunk ids, then re-chunking and silently breaking every label.",
     ],
     exercises: [
-      { difficulty: "Easy", prompt: "In the runnable metrics demo, change k from 3 to 5. Predict the new recall, precision and nDCG for each question before running it, then check." },
+      { difficulty: "Easy", prompt: "In the runnable metrics demo, change k from 3 to 5. Predict each question's new recall, precision and nDCG before running, then check." },
       { difficulty: "Easy", prompt: "Write 10 golden-set entries for a product you know (questions, relevant section ids, reference answers). Include at least two unanswerable questions and one that needs two sections." },
       { difficulty: "Medium", prompt: "Extend ndcgAtK to graded relevance: relevant becomes an object like { d2: 2, d4: 1 } and the gain is (2^grade - 1). Verify that swapping d2 and d4 in the ranking lowers the score." },
-      { difficulty: "Medium", prompt: "Build an eval runner that writes per-item results to a JSONL file, then a second script that diffs two result files and prints the questions that got worse." },
+      { difficulty: "Medium", prompt: "Build an eval runner that writes per-item results to a JSONL file, then a script that diffs two result files and prints the questions that got worse." },
       { difficulty: "Hard", prompt: "Validate an LLM judge: hand-label 40 answers pass/fail, run the judge, compute agreement, then improve the rubric (add examples per score) and measure again." },
       { difficulty: "Hard", prompt: "Add a GitHub Actions (or other CI) job that runs the retrieval regression test on every pull request and the judge-based test nightly, failing the build below your baseline." },
     ],
     interviewQuestions: [
-      { question: "What is the difference between recall@k and precision@k, and which matters more for RAG?", answer: "Recall@k is the fraction of all relevant items that appear in the top k; precision@k is the fraction of the top k that are relevant. For RAG, recall usually matters more: the model can ignore some noise, but it cannot use a fact that was never retrieved. Precision still matters for cost and for distraction, which is why reranking aims to keep recall while raising precision." },
-      { question: "Explain MRR and when you would use it.", answer: "Mean reciprocal rank averages 1/rank of the first relevant result across queries (0 if none). It suits tasks where one good result at the top is what matters, such as navigational search or when you only pass the top chunk. It ignores everything after the first hit." },
-      { question: "Why nDCG instead of precision?", answer: "nDCG accounts for position (higher ranks count more, via a log discount) and supports graded relevance, then normalises by the ideal ordering so scores are comparable across queries. Precision@k treats all positions in the top k equally and only knows relevant vs not." },
-      { question: "What is faithfulness and how is it different from correctness?", answer: "Faithfulness asks whether every claim in the answer is supported by the retrieved context. Correctness asks whether the answer matches the true or reference answer. An answer can be correct but unfaithful (the model used outside knowledge) or faithful but incorrect (the context was wrong). In RAG you want faithfulness so answers are traceable to sources." },
-      { question: "How would you build a golden dataset for a new RAG product?", answer: "Collect real questions from logs, support tickets or domain experts; label relevant documents or sections and short reference answers; add tags for slices; include unanswerable and multi-hop cases; supplement with synthetic questions for coverage while knowing they are easier; keep it versioned in git and grow it whenever a production failure is found." },
-      { question: "What are the risks of LLM-as-judge and how do you mitigate them?", answer: "Judges can be biased toward longer or more confident answers, toward the first option shown, or toward their own style, and can be inconsistent. Mitigate with a specific rubric with examples, structured output, reasons before scores, one criterion per call when needed, randomised order in pairwise comparisons, and regular measurement of agreement with human labels." },
-      { question: "How do you put RAG quality into CI?", answer: "Run a regression suite on the golden set: cheap deterministic retrieval metrics on every pull request with thresholds based on the current baseline, and slower judge-based answer metrics nightly or pre-release. Fail the build when metrics drop, and store per-item results so the failure is easy to diagnose." },
+      { question: "What is the difference between recall@k and precision@k, and which matters more for RAG?", answer: "Recall@k is the fraction of all relevant items in the top k; precision@k is the fraction of the top k that are relevant. For RAG, recall usually matters more: the model can ignore some noise, but can't use a fact that was never retrieved. Precision still matters for cost and distraction, which is why reranking aims to keep recall while raising precision." },
+      { question: "Explain MRR and when you would use it.", answer: "Mean reciprocal rank averages 1/rank of the first relevant result across queries (0 if none). It suits tasks where one good result at the top is what matters, such as navigational search or passing only the top chunk. It ignores everything after the first hit." },
+      { question: "Why nDCG instead of precision?", answer: "nDCG accounts for position (higher ranks count more, via a log discount) and supports graded relevance, then normalises by the ideal ordering so scores are comparable across queries. Precision@k treats all top-k positions equally and only knows relevant vs not." },
+      { question: "What is faithfulness and how is it different from correctness?", answer: "Faithfulness: is every claim in the answer supported by the retrieved context? Correctness: does the answer match the true or reference answer? An answer can be correct but unfaithful (the model used outside knowledge) or faithful but incorrect (the context was wrong). In RAG you want faithfulness so answers are traceable to sources." },
+      { question: "How would you build a golden dataset for a new RAG product?", answer: "Collect real questions from logs, support tickets or domain experts; label relevant documents or sections and short reference answers; add tags for slices; include unanswerable and multi-hop cases; add synthetic questions for coverage, knowing they are easier; version it in git and grow it whenever a production failure is found." },
+      { question: "What are the risks of LLM-as-judge and how do you mitigate them?", answer: "Judges can favour longer or more confident answers, the first option shown, or their own style, and can be inconsistent. Mitigate with a specific rubric with examples, structured output, reasons before scores, one criterion per call when needed, randomised order in pairwise comparisons, and regular measurement of agreement with human labels." },
+      { question: "How do you put RAG quality into CI?", answer: "Run a regression suite on the golden set: cheap deterministic retrieval metrics on every pull request with thresholds from the current baseline, and slower judge-based answer metrics nightly or pre-release. Fail the build when metrics drop, and store per-item results so failures are easy to diagnose." },
     ],
     prerequisites: ["building-a-rag-pipeline", "retrieval-strategies", "structured-output", "grounded-generation-and-citations"],
     relatedTopics: ["evaluating-agents", "advanced-rag-techniques", "reranking", "observability-and-debugging", "hallucinations-and-limitations"],
@@ -288,15 +288,15 @@ def test_answer_faithfulness():
     level: "advanced",
     description: "Test agents on task success, trajectories, tool-call accuracy and step/cost budgets, with repeated trials and regression suites.",
     explanation: md(
-      "Evaluating an agent is harder than evaluating a single LLM call. An agent takes **many steps**, chooses its own tools, and can reach a correct answer by a bad route (or a wrong answer by a reasonable one). So you grade at three levels: the **outcome**, the **trajectory**, and the **budget**.",
-      "- **Task success (outcome)**: did the agent achieve the goal? Best checked against the *state of the world* after the run (the file was created, the ticket was closed, the database row has the right value), or with a deterministic check on the final answer. Use an LLM judge only when the outcome really is free text.\n- **Trajectory**: the ordered list of steps the agent took: each model turn, each tool call with its arguments, each tool result. Trajectory checks ask: did it call the tools it needed? Did it avoid forbidden tools? Did it ask for approval before a destructive action? Did it loop?\n- **Tool-call accuracy**: for each call, was the right tool chosen, with valid and correct arguments (right order id, right date format)? Score it like retrieval: precision (how many calls were necessary and correct) and recall (how many required calls were made).\n- **Budgets**: number of steps, total tokens (and so cost), and wall-clock time. An agent that takes 40 steps when 4 would do is a production problem.",
-      "Agents are **non-deterministic**: the same task can succeed on one run and fail on the next. So run each task several times and report a **success rate**, not a single pass/fail. Two useful summaries of repeated trials:",
+      "Evaluating an agent is harder than evaluating one LLM call. An agent takes **many steps**, chooses its own tools, and can reach a correct answer by a bad route (or a wrong answer by a reasonable one). So grade at three levels: the **outcome**, the **trajectory**, and the **budget**.",
+      "- **Task success (outcome)**: did the agent achieve the goal? Best checked against the *state of the world* after the run (the file was created, the ticket was closed, the database row has the right value), or with a deterministic check on the final answer. Use an LLM judge only when the outcome really is free text.\n- **Trajectory**: the ordered steps the agent took: each model turn, each tool call with its arguments, each tool result. Checks: did it call the tools it needed? Avoid forbidden tools? Ask for approval before a destructive action? Loop?\n- **Tool-call accuracy**: for each call, was the right tool chosen, with valid and correct arguments (right order id, right date format)? Score it like retrieval: precision (how many calls were necessary and correct) and recall (how many required calls were made).\n- **Budgets**: steps, total tokens (and so cost), and wall-clock time. An agent that takes 40 steps when 4 would do is a production problem.",
+      "Agents are **non-deterministic**: the same task can succeed on one run and fail on the next. So run each task several times and report a **success rate**, not one pass/fail. Two summaries of repeated trials:",
       "- *pass@k*: did at least one of k attempts succeed? Useful when a human can pick the best.\n- *pass^k*: did all k attempts succeed? The right bar for an unattended agent that must be reliable every time.",
-      "Run test tasks in a **sandbox** with fake or recorded tools: a mock order API, a temporary directory, a seeded test database. Runs are then safe (no real emails sent) and repeatable, and you can check the end state precisely.",
-      "As with RAG, the eval suite becomes a **regression suite**: every bug found in production becomes a new test task, and every change to the prompt, tools or model runs against the whole suite before it ships.",
+      "Run test tasks in a **sandbox** with fake or recorded tools: a mock order API, a temporary directory, a seeded test database. Runs are then safe (no real emails sent), repeatable, and the end state can be checked precisely.",
+      "As with RAG, the eval suite becomes a **regression suite**: every production bug becomes a new test task, and every change to the prompt, tools or model runs against the whole suite before it ships.",
     ),
     analogy:
-      "Evaluating an agent is like a driving test, not a written exam. The examiner checks that you arrived (task success), but also how you drove: did you check mirrors, signal and stop at red lights (trajectory), and take a sensible route instead of circling the block ten times (budget)? One clean drive doesn't prove you are safe; a good examiner wants consistent behaviour.",
+      "Evaluating an agent is a driving test, not a written exam. The examiner checks that you arrived (task success), but also how you drove: mirrors, signals, red lights (trajectory), and a sensible route instead of circling the block ten times (budget). One clean drive doesn't prove you are safe; the examiner wants consistent behaviour.",
     examples: [
       {
         title: "Grading recorded trajectories: outcome, tools, budgets (runnable)",
@@ -349,7 +349,7 @@ for (const c of cases) {
   const r = grade(c, runs[c.id]);
   console.log(c.id, r.pass ? "PASS" : "FAIL", "tokens=" + r.tokens, JSON.stringify(r.checks));
 }`,
-        explanation: "The cancel-order run 'succeeded' (the answer says cancelled) but skipped the approval step, so the trajectory check fails it. Outcome-only grading would have passed a dangerous agent. Tool precision (0.5 for order-status) shows an unnecessary search call: not a failure, but a cost signal worth tracking.",
+        explanation: "The cancel-order run 'succeeded' (the answer says cancelled) but skipped approval, so the trajectory check fails it. Outcome-only grading would have passed a dangerous agent. Tool precision (0.5 for order-status) shows an unnecessary search call: not a failure, but a cost signal worth tracking.",
       },
       {
         title: "Repeated trials: success rate, pass@k and pass^k (runnable)",
@@ -378,7 +378,7 @@ for (const [task, p] of Object.entries(tasks)) {
   console.log(task.padEnd(18), "success", (rate * 100).toFixed(0) + "%",
     " pass@3", passAt3.toFixed(2), " pass^3", passHat3.toFixed(2));
 }`,
-        explanation: "A task that succeeds most of the time looks fine on pass@3, but pass^3 shows how often it would fail at least once across three unattended runs. These formulas assume independent runs and are only estimates, so use enough trials (tens, not two) before drawing conclusions.",
+        explanation: "A task that usually succeeds looks fine on pass@3, but pass^3 shows how often it would fail at least once across three unattended runs. The formulas assume independent runs and are only estimates, so use enough trials (tens, not two) before drawing conclusions.",
       },
       {
         title: "Recording a trajectory from the real agent loop (Python)",
@@ -425,7 +425,7 @@ def run_agent(task: str, tools: list, run_tool, max_steps: int = 10) -> dict:
         "seconds": round(time.time() - start, 2),
         "stop_reason": resp.stop_reason,     # "tool_use" here means we hit max_steps
     }`,
-        explanation: "The harness wraps the loop you built earlier and records each tool call, token usage summed across all turns, step count and stop reason. Feed this record into a grader like the runnable demo. During evaluation, point run_tool at sandboxed fakes, never at production systems.",
+        explanation: "The harness wraps the loop you built earlier and records each tool call, token usage summed across turns, step count and stop reason. Feed this record into a grader like the runnable demo. During evaluation, point run_tool at sandboxed fakes, never production systems.",
       },
       {
         title: "Agent regression suite with state checks (Python, pytest)",
@@ -462,14 +462,14 @@ def test_agent_case(case):
       },
     ],
     howItWorks: md(
-      "**1. Define tasks with verifiable outcomes.** Prefer tasks whose success code can check: a value in a database, a file's contents, an API call recorded by a mock. Write the check before you run the agent.",
-      "**2. Instrument the loop.** Your harness records every model turn and tool call (name, arguments, result, error flag), token usage per turn, and the final stop reason. Production observability needs the same data, so build it once.",
+      "**1. Define tasks with verifiable outcomes.** Prefer tasks whose success code can check: a database value, a file's contents, an API call recorded by a mock. Write the check before you run the agent.",
+      "**2. Instrument the loop.** The harness records every model turn and tool call (name, arguments, result, error flag), token usage per turn, and the final stop reason. Production observability needs the same data, so build it once.",
       "**3. Grade at several levels**, in this order:",
       "- Outcome checks.\n- Trajectory rules: required tools, forbidden tools, approval before side effects, no repeated identical calls.\n- Tool-call accuracy: arguments validated against the schema, plus expected values.\n- Budgets: steps, tokens, time.",
-      "**4. Repeat and aggregate.** Run each task several times. Report success rate per task and per slice, and the spread of steps and tokens. For budgets, the median and worst case matter more than the mean.",
+      "**4. Repeat and aggregate.** Run each task several times. Report success rate per task and per slice, and the spread of steps and tokens. For budgets, median and worst case matter more than the mean.",
       "**5. Read failed trajectories.** Numbers say *that* something broke; transcripts say *why*. Group failures (wrong tool, bad arguments, gave up early, looped, hallucinated a tool result, ignored a tool error) and fix the most common group first. The fix is usually clearer tool descriptions, better tool error messages, or prompt guidance.",
       "**How strictly to match trajectories** is a design choice:",
-      "- *Exact match* (same calls, same order) is brittle, because many correct paths exist.\n- *Subsequence / contains* (required calls appear in order, extras allowed) is the usual compromise.\n- *Outcome only* is the most flexible but misses unsafe routes.",
+      "- *Exact match* (same calls, same order) is brittle: many correct paths exist.\n- *Subsequence / contains* (required calls appear in order, extras allowed) is the usual compromise.\n- *Outcome only* is the most flexible but misses unsafe routes.",
       "Use stricter rules only around safety-critical steps.",
     ),
     diagram: `task + sandbox ──> agent loop (N trials)
@@ -486,8 +486,8 @@ def test_agent_case(case):
                            v
               success rate per task ──> CI gate`,
     whyItExists: md(
-      "Agents act in the world: each step can send messages, change records or spend money. A final-answer check alone will happily pass an agent that deleted the wrong file on the way to a correct summary. Trajectory and budget checks catch unsafe or wasteful behaviour that outcome checks cannot see.",
-      "Agents are random, and their behaviour shifts with every prompt or model change. A suite of repeated, sandboxed tasks is the only reliable way to know whether a change made the agent better or worse.",
+      "Agents act in the world: each step can send messages, change records or spend money. A final-answer check alone will pass an agent that deleted the wrong file on the way to a correct summary. Trajectory and budget checks catch unsafe or wasteful behaviour that outcome checks can't see.",
+      "Agents are random, and their behaviour shifts with every prompt or model change. A suite of repeated, sandboxed tasks is the only reliable way to know whether a change helped or hurt.",
     ),
     whenToUse: md(
       "For any agent that runs without a human checking each step, and for any change to its system prompt, tool descriptions, tool set or model. Start with 10 to 20 representative tasks, including a few that require refusing, asking for approval, or recovering from a tool error.",
@@ -502,22 +502,22 @@ def test_agent_case(case):
       "Evaluating against real production tools, risking real side effects and flaky results.",
       "Requiring an exact sequence of tool calls when several correct paths exist.",
       "Ignoring step and token budgets until the bill or latency becomes a problem.",
-      "Not including error-recovery tasks, so you never learn how the agent handles a failing tool.",
+      "Skipping error-recovery tasks, so you never learn how the agent handles a failing tool.",
     ],
     exercises: [
-      { difficulty: "Easy", prompt: "Fix the cancel-order run in the trajectory demo so it passes, then add a third case where the agent calls get_order twice with the same arguments and add a 'no repeated identical calls' check." },
-      { difficulty: "Easy", prompt: "List five tasks for an agent you have built, and for each write the end-state check you would use to decide success." },
+      { difficulty: "Easy", prompt: "Fix the cancel-order run in the trajectory demo so it passes, then add a third case where the agent calls get_order twice with the same arguments and a 'no repeated identical calls' check." },
+      { difficulty: "Easy", prompt: "List five tasks for an agent you have built, and for each write the end-state check that decides success." },
       { difficulty: "Medium", prompt: "Extend grade() to compute tool-call recall (required calls made / required calls) and argument accuracy separately, and print a per-tool breakdown." },
       { difficulty: "Medium", prompt: "Build a sandbox for a file-editing agent: a temp directory seeded with files, fake tools that operate inside it, and an end-state check that compares files to expected contents." },
       { difficulty: "Hard", prompt: "Run a real agent 10 times on 5 tasks with the Python harness. Report success rate, median and max steps, and median tokens per task. Categorise every failure and fix the most common category." },
     ],
     interviewQuestions: [
-      { question: "How is evaluating an agent different from evaluating a single LLM call?", answer: "An agent takes many steps and chooses tools, so you must grade the outcome, the path (trajectory) and the resources used (steps, tokens, time), not just one output. It is also more stochastic, so you need repeated trials and success rates rather than single pass/fail results." },
-      { question: "What is a trajectory and what would you check in one?", answer: "The ordered record of model turns, tool calls with arguments, and tool results. Checks include required tools called (often in order), forbidden tools not called, approval obtained before side effects, valid and correct arguments, no loops or repeated identical calls, and correct handling of tool errors." },
+      { question: "How is evaluating an agent different from evaluating a single LLM call?", answer: "An agent takes many steps and chooses tools, so you grade the outcome, the path (trajectory) and the resources used (steps, tokens, time), not just one output. It is also more stochastic, so you need repeated trials and success rates rather than single pass/fail results." },
+      { question: "What is a trajectory and what would you check in one?", answer: "The ordered record of model turns, tool calls with arguments, and tool results. Checks: required tools called (often in order), forbidden tools not called, approval before side effects, valid and correct arguments, no loops or repeated identical calls, and correct handling of tool errors." },
       { question: "Why prefer end-state checks over the agent's final message?", answer: "The final message is the agent's claim and can be wrong or hallucinated. Checking the world (database row, file contents, recorded API calls in a mock) verifies what actually happened, and is deterministic." },
-      { question: "Explain pass@k versus pass^k.", answer: "pass@k is the probability that at least one of k attempts succeeds, appropriate when a human or verifier can pick a good attempt. pass^k is the probability that all k attempts succeed, appropriate for unattended agents that must be consistently reliable. With per-run success r and independence, pass@k = 1 - (1 - r)^k and pass^k = r^k." },
+      { question: "Explain pass@k versus pass^k.", answer: "pass@k is the probability that at least one of k attempts succeeds, right when a human or verifier can pick a good attempt. pass^k is the probability that all k attempts succeed, right for unattended agents that must be consistently reliable. With per-run success r and independence, pass@k = 1 - (1 - r)^k and pass^k = r^k." },
       { question: "How do you keep agent evals safe and repeatable?", answer: "Run them in a sandbox: fake or recorded tools, a fresh seeded state per trial, no real credentials or external side effects. Record full trajectories, fix the eval set, and compare versions on the same tasks." },
-      { question: "What budgets would you track and why?", answer: "Steps per task, input and output tokens (which drive cost), and wall-clock time. Track medians and worst cases. Budgets catch regressions where the agent still succeeds but loops or over-searches, which would hurt cost and user experience in production." },
+      { question: "What budgets would you track and why?", answer: "Steps per task, input and output tokens (which drive cost), and wall-clock time. Track medians and worst cases. Budgets catch regressions where the agent still succeeds but loops or over-searches, hurting cost and user experience in production." },
     ],
     prerequisites: ["the-agent-loop", "tool-use", "evaluating-rag"],
     relatedTopics: ["build-an-agent-from-scratch", "observability-and-debugging", "ai-security", "workflow-patterns", "multi-agent-systems"],

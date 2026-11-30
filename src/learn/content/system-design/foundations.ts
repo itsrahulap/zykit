@@ -7,24 +7,21 @@ export const systemDesignFoundationsTopics: Topic[] = [
     level: "beginner",
     description: "IP addresses, packets, ports, TCP vs UDP and the layers that move data between machines.",
     explanation: `
-Every distributed system is just computers sending bytes to each other.
-To do that, the network needs answers to three questions: **which
-machine** (an **IP address**), **which program on that machine** (a
-**port**), and **how carefully to deliver the data** (a transport
-protocol such as **TCP** or **UDP**).
+Every distributed system is computers sending bytes to each other. The
+network needs three answers: **which machine** (an **IP address**),
+**which program on it** (a **port**), and **how carefully to deliver**
+(a transport protocol such as **TCP** or **UDP**).
 
-Data doesn't travel as one big blob. It is cut into small **packets**
-(typically up to about 1,500 bytes on Ethernet), each carrying the source
-and destination address. Routers forward each packet hop by hop toward
-its destination, and the receiver puts them back together.
+Data travels as small **packets** (up to about 1,500 bytes on
+Ethernet), each carrying source and destination address. Routers forward
+each packet hop by hop; the receiver reassembles them.
 
-- **TCP** gives you a reliable, ordered stream of bytes. Lost packets are
-  resent, duplicates are dropped, and the sender slows down if the
-  network is congested. HTTP/1.1, HTTP/2, SSH and database protocols use
-  it.
-- **UDP** just sends individual datagrams with no guarantee of delivery
-  or order. It's faster to start and has less overhead, so it's used for
-  DNS lookups, video calls, games and QUIC (the transport under HTTP/3).
+- **TCP**: a reliable, ordered byte stream. Lost packets are resent,
+  duplicates dropped, and the sender slows down under congestion. Used by
+  HTTP/1.1, HTTP/2, SSH and database protocols.
+- **UDP**: individual datagrams with no delivery or order guarantee.
+  Faster to start, less overhead. Used for DNS lookups, video calls,
+  games and QUIC (the transport under HTTP/3).
     `.trim(),
     analogy:
       "An IP address is a building's street address, the port is the apartment number, TCP is registered mail (signed for, resent if lost, delivered in order), and UDP is dropping postcards in a mailbox: cheap and fast, but some may never arrive.",
@@ -69,19 +66,19 @@ udp.send("hello over UDP", 5001, "10.0.0.5", () => udp.close());`,
       },
     ],
     howItWorks: `
-Networking is organised in **layers**. Each layer solves one problem and
-relies on the one below it. The OSI model has seven layers, but the
-practical **TCP/IP model** has four:
+Networking is organised in **layers**; each solves one problem and
+relies on the one below. The OSI model has seven, the practical
+**TCP/IP model** four:
 
-1. **Link** (Ethernet, Wi-Fi): moves frames between machines on the same
+1. **Link** (Ethernet, Wi-Fi): moves frames between machines on one
    local network using MAC addresses.
-2. **Internet** (IP): gives every host an address and routes packets
-   across networks. IPv4 addresses are 32 bits (about 4.3 billion, e.g.
-   \`203.0.113.7\`); IPv6 addresses are 128 bits (e.g. \`2001:db8::1\`). IP is
-   "best effort": packets can be lost, duplicated or reordered.
-3. **Transport** (TCP, UDP): adds **ports** (16-bit numbers, 0–65535) so
-   many programs can share one IP. TCP adds reliability, ordering and
-   congestion control on top of IP; UDP adds almost nothing.
+2. **Internet** (IP): addresses every host and routes packets across
+   networks. IPv4 addresses are 32 bits (about 4.3 billion, e.g.
+   \`203.0.113.7\`); IPv6 are 128 bits (e.g. \`2001:db8::1\`). IP is "best
+   effort": packets can be lost, duplicated or reordered.
+3. **Transport** (TCP, UDP): adds **ports** (16-bit, 0–65535) so many
+   programs share one IP. TCP adds reliability, ordering and congestion
+   control; UDP adds almost nothing.
 4. **Application** (HTTP, DNS, SMTP, gRPC): the protocol your code
    speaks.
 
@@ -90,14 +87,12 @@ destination IP, destination port)**. Servers listen on well-known ports
 (80 HTTP, 443 HTTPS, 22 SSH, 53 DNS, 5432 Postgres); clients get a
 temporary **ephemeral port** from the OS.
 
-**The TCP three-way handshake** sets up a connection before any data
-flows: the client sends **SYN**, the server replies **SYN-ACK**, the
-client answers **ACK**. That costs one full round trip, and TLS on top
-adds one more (TLS 1.3) or two (TLS 1.2). This is why reusing
-connections (keep-alive, connection pools) matters so much for latency.
-Closing uses FIN/ACK, and the side that closes first sits in
-**TIME_WAIT** for a while so stray packets from the old connection can't
-confuse a new one.
+**The TCP three-way handshake** runs before any data flows: client sends
+**SYN**, server replies **SYN-ACK**, client answers **ACK**. That costs
+one round trip; TLS adds one more (TLS 1.3) or two (TLS 1.2). This is
+why reusing connections (keep-alive, pools) matters for latency. Closing
+uses FIN/ACK, and the side that closes first sits in **TIME_WAIT** for a
+while so stray packets from the old connection can't confuse a new one.
     `.trim(),
     diagram: `
 Client                               Server (port 443)
@@ -113,32 +108,29 @@ Layers on the way out:
          └ Ethernet   (link: MAC addresses)
     `.trim(),
     whyItExists: `
-The underlying network is unreliable: links drop packets, routers queue
-and reorder them, and paths change. Layering lets each problem be solved
-once. IP handles addressing and routing, TCP turns lossy packets into a
-reliable stream, and applications can ignore all of that and just read
-and write bytes.
+The network is unreliable: links drop packets, routers queue and reorder
+them, paths change. Layering solves each problem once. IP handles
+addressing and routing, TCP turns lossy packets into a reliable stream,
+and applications just read and write bytes.
     `.trim(),
     whenToUse: `
-You use this knowledge whenever you reason about latency (how many round
-trips a request needs), choose a protocol (TCP for correctness, UDP when
-late data is useless), configure firewalls and security groups (which
-ports are open), debug "connection refused" vs "connection timed out",
-or size connection pools.
+Whenever you reason about latency (round trips per request), choose a
+protocol (TCP for correctness, UDP when late data is useless), configure
+firewalls and security groups (open ports), debug "connection refused"
+vs "connection timed out", or size connection pools.
     `.trim(),
     whenNotToUse: `
 Don't build your own reliability layer on raw UDP unless you really need
-it; QUIC or TCP already solve retransmission and congestion control
-correctly. And don't drop down to raw sockets when an application
-protocol like HTTP or gRPC already fits; you'd be re-inventing framing,
-errors and timeouts.
+it; QUIC and TCP already solve retransmission and congestion control.
+Don't drop to raw sockets when HTTP or gRPC fits; you'd re-invent
+framing, errors and timeouts.
     `.trim(),
     commonMistakes: [
       "Assuming TCP guarantees the other application processed your message. It only guarantees the bytes reached the remote kernel's buffer; you still need application-level acknowledgements.",
-      "Treating TCP as message-based. It is a byte stream, so one write can arrive as several reads (or several writes as one), and you need your own framing (length prefixes or delimiters).",
+      "Treating TCP as message-based. It's a byte stream: one write can arrive as several reads (or several writes as one), so you need your own framing (length prefixes or delimiters).",
       "Opening a new connection per request and paying the TCP + TLS handshake every time instead of reusing connections.",
       "Confusing 'connection refused' (host reachable, nothing listening on the port) with a timeout (packets dropped, often by a firewall or a dead host).",
-      "Forgetting that private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) are not reachable from the internet without NAT or a load balancer.",
+      "Forgetting that private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) aren't reachable from the internet without NAT or a load balancer.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Run `nc -vz` against port 443 and port 81 of a public website. Explain the difference in the results." },
@@ -146,16 +138,16 @@ errors and timeouts.
       { difficulty: "Hard", prompt: "Design a framing format for sending variable-length JSON messages over a raw TCP socket, and explain how the receiver handles a message split across two reads." },
     ],
     interviewQuestions: [
-      { question: "What's the difference between TCP and UDP?", answer: "TCP is connection-oriented and gives a reliable, ordered byte stream with retransmission, flow control and congestion control. UDP is connectionless and sends independent datagrams with no delivery or ordering guarantees, but with less overhead and no handshake." },
-      { question: "What is a port, and why do we need one if we have an IP address?", answer: "An IP address identifies a host; a port (0–65535) identifies a specific program on it. Ports let many services share one IP, and the 4-tuple of IPs and ports identifies each connection." },
-      { question: "Walk through the TCP three-way handshake.", answer: "Client sends SYN with its initial sequence number. Server replies SYN-ACK with its own sequence number and acknowledges the client's. Client sends ACK. Both sides now agree on sequence numbers and the connection is open; it costs one round trip." },
-      { question: "Why do video calls and games often use UDP?", answer: "For real-time media, a late packet is useless. TCP would stall the whole stream waiting to resend a lost packet (head-of-line blocking). With UDP the app skips or conceals the loss and keeps going." },
-      { question: "What are the layers of the TCP/IP model, and what does each do?", answer: "Link (frames on a local network), Internet (IP addressing and routing), Transport (ports, plus reliability for TCP), Application (HTTP, DNS, etc.). Each layer wraps the data from the layer above in its own header." },
-      { question: "What is the difference between 'connection refused' and 'connection timed out'?", answer: "Refused means the host answered with a TCP RST because nothing is listening on that port. Timed out means no answer at all: the host is down, unreachable, or a firewall silently drops the packets." },
+      { question: "What's the difference between TCP and UDP?", answer: "TCP is connection-oriented: a reliable, ordered byte stream with retransmission, flow control and congestion control. UDP is connectionless: independent datagrams with no delivery or ordering guarantees, but less overhead and no handshake." },
+      { question: "What is a port, and why do we need one if we have an IP address?", answer: "An IP address identifies a host; a port (0–65535) identifies a program on it. Ports let many services share one IP, and the 4-tuple of IPs and ports identifies each connection." },
+      { question: "Walk through the TCP three-way handshake.", answer: "Client sends SYN with its initial sequence number. Server replies SYN-ACK with its own sequence number, acknowledging the client's. Client sends ACK. Both sides agree on sequence numbers and the connection is open; it costs one round trip." },
+      { question: "Why do video calls and games often use UDP?", answer: "For real-time media a late packet is useless. TCP would stall the whole stream to resend a lost packet (head-of-line blocking). With UDP the app skips or conceals the loss and keeps going." },
+      { question: "What are the layers of the TCP/IP model, and what does each do?", answer: "Link (frames on a local network), Internet (IP addressing and routing), Transport (ports, plus reliability for TCP), Application (HTTP, DNS, etc.). Each layer wraps the layer above's data in its own header." },
+      { question: "What is the difference between 'connection refused' and 'connection timed out'?", answer: "Refused: the host answered with a TCP RST because nothing listens on that port. Timed out: no answer at all; the host is down, unreachable, or a firewall silently drops the packets." },
       { question: "Why is connection reuse so important for latency?", answer: "A new HTTPS connection costs a TCP round trip plus one or two TLS round trips before any data moves. On a 100 ms RTT link that's 200–300 ms of pure setup. Keep-alive and pooling pay it once." },
-      { question: "What is head-of-line blocking at the TCP level, and how does HTTP/3 address it?", answer: "TCP delivers bytes strictly in order, so one lost packet stalls all data behind it, even for unrelated HTTP/2 streams sharing the connection. HTTP/3 runs over QUIC (on UDP), which handles loss per stream so other streams keep flowing." },
+      { question: "What is head-of-line blocking at the TCP level, and how does HTTP/3 address it?", answer: "TCP delivers bytes strictly in order, so one lost packet stalls all data behind it, even unrelated HTTP/2 streams on the same connection. HTTP/3 runs over QUIC (on UDP), which handles loss per stream so other streams keep flowing." },
       { question: "What is TIME_WAIT, and when does it become a problem?", answer: "After actively closing a connection, a socket stays in TIME_WAIT (typically 2×MSL, often 60 s on Linux) so delayed packets can't corrupt a new connection with the same 4-tuple. A client opening many short-lived connections to one destination can exhaust ephemeral ports; the fix is connection reuse." },
-      { question: "A load balancer handles 100,000 concurrent connections to one backend IP and port. What limit might it hit?", answer: "Each outbound connection needs a unique 4-tuple, and with fixed source IP, destination IP and port, only the source port varies, giving roughly 28,000–64,000 usable ephemeral ports. Fixes: multiple source IPs, more backend IPs/ports, or connection pooling/multiplexing." },
+      { question: "A load balancer handles 100,000 concurrent connections to one backend IP and port. What limit might it hit?", answer: "Each outbound connection needs a unique 4-tuple. With source IP, destination IP and port fixed, only the source port varies: roughly 28,000–64,000 usable ephemeral ports. Fixes: multiple source IPs, more backend IPs/ports, or connection pooling/multiplexing." },
     ],
     prerequisites: ["client-and-server"],
     relatedTopics: ["dns", "http", "proxy-and-reverse-proxy", "load-balancing", "realtime-communication", "timeouts-retries-and-backoff"],
@@ -167,23 +159,22 @@ errors and timeouts.
     level: "beginner",
     description: "How human-readable names like example.com are turned into IP addresses, and how that can steer traffic.",
     explanation: `
-Computers connect to IP addresses, but people remember names. The
-**Domain Name System (DNS)** is the internet's distributed phone book: it
-turns a name like \`api.example.com\` into an address like \`203.0.113.7\`.
+Computers connect to IP addresses; people remember names. The **Domain
+Name System (DNS)** is the internet's distributed phone book: it turns
+\`api.example.com\` into an address like \`203.0.113.7\`.
 
 No single server knows every name. DNS is a **hierarchy**: root servers
 know who runs \`.com\`, the \`.com\` servers know who runs \`example.com\`, and
-\`example.com\`'s **authoritative** name servers hold the actual records.
-Answers are **cached** at every step for a time set by the record's
-**TTL** (time to live), so most lookups never leave your machine or your
-ISP's resolver.
+\`example.com\`'s **authoritative** name servers hold the records. Answers
+are **cached** at every step for the record's **TTL** (time to live), so
+most lookups never leave your machine or your ISP's resolver.
 
-Because DNS decides which IP a client connects to, it's also a simple
+DNS decides which IP a client connects to, so it's also a simple
 traffic-steering tool: return different IPs to different users to spread
 load or send them to the nearest region.
     `.trim(),
     analogy:
-      "Asking for directions in a new city: you ask a local guide (the resolver). If they don't know, they ask the tourist office (root), which points them to the district office (.com), which points them to the building manager (authoritative server), who gives the exact address. The guide remembers it for a while so the next person gets an instant answer.",
+      "Asking for directions in a new city: you ask a local guide (the resolver). If they don't know, they ask the tourist office (root), which points to the district office (.com), which points to the building manager (authoritative server), who gives the exact address. The guide remembers it for a while so the next person gets an instant answer.",
     examples: [
       {
         title: "Looking up records with dig",
@@ -223,22 +214,22 @@ example.com.      3600   TXT    "v=spf1 include:_spf.google.com ~all"`,
     howItWorks: `
 **The resolution chain** for \`api.example.com\`, on a cold cache:
 
-1. The app asks the OS **stub resolver**, which checks its own cache and
+1. The app asks the OS **stub resolver**, which checks its cache and
    \`/etc/hosts\`.
-2. On a miss it asks a **recursive resolver** (your ISP's, or a public one
-   like 1.1.1.1 or 8.8.8.8), usually over UDP port 53.
-3. The recursive resolver asks a **root server** (13 named root server
-   identities, a–m, each served by many anycast instances worldwide). The
-   root replies with the name servers for \`.com\`.
+2. On a miss it asks a **recursive resolver** (your ISP's, or a public
+   one like 1.1.1.1 or 8.8.8.8), usually over UDP port 53.
+3. The recursive resolver asks a **root server** (13 named identities,
+   a–m, each served by many anycast instances worldwide), which replies
+   with the name servers for \`.com\`.
 4. It asks a \`.com\` **TLD server**, which replies with \`example.com\`'s
    name servers (NS records).
-5. It asks the **authoritative server**, which returns the actual record.
+5. It asks the **authoritative server**, which returns the record.
 6. The resolver caches every answer for its TTL and returns the IP.
 
 **Common record types**
 - **A**: name → IPv4 address. **AAAA**: name → IPv6 address.
-- **CNAME**: name → another name (an alias). A CNAME can't coexist with
-  other records at the same name, so it can't sit at the zone apex
+- **CNAME**: name → another name (an alias). It can't coexist with other
+  records at the same name, so it can't sit at the zone apex
   (\`example.com\` itself); providers offer ALIAS/ANAME or "CNAME
   flattening" for that.
 - **MX**: mail servers for the domain, with a priority.
@@ -249,14 +240,14 @@ example.com.      3600   TXT    "v=spf1 include:_spf.google.com ~all"`,
   issue certificates).
 
 **TTL** is how many seconds a resolver may cache an answer. Short TTLs
-(30–60 s) let you fail over quickly but cause more queries; long TTLs
-(hours) are cheap and fast but changes propagate slowly. Some resolvers
-and clients (notably some JVM configurations) ignore or extend TTLs.
+(30–60 s) fail over quickly but cause more queries; long TTLs (hours)
+are cheap and fast but changes propagate slowly. Some resolvers and
+clients (notably some JVM configurations) ignore or extend TTLs.
 
 **DNS-based load balancing**: return several A records (round-robin), or
-use **GeoDNS / latency-based routing** where the authoritative server
-picks the answer based on the resolver's location (or the client subnet
-via EDNS Client Subnet) and health checks. It's coarse: clients cache
+use **GeoDNS / latency-based routing**, where the authoritative server
+picks the answer from the resolver's location (or the client subnet via
+EDNS Client Subnet) and health checks. It's coarse: clients cache
 answers, so traffic shifts only as TTLs expire.
     `.trim(),
     diagram: `
@@ -271,32 +262,32 @@ answers, so traffic shifts only as TTLs expire.
  App connects to 203.0.113.7
     `.trim(),
     whyItExists: `
-A single central list of every hostname could never handle the
-internet's query volume or the rate of changes. DNS splits ownership by
-delegation, so each organisation runs its own zone, and caches
-aggressively so the root and TLD servers see only a tiny share of
-lookups. It also decouples names from addresses: you can move a service
-to new machines without changing what users type.
+One central list of every hostname could never handle the internet's
+query volume or rate of change. DNS splits ownership by delegation, so
+each organisation runs its own zone, and caches aggressively so root and
+TLD servers see only a tiny share of lookups. It also decouples names
+from addresses: move a service to new machines without changing what
+users type.
     `.trim(),
     whenToUse: `
-Every public service needs DNS. In design work, reach for it to point a
-domain at a load balancer or CDN, to fail over between regions, to route
-users to their nearest region with GeoDNS, and to do internal service
-discovery in simple setups (e.g. Kubernetes cluster DNS).
+Every public service needs DNS. In design work, use it to point a domain
+at a load balancer or CDN, fail over between regions, route users to the
+nearest region with GeoDNS, and do internal service discovery in simple
+setups (e.g. Kubernetes cluster DNS).
     `.trim(),
     whenNotToUse: `
 Don't rely on DNS alone for fast failover or fine-grained load balancing:
 cached answers mean some clients keep hitting a dead IP for minutes. Put
 a load balancer behind a stable DNS name for per-request balancing and
-health checks, and use anycast or a global load balancer when you need
-sub-minute failover.
+health checks; use anycast or a global load balancer for sub-minute
+failover.
     `.trim(),
     commonMistakes: [
-      "Lowering a TTL at the moment of a migration. Resolvers still hold the old answer for the old TTL, so lower it at least one old-TTL period before the change.",
-      "Putting a CNAME at the zone apex, which the DNS spec doesn't allow alongside the required SOA and NS records.",
+      "Lowering a TTL at the moment of a migration. Resolvers hold the old answer for the old TTL, so lower it at least one old-TTL period before the change.",
+      "Putting a CNAME at the zone apex, which the spec doesn't allow alongside the required SOA and NS records.",
       "Treating multiple A records as real load balancing. Clients pick and cache unevenly, and there are no health checks unless the DNS provider adds them.",
       "Forgetting that DNS lookups add latency on a cold cache (often tens of milliseconds, sometimes more), and not reusing resolved connections.",
-      "Ignoring negative caching: a lookup for a record that doesn't exist yet (NXDOMAIN) is also cached, based on the SOA, so creating it a moment later may not be visible right away.",
+      "Ignoring negative caching: a lookup for a record that doesn't exist yet (NXDOMAIN) is cached too, based on the SOA, so creating it a moment later may not be visible right away.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Use `dig +trace` on a domain you use daily and identify the root, TLD and authoritative servers in the output." },
@@ -304,15 +295,15 @@ sub-minute failover.
       { difficulty: "Hard", prompt: "Design DNS for a service running in us-east, eu-west and ap-south so users reach the nearest healthy region. Explain what happens to a European user when eu-west fails, and how long it takes." },
     ],
     interviewQuestions: [
-      { question: "What does DNS do?", answer: "It translates human-readable domain names into records such as IP addresses, through a distributed, hierarchical, heavily cached database." },
+      { question: "What does DNS do?", answer: "Translates human-readable domain names into records such as IP addresses, through a distributed, hierarchical, heavily cached database." },
       { question: "What's the difference between an A record and a CNAME?", answer: "An A record maps a name directly to an IPv4 address. A CNAME maps a name to another name, which is then resolved; it's an alias and can't coexist with other records at the same name." },
       { question: "Describe the DNS resolution chain for a name not in any cache.", answer: "Stub resolver → recursive resolver → root server (returns .com NS) → TLD server (returns the domain's NS) → authoritative server (returns the record). The recursive resolver caches each step for its TTL." },
-      { question: "What is TTL, and what's the trade-off in choosing it?", answer: "The number of seconds a resolver may cache an answer. Short TTLs allow fast changes and failover but increase query load and lookup latency; long TTLs are efficient but make changes slow to propagate." },
-      { question: "What are MX and TXT records used for?", answer: "MX lists the mail servers for a domain with priorities (lower is tried first). TXT holds arbitrary text, commonly SPF, DKIM and DMARC email policies and domain-ownership verification tokens." },
-      { question: "Why does DNS mostly use UDP, and when does it use TCP?", answer: "Most queries and answers are small and fit in one datagram, so UDP avoids a handshake. TCP is used when a response is too large (truncated flag set), for zone transfers, and by DNS-over-TLS." },
-      { question: "How does GeoDNS route users to the nearest region?", answer: "The authoritative server looks at the source of the query (the resolver's IP, or the client subnet if EDNS Client Subnet is sent), maps it to a location, and returns the IP of the closest healthy region." },
+      { question: "What is TTL, and what's the trade-off in choosing it?", answer: "Seconds a resolver may cache an answer. Short TTLs allow fast changes and failover but add query load and lookup latency; long TTLs are efficient but changes propagate slowly." },
+      { question: "What are MX and TXT records used for?", answer: "MX lists a domain's mail servers with priorities (lower tried first). TXT holds arbitrary text, commonly SPF, DKIM and DMARC email policies and domain-ownership verification tokens." },
+      { question: "Why does DNS mostly use UDP, and when does it use TCP?", answer: "Most queries and answers fit in one datagram, so UDP avoids a handshake. TCP is used when a response is too large (truncated flag set), for zone transfers, and by DNS-over-TLS." },
+      { question: "How does GeoDNS route users to the nearest region?", answer: "The authoritative server looks at the query's source (the resolver's IP, or the client subnet if EDNS Client Subnet is sent), maps it to a location, and returns the IP of the closest healthy region." },
       { question: "Why is DNS failover slower than load-balancer failover?", answer: "Clients, resolvers and sometimes application runtimes cache the old answer until its TTL expires, and some ignore TTLs. A load balancer health-checks backends and stops sending traffic within seconds, per request." },
-      { question: "How would you migrate a domain to new infrastructure with no downtime?", answer: "Lower the TTL well ahead (at least one old-TTL period), run old and new side by side, switch the record, watch traffic drain from the old setup, keep the old one alive until the max TTL has passed, then raise the TTL again." },
+      { question: "How would you migrate a domain to new infrastructure with no downtime?", answer: "Lower the TTL well ahead (at least one old-TTL period), run old and new side by side, switch the record, watch traffic drain from the old setup, keep it alive until the max TTL has passed, then raise the TTL again." },
       { question: "What's the difference between GeoDNS and anycast for global routing?", answer: "GeoDNS returns different IPs per location, so routing happens at lookup time and is subject to caching. Anycast announces the same IP from many locations via BGP, so the network routes each packet to the nearest site and failover happens at routing speed without DNS changes." },
     ],
     prerequisites: ["networking-basics"],
@@ -326,18 +317,17 @@ sub-minute failover.
     description: "Quick, rough math for traffic, storage and bandwidth that tells you which parts of a design will strain.",
     explanation: `
 Before choosing a database or adding a cache, you need a feel for the
-**size** of the problem. Is it 10 requests per second or 100,000? 1 GB of
-data or 1 PB? These numbers decide the design: one Postgres box handles
-the first; the second needs sharding.
+**size** of the problem. 10 requests per second or 100,000? 1 GB of data
+or 1 PB? One Postgres box handles the first; the second needs sharding.
 
 **Back-of-the-envelope estimation** is quick, rounded math to get the
-**order of magnitude** right. You don't need exact answers. You need to
-know whether something fits on one machine, in memory, or in a single
-network link. Round aggressively (a day is about 100,000 seconds), state
-your assumptions out loud, and sanity-check the result.
+**order of magnitude** right. You don't need exact answers, only whether
+something fits on one machine, in memory, or in one network link. Round
+aggressively (a day is about 100,000 seconds), state your assumptions
+out loud, and sanity-check the result.
     `.trim(),
     analogy:
-      "Before a road trip, you don't calculate fuel to the millilitre. You think: 'about 600 km, the car does about 15 km per litre, so about 40 litres; one tank is 50, so no refuel stop needed.' Good enough to make the decision.",
+      "Before a road trip you don't calculate fuel to the millilitre: 'about 600 km, the car does about 15 km per litre, so about 40 litres; one tank is 50, so no refuel stop.' Good enough to decide.",
     examples: [
       {
         title: "Worked example: a photo-sharing app",
@@ -363,11 +353,11 @@ Bandwidth
   Egress: 50,000 views/s × 500 KB = 25 GB/s ≈ 200 Gbps → must be a CDN
   Ingress: 100 uploads/s × 500 KB = 50 MB/s ≈ 400 Mbps`,
         walkthrough: [
-          { code: "1 day ≈ 86,400 s ≈ 10^5 s", explanation: "The single most useful rounding. 1 million requests/day ≈ 12 per second." },
+          { code: "1 day ≈ 86,400 s ≈ 10^5 s", explanation: "The most useful rounding. 1 million requests/day ≈ 12 per second." },
           { code: "Reads: 100M × 50 / 10^5 = 50,000 QPS", explanation: "Daily total divided by seconds in a day gives the average rate." },
-          { code: "Peak ≈ 2–3× average", explanation: "Traffic isn't flat. Design for the peak, not the average." },
-          { code: "5 TB × 365 ≈ 1.8 PB/year", explanation: "Storage grows forever unless you delete, so multiply by the retention period and replication factor." },
-          { code: "25 GB/s ≈ 200 Gbps → must be a CDN", explanation: "Multiply bytes by 8 for bits. That's far beyond a handful of servers' network cards, so the design needs a CDN." },
+          { code: "Peak ≈ 2–3× average", explanation: "Traffic isn't flat. Design for the peak." },
+          { code: "5 TB × 365 ≈ 1.8 PB/year", explanation: "Storage grows forever unless you delete, so multiply by retention period and replication factor." },
+          { code: "25 GB/s ≈ 200 Gbps → must be a CDN", explanation: "Multiply bytes by 8 for bits. Far beyond a handful of servers' network cards, so the design needs a CDN." },
         ],
       },
       {
@@ -399,9 +389,9 @@ bytesPerSecondToGbps(2_315 * 20_000); // 20 KB responses ≈ 0.37 Gbps`,
   ≈ a few hundred bytes, a compressed photo ≈ hundreds of KB, a minute of
   HD video ≈ tens of MB.
 
-**2. Latency numbers every engineer should know** (classic figures
-popularised by Jeff Dean and Peter Norvig; exact values vary by hardware,
-but the ratios are what matter):
+**2. Latency numbers every engineer should know** (classic figures from
+Jeff Dean and Peter Norvig; exact values vary by hardware, the ratios
+matter):
 - L1 cache reference: ~1 ns
 - Main memory reference: ~100 ns
 - Compress 1 KB (fast codec): ~2–3 µs
@@ -414,8 +404,8 @@ but the ratios are what matter):
 - Round trip California ↔ Netherlands: ~150 ms
 
 Takeaways: memory is ~1,000× faster than a network hop, disk seeks are
-slow, cross-continent round trips are very slow, and sequential reads
-beat random ones.
+slow, cross-continent round trips very slow, and sequential reads beat
+random ones.
 
 **3. Rates**
 - 1 day ≈ 10^5 seconds, 1 month ≈ 2.5 × 10^6 s, 1 year ≈ 3 × 10^7 s.
@@ -429,17 +419,16 @@ beat random ones.
 - An in-memory cache node (Redis): on the order of 100,000 ops/s.
 - A server NIC: 10–25 Gbps is common; 1 Gbps ≈ 125 MB/s.
 
-**The method**: write down assumptions → compute QPS (average and peak)
-→ storage (per item × items per day × retention × replication) →
+**The method**: write down assumptions → QPS (average and peak) →
+storage (per item × items per day × retention × replication) →
 bandwidth (QPS × payload size × 8) → compare against capacity → note
 what each number implies for the design.
     `.trim(),
     whyItExists: `
-Design choices are driven by scale. Without numbers, people either
-over-engineer (sharding a database that would fit in RAM) or
-under-engineer (a single server for 200 Gbps of traffic). A few minutes
-of rough math catches both, and it gives you a shared, checkable basis
-for decisions.
+Scale drives design choices. Without numbers, people over-engineer
+(sharding a database that fits in RAM) or under-engineer (one server for
+200 Gbps). A few minutes of rough math catches both and gives a shared,
+checkable basis for decisions.
     `.trim(),
     whenToUse: `
 At the start of any design, in capacity planning, when reviewing a
@@ -447,16 +436,16 @@ proposal ("will this fit in one Redis?"), when estimating cloud cost,
 and early in a system design interview, right after requirements.
     `.trim(),
     whenNotToUse: `
-It doesn't replace load testing or production metrics. Once the system
-exists, measure. And don't spend half an interview on precise
-arithmetic: get the order of magnitude, say what it implies, and move on.
+It doesn't replace load testing or production metrics: once the system
+exists, measure. Don't spend half an interview on precise arithmetic;
+get the order of magnitude, say what it implies, move on.
     `.trim(),
     commonMistakes: [
       "Designing for average traffic and forgetting peak (often 2–10× higher) and growth.",
       "Mixing up bits and bytes: network links are quoted in bits per second, storage in bytes. Multiply by 8.",
       "Forgetting replication, indexes and backups, which can multiply raw storage by 3× or more.",
-      "Doing precise arithmetic (86,400 × 37) instead of rounding (10^5 × 40) and losing time and clarity.",
-      "Producing numbers and never saying what they mean for the design (e.g. '50k read QPS, so we need a cache').",
+      "Doing precise arithmetic (86,400 × 37) instead of rounding (10^5 × 40), losing time and clarity.",
+      "Producing numbers without saying what they mean for the design (e.g. '50k read QPS, so we need a cache').",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "A service gets 500 million requests per day. Estimate average QPS and a plausible peak QPS." },
@@ -465,15 +454,15 @@ arithmetic: get the order of magnitude, say what it implies, and move on.
     ],
     interviewQuestions: [
       { question: "Why do back-of-the-envelope estimates in a design discussion?", answer: "To get the order of magnitude of traffic, storage and bandwidth, which decides the architecture: whether data fits on one machine or in memory, whether you need a cache, a CDN or sharding." },
-      { question: "How do you convert daily requests into QPS quickly?", answer: "Divide by about 10^5 (seconds in a day, 86,400). So 1M/day ≈ 12 QPS and 1B/day ≈ 12,000 QPS. Then multiply by a peak factor of 2–10×." },
-      { question: "Roughly how much slower is a datacenter network round trip than a main memory read?", answer: "About 5,000×: ~100 ns for memory versus ~0.5 ms for a round trip within a datacenter. That's why caching in process memory, and batching network calls, matter." },
-      { question: "What is 2^30 bytes, and why do powers of two matter?", answer: "About 1 GB (a billion bytes). Powers of two map quickly to KB/MB/GB/TB/PB (2^10, 2^20, 2^30, 2^40, 2^50), which makes size math fast." },
-      { question: "A service returns 100 KB responses at 20,000 QPS. What bandwidth does it need?", answer: "20,000 × 100 KB = 2 GB/s, × 8 = 16 Gbps. That's more than one typical server NIC, so you'd spread it across machines or put a CDN in front." },
+      { question: "How do you convert daily requests into QPS quickly?", answer: "Divide by about 10^5 (86,400 seconds in a day). So 1M/day ≈ 12 QPS and 1B/day ≈ 12,000 QPS. Then multiply by a peak factor of 2–10×." },
+      { question: "Roughly how much slower is a datacenter network round trip than a main memory read?", answer: "About 5,000×: ~100 ns for memory versus ~0.5 ms for a round trip within a datacenter. That's why in-process caching and batching network calls matter." },
+      { question: "What is 2^30 bytes, and why do powers of two matter?", answer: "About 1 GB (a billion bytes). Powers of two map to KB/MB/GB/TB/PB (2^10, 2^20, 2^30, 2^40, 2^50), which makes size math fast." },
+      { question: "A service returns 100 KB responses at 20,000 QPS. What bandwidth does it need?", answer: "20,000 × 100 KB = 2 GB/s, × 8 = 16 Gbps. More than one typical server NIC, so spread it across machines or put a CDN in front." },
       { question: "How do you estimate storage for a system?", answer: "Size per item × items per day × days of retention × replication factor, plus overhead for indexes and metadata. Then check whether it fits on one node or needs sharding or object storage." },
-      { question: "Why do you need to distinguish read and write QPS?", answer: "They scale differently. Reads can be absorbed by caches, CDNs and replicas; writes must reach the primary store, so write-heavy systems need partitioning or queues instead." },
-      { question: "Why is sequential disk I/O so much faster than random I/O, and how does that influence design?", answer: "Random reads pay a seek (≈10 ms on HDD) or per-request overhead (SSD) for each block, while sequential reads stream. Designs like log-structured storage, append-only logs and batch writes exploit that." },
-      { question: "Your estimate shows 3 TB of hot data that needs sub-millisecond reads. What does that imply?", answer: "It won't fit in one machine's RAM cheaply, so you'd shard an in-memory cache across nodes (e.g. ~30 nodes with 128 GB usable each, plus replicas) or decide which subset is actually hot and cache only that." },
-      { question: "How would you sanity-check an estimate?", answer: "Compare with known reference points (a single Postgres can do thousands of QPS; a 10 Gbps NIC moves ~1.25 GB/s), check units (bits vs bytes, per day vs per second), and see whether the result agrees with any real product numbers you know." },
+      { question: "Why do you need to distinguish read and write QPS?", answer: "They scale differently. Caches, CDNs and replicas absorb reads; writes must reach the primary store, so write-heavy systems need partitioning or queues." },
+      { question: "Why is sequential disk I/O so much faster than random I/O, and how does that influence design?", answer: "Random reads pay a seek (≈10 ms on HDD) or per-request overhead (SSD) per block; sequential reads stream. Log-structured storage, append-only logs and batch writes exploit that." },
+      { question: "Your estimate shows 3 TB of hot data that needs sub-millisecond reads. What does that imply?", answer: "It won't fit in one machine's RAM cheaply, so shard an in-memory cache across nodes (e.g. ~30 nodes with 128 GB usable each, plus replicas), or work out which subset is actually hot and cache only that." },
+      { question: "How would you sanity-check an estimate?", answer: "Compare with known reference points (a single Postgres does thousands of QPS; a 10 Gbps NIC moves ~1.25 GB/s), check units (bits vs bytes, per day vs per second), and see whether the result agrees with real product numbers you know." },
     ],
     prerequisites: ["what-is-system-design"],
     relatedTopics: ["scalability", "caching", "cdn", "sharding", "system-design-interview-framework", "storage-engines"],
@@ -485,26 +474,24 @@ arithmetic: get the order of magnitude, say what it implies, and move on.
     level: "beginner",
     description: "How to measure uptime, what 'the nines' mean, error budgets, and how dependencies multiply availability.",
     explanation: `
-**Availability** is the fraction of time (or of requests) a system works
-correctly for its users. It's usually written as a percentage and
-nicknamed by its "nines": 99.9% is "three nines".
+**Availability** is the fraction of time (or requests) a system works
+correctly for its users. It's written as a percentage and nicknamed by
+its "nines": 99.9% is "three nines".
 
-Three terms come up constantly:
 - **SLI** (Service Level Indicator): a measured number, e.g. "the share
   of HTTP requests that returned a non-5xx response in under 300 ms".
 - **SLO** (Service Level Objective): the internal target for that SLI,
   e.g. "99.9% over a rolling 30 days".
-- **SLA** (Service Level Agreement): a contract with customers that
-  promises a level of service and states the penalty (usually service
-  credits) if it's missed. SLAs are set looser than SLOs so you get a
-  warning before you owe money.
+- **SLA** (Service Level Agreement): a customer contract promising a
+  level of service, with a penalty (usually service credits) if missed.
+  SLAs are looser than SLOs so you get a warning before you owe money.
 
-The gap between 100% and the SLO is the **error budget**: the amount of
-failure you are allowed. Teams spend it on deploys and experiments, and
-slow down when it runs out.
+The gap between 100% and the SLO is the **error budget**: the failure
+you're allowed. Teams spend it on deploys and experiments, and slow down
+when it runs out.
     `.trim(),
     analogy:
-      "A bus company measures how many buses leave on time (SLI), aims internally for 99% (SLO), and promises passengers a refund if fewer than 95% are on time (SLA). The 1% of late buses they're allowed is their error budget: they can spend it on road works, but not much more.",
+      "A bus company measures how many buses leave on time (SLI), aims internally for 99% (SLO), and promises a refund if fewer than 95% are on time (SLA). The 1% of late buses allowed is the error budget: they can spend it on road works, but not much more.",
     examples: [
       {
         title: "The nines and allowed downtime",
@@ -518,8 +505,8 @@ slow down when it runs out.
         walkthrough: [
           { code: "99%            3.65 days", explanation: "1% of 365 days. Fine for an internal tool, painful for a product." },
           { code: "99.9%          8.76 hours", explanation: "A common SLA tier for cloud services and SaaS." },
-          { code: "99.99%         52.6 minutes", explanation: "Less than an hour a year: needs redundancy everywhere and automated failover." },
-          { code: "99.999%        5.26 minutes", explanation: "Each extra nine cuts downtime by 10×, and usually costs far more than 10× the effort." },
+          { code: "99.99%         52.6 minutes", explanation: "Under an hour a year: needs redundancy everywhere and automated failover." },
+          { code: "99.999%        5.26 minutes", explanation: "Each extra nine cuts downtime 10× and usually costs far more than 10× the effort." },
         ],
       },
       {
@@ -544,34 +531,33 @@ seriesAvailability([parallelAvailability(0.999, 2), 0.9995]); // ≈ 0.9995`,
       },
     ],
     howItWorks: `
-**Measuring.** Availability can be time-based (uptime ÷ total time) or
-request-based (good requests ÷ valid requests). Request-based is usually
-better for services because it reflects what users actually saw. An SLI
-should be measured as close to the user as practical (load balancer logs
-or synthetic probes, not just "the process is running").
+**Measuring.** Time-based (uptime ÷ total time) or request-based (good
+requests ÷ valid requests). Request-based is usually better for services
+because it reflects what users saw. Measure the SLI as close to the user
+as practical (load balancer logs or synthetic probes, not "the process
+is running").
 
 **Error budgets.** With a 99.9% SLO over 30 days, the budget is 0.1% =
 43.2 minutes of full outage, or the equivalent in failed requests (1 in
 1,000). If a bad deploy burns half the budget in a day, the team pauses
-risky launches and invests in reliability until the budget recovers.
-Alerting on **burn rate** (how fast the budget is being consumed) catches
-problems faster than alerting on raw error counts.
+risky launches and invests in reliability until it recovers. Alerting on
+**burn rate** (how fast the budget is consumed) catches problems faster
+than alerting on raw error counts.
 
-**Series.** If a request needs components A, B and C, all must be up:
+**Series.** If a request needs A, B and C, all must be up:
 A_total = A_a × A_b × A_c. Three 99.9% services in a row give
 0.999³ ≈ 99.7%. This is why a long chain of synchronous microservice calls
 erodes availability.
 
 **Parallel.** If any one of n independent replicas can serve the request:
 A_total = 1 − (1 − A)^n. Two 99.9% replicas: 1 − 0.001² = 99.9999%. The
-big caveat is **independence**: replicas in the same rack, zone, region,
-or sharing a bad config or deploy can fail together, so real gains are
-smaller.
+caveat is **independence**: replicas in the same rack, zone or region, or
+sharing a bad config or deploy, fail together, so real gains are smaller.
 
-**Downtime is also MTBF and MTTR.** Availability ≈ MTBF ÷ (MTBF + MTTR),
-where MTBF is mean time between failures and MTTR is mean time to
-recovery. Reducing MTTR (fast detection, quick rollback, automated
-failover) is often the cheapest way to add a nine.
+**MTBF and MTTR.** Availability ≈ MTBF ÷ (MTBF + MTTR): mean time
+between failures and mean time to recovery. Reducing MTTR (fast
+detection, quick rollback, automated failover) is often the cheapest way
+to add a nine.
     `.trim(),
     diagram: `
 Series: all must work
@@ -585,25 +571,25 @@ Parallel: any one is enough
     `.trim(),
     whyItExists: `
 "Always up" is impossible and "as reliable as possible" has no end:
-every extra nine costs much more. SLOs turn reliability into an explicit,
-measurable target that balances users' needs against the speed of
-shipping features. SLAs turn that target into a business promise.
+every extra nine costs much more. SLOs make reliability an explicit,
+measurable target that balances users' needs against shipping speed.
+SLAs turn that target into a business promise.
     `.trim(),
     whenToUse: `
-Define SLIs and SLOs for any service other people depend on. Use the
+Define SLIs and SLOs for any service others depend on. Use the
 series/parallel math when deciding whether to add a dependency, a
 replica, or a second zone or region, and when checking whether a
-promised SLA is even achievable given your dependencies' SLAs.
+promised SLA is achievable given your dependencies' SLAs.
     `.trim(),
     whenNotToUse: `
-Don't chase extra nines where users won't notice: a batch report that's
-down for an hour overnight doesn't need 99.99%. And don't promise an SLA
-tighter than the product of your critical dependencies' availability;
-you can't be more available than a dependency you can't work without.
+Don't chase nines users won't notice: a batch report down for an hour
+overnight doesn't need 99.99%. Don't promise an SLA tighter than the
+product of your critical dependencies' availability; you can't be more
+available than a dependency you can't work without.
     `.trim(),
     commonMistakes: [
-      "Setting the SLO at 100%. It leaves no error budget, blocks every change, and is impossible anyway.",
-      "Assuming replicas fail independently when they share a zone, a network, a config system or a deploy pipeline.",
+      "Setting the SLO at 100%. No error budget, every change blocked, and impossible anyway.",
+      "Assuming replicas fail independently when they share a zone, network, config system or deploy pipeline.",
       "Measuring availability as 'the server process is running' instead of what users experience (successful, fast-enough responses).",
       "Forgetting that each synchronous dependency in the request path multiplies down availability.",
       "Making the SLA equal to the SLO, so there's no warning margin before contractual penalties.",
@@ -614,15 +600,15 @@ you can't be more available than a dependency you can't work without.
       { difficulty: "Hard", prompt: "Your product must offer a 99.99% SLA, but it depends on a payment provider with a 99.9% SLA. Propose a design that still meets the SLA for the parts of the product that matter, and explain what you'd exclude or degrade." },
     ],
     interviewQuestions: [
-      { question: "What's the difference between an SLI, an SLO and an SLA?", answer: "An SLI is a measurement (e.g. % of successful requests). An SLO is the internal target for it (99.9% over 30 days). An SLA is a contract with customers with penalties if a level, usually looser than the SLO, is missed." },
-      { question: "How much downtime per year does 99.9% allow? 99.99%?", answer: "99.9% allows about 8.76 hours per year (~43 minutes a month). 99.99% allows about 52.6 minutes per year (~4.3 minutes a month)." },
+      { question: "What's the difference between an SLI, an SLO and an SLA?", answer: "An SLI is a measurement (e.g. % of successful requests). An SLO is the internal target for it (99.9% over 30 days). An SLA is a customer contract with penalties if a level, usually looser than the SLO, is missed." },
+      { question: "How much downtime per year does 99.9% allow? 99.99%?", answer: "99.9%: about 8.76 hours per year (~43 minutes a month). 99.99%: about 52.6 minutes per year (~4.3 minutes a month)." },
       { question: "What is an error budget?", answer: "The allowed unreliability: 100% minus the SLO. With 99.9%, 0.1% of requests can fail. Teams spend it on releases and experiments, and freeze risky changes when it's exhausted." },
-      { question: "Three services each at 99.9% are called in sequence. What's the combined availability?", answer: "0.999³ ≈ 99.7%, which is about 26 hours of downtime per year: worse than any single component." },
-      { question: "Two independent replicas each at 99% availability sit behind a load balancer. What's the availability of the pair?", answer: "1 − (0.01)² = 99.99%, ignoring the load balancer itself. Redundancy multiplies the failure probabilities together." },
-      { question: "Why don't real systems get the full benefit of the parallel formula?", answer: "It assumes independent failures. Replicas often share failure modes: the same zone, network, dependency, configuration or bad deploy. That's why you spread replicas across zones and roll out changes gradually." },
+      { question: "Three services each at 99.9% are called in sequence. What's the combined availability?", answer: "0.999³ ≈ 99.7%, about 26 hours of downtime per year: worse than any single component." },
+      { question: "Two independent replicas each at 99% availability sit behind a load balancer. What's the availability of the pair?", answer: "1 − (0.01)² = 99.99%, ignoring the load balancer itself. Redundancy multiplies the failure probabilities." },
+      { question: "Why don't real systems get the full benefit of the parallel formula?", answer: "It assumes independent failures. Replicas often share failure modes: the same zone, network, dependency, configuration or bad deploy. So spread replicas across zones and roll out changes gradually." },
       { question: "Is request-based or time-based availability better?", answer: "Request-based (good requests ÷ total) usually reflects user experience better: a 5-minute outage at peak hurts more than one at 3 a.m., and partial failures (5% of requests erroring) show up properly." },
       { question: "How do MTBF and MTTR relate to availability, and which is usually easier to improve?", answer: "Availability ≈ MTBF ÷ (MTBF + MTTR). Cutting MTTR through fast detection, automated failover and quick rollbacks is often cheaper than making failures rarer." },
-      { question: "Why is alerting on error budget burn rate better than alerting on error rate thresholds?", answer: "Burn rate ties alerts to user-impacting SLO risk: a fast burn (e.g. 14× normal over an hour) pages immediately, a slow burn opens a ticket. It cuts noisy alerts for brief blips while still catching slow, steady degradation." },
+      { question: "Why is alerting on error budget burn rate better than alerting on error rate thresholds?", answer: "Burn rate ties alerts to user-impacting SLO risk: a fast burn (e.g. 14× normal over an hour) pages immediately, a slow burn opens a ticket. It cuts noise from brief blips while catching slow, steady degradation." },
       { question: "Your service has a hard dependency at 99.9%, but you need 99.99%. What can you do?", answer: "Remove it from the critical path: cache its responses, make the call asynchronous via a queue, degrade gracefully when it's down, add a fallback provider in parallel, or exclude that feature from the SLA scope." },
     ],
     prerequisites: ["what-is-system-design"],
@@ -636,22 +622,21 @@ you can't be more available than a dependency you can't work without.
     description: "Why keeping app servers stateless lets you scale them freely, and where the state goes instead.",
     explanation: `
 **State** is any data a server remembers between requests: a logged-in
-user's session, a shopping cart, an uploaded file sitting on local disk,
-an in-memory counter.
+user's session, a shopping cart, an uploaded file on local disk, an
+in-memory counter.
 
-A **stateful** service keeps that data inside a specific server, so the
-next request must reach the *same* server. A **stateless** service keeps
-nothing between requests: each request carries what it needs (like a
-token), and any shared data lives in an external store such as a
-database or cache. With stateless servers, **any** instance can handle
-**any** request.
+A **stateful** service keeps that data inside one specific server, so
+the next request must reach the *same* server. A **stateless** service
+keeps nothing between requests: each request carries what it needs
+(like a token), and shared data lives in an external store such as a
+database or cache. So **any** instance can handle **any** request.
 
-That property is what makes horizontal scaling easy: add servers, remove
-servers, or lose a server, and users don't notice. The state still
-exists; it has just moved to systems built to manage it.
+That makes horizontal scaling easy: add, remove or lose a server and
+users don't notice. The state still exists; it has moved to systems
+built to manage it.
     `.trim(),
     analogy:
-      "A stateful service is a shop where only the cashier who started your order can finish it, because the order is in their head. A stateless service is a shop where the order is written on a ticket you carry (or in a shared system), so any cashier can help you, and a cashier going home doesn't lose anything.",
+      "A stateful service is a shop where only the cashier who started your order can finish it, because the order is in their head. A stateless service writes the order on a ticket you carry (or in a shared system), so any cashier can help you, and a cashier going home loses nothing.",
     examples: [
       {
         title: "Stateful vs stateless session handling (Express)",

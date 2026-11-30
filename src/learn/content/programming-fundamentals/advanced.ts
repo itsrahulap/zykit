@@ -7,32 +7,31 @@ export const programmingFundamentalsAdvancedTopics: Topic[] = [
     level: "advanced",
     description: "How programs get memory, give it back, and how languages automate (or don't automate) that job.",
     explanation: `
-Every value your program creates lives somewhere in memory. Short-lived local
-values usually sit on the stack and disappear when a function returns. Values
-that must outlive a function call, or whose size isn't known up front, go on
-the **heap**. Someone has to decide when heap memory is no longer needed and
-hand it back. That job is **memory management**.
+Short-lived local values sit on the stack and vanish when a function returns.
+Values that must outlive a call, or whose size isn't known up front, go on the
+**heap**. Deciding when heap memory is no longer needed and handing it back is
+**memory management**.
 
-Languages take one of four broad approaches:
+Four broad approaches:
 
-- **Manual** (C): you call \`malloc\` to get memory and \`free\` to return it.
-  Fast and predictable, but every mistake is a bug or a security hole.
-- **Ownership / RAII** (C++, Rust): each piece of memory has an owner, and the
-  memory is released automatically when the owner goes out of scope. Rust's
-  compiler checks ownership rules at compile time.
+- **Manual** (C): \`malloc\` to get memory, \`free\` to return it. Fast and
+  predictable, but every mistake is a bug or a security hole.
+- **Ownership / RAII** (C++, Rust): each piece of memory has an owner and is
+  released when the owner goes out of scope. Rust checks ownership rules at
+  compile time.
 - **Reference counting** (Swift, CPython, \`Rc\`/\`Arc\` in Rust,
-  \`shared_ptr\` in C++): each object counts how many references point to it
-  and frees itself when the count hits zero. Simple, but cycles never reach zero.
+  \`shared_ptr\` in C++): each object counts references to it and frees itself
+  at zero. Simple, but cycles never reach zero.
 - **Tracing garbage collection** (Java, Go, C#, JavaScript): a collector
-  periodically finds every object reachable from the program's **roots**
-  (stack variables, globals, registers) and reclaims everything else.
+  periodically finds every object reachable from the **roots** (stack
+  variables, globals, registers) and reclaims the rest.
 
-Garbage collection removes whole classes of bugs (use-after-free, double free),
-but it does not make leaks impossible. If you keep a reference to something you
-no longer need, the collector must assume you still need it.
+GC removes whole classes of bugs (use-after-free, double free) but not leaks.
+If you keep a reference to something you no longer need, the collector must
+assume you still need it.
     `.trim(),
     analogy:
-      "Manual memory is borrowing library books and returning each one yourself. Ownership is a rule that a book goes back automatically when its borrower leaves. Reference counting is a sign-out sheet: when the last name is crossed off, the book goes back. Tracing GC is a librarian who periodically walks the building, collects any book nobody is holding, and reshelves it.",
+      "Manual memory is borrowing library books and returning each yourself. Ownership is a rule that a book goes back when its borrower leaves. Reference counting is a sign-out sheet: when the last name is crossed off, the book goes back. Tracing GC is a librarian who periodically walks the building and reshelves any book nobody is holding.",
     examples: [
       {
         title: "Manual memory in C",
@@ -55,11 +54,11 @@ int main(void) {
     return 0;
 }`,
         walkthrough: [
-          { code: "char *copy = malloc(strlen(name) + 1);", explanation: "Asks the allocator for enough heap bytes to hold the string plus its terminating zero byte." },
+          { code: "char *copy = malloc(strlen(name) + 1);", explanation: "Asks the allocator for enough heap bytes for the string plus its zero terminator." },
           { code: "if (copy == NULL) return NULL;", explanation: "malloc returns NULL when it can't allocate, so check before using the pointer." },
-          { code: "return copy;", explanation: "The heap memory outlives this function. Responsibility for freeing it passes to the caller." },
-          { code: "free(name);", explanation: "Returns the memory to the allocator. After this, the pointer must not be used." },
-          { code: "name = NULL;", explanation: "Clearing the pointer makes accidental reuse crash loudly instead of silently reading freed memory." },
+          { code: "return copy;", explanation: "The heap memory outlives this function. Freeing it is now the caller's job." },
+          { code: "free(name);", explanation: "Returns the memory to the allocator. The pointer must not be used after this." },
+          { code: "name = NULL;", explanation: "Accidental reuse now crashes loudly instead of silently reading freed memory." },
         ],
       },
       {
@@ -72,7 +71,7 @@ int main(void) {
     println!("{:?}", moved);
 }                                 // \`moved\` goes out of scope: Vec and Strings are freed here`,
         explanation:
-          "No garbage collector runs. The compiler inserts the cleanup (the `Drop` call) at the end of the owner's scope, and refuses to compile code that uses a value after it has moved.",
+          "No garbage collector runs. The compiler inserts the cleanup (the `Drop` call) at the end of the owner's scope and rejects code that uses a value after it moved.",
       },
       {
         title: "A reference cycle that reference counting can't free (Python)",
@@ -91,38 +90,36 @@ b.other = a      # a -> b -> a: each count stays at least 1
 del a, b         # no names left, but the counts never reach zero
 print(gc.collect())  # CPython's backup cycle collector finds and frees them`,
         explanation:
-          "CPython uses reference counting for most objects and a separate cycle detector for exactly this case. Swift has no cycle collector, so you break cycles yourself with `weak` references.",
+          "CPython uses reference counting plus a separate cycle detector for exactly this case. Swift has no cycle collector, so you break cycles yourself with `weak` references.",
       },
     ],
     howItWorks: `
 **Allocators.** \`malloc\` asks an allocator for a block. The allocator keeps
-free lists or size classes, carves blocks out of larger regions it got from the
-OS (via \`mmap\`/\`brk\` on Unix), and records each block's size so \`free\`
-knows how much to return. Freed blocks are reused; they aren't always returned
-to the OS.
+free lists or size classes, carves blocks out of larger regions from the OS
+(\`mmap\`/\`brk\` on Unix), and records each block's size so \`free\` knows
+how much to return. Freed blocks are reused, not always returned to the OS.
 
-**Reference counting.** Every reference copy increments a counter; every drop
-decrements it. At zero the object is freed immediately, which gives predictable
-timing. Costs: counter updates on every assignment (atomic ones if shared across
-threads) and the inability to free cycles without a weak reference or a separate
-cycle collector.
+**Reference counting.** Copying a reference increments a counter; dropping one
+decrements it. At zero the object is freed immediately: predictable timing.
+Costs: counter updates on every assignment (atomic if shared across threads),
+and cycles can't be freed without a weak reference or a separate cycle collector.
 
 **Mark-sweep.** The collector starts at the roots, follows every pointer, and
 **marks** each object it reaches. Then it **sweeps** the heap, freeing anything
-unmarked. Reachability, not "is it still used", is the rule. Compacting
+unmarked. The rule is reachability, not "is it still used". Compacting
 collectors also move live objects together to reduce fragmentation, updating
 every pointer to them.
 
 **Generational GC.** Most objects die young (the *generational hypothesis*).
 So the heap is split into a small **young generation**, collected often and
 cheaply, and an **old generation**, collected rarely. Objects that survive a few
-young collections get promoted. A **write barrier** records old-to-young
-pointers so a young collection doesn't have to scan the whole old generation.
+young collections are promoted. A **write barrier** records old-to-young
+pointers so a young collection needn't scan the whole old generation.
 
 **Pauses.** Early collectors stopped the program for the whole collection
 ("stop the world"). Modern ones (Go's concurrent mark-sweep, Java's G1/ZGC)
-do most work concurrently or incrementally to keep pauses short, at the cost of
-extra CPU and barriers.
+work concurrently or incrementally to keep pauses short, at the cost of extra
+CPU and barriers.
     `.trim(),
     diagram: `
 Roots (stack, globals)
@@ -143,54 +140,54 @@ Generational heap:
  +-----------------+                           +-------------------+
     `.trim(),
     whyItExists: `
-Programs need memory whose lifetime isn't tied to a single function call, and
-the machine has a finite amount. Manual management was the original answer, and
-decades of use-after-free, double-free and leak bugs (many of them security
-vulnerabilities) pushed language designers toward automatic schemes. Each scheme
-trades something: GC trades CPU and pause time for safety and convenience;
-ownership trades a stricter compiler for safety with no runtime collector.
+Programs need memory that outlives a single function call, and the machine has
+a finite amount. Manual management came first; decades of use-after-free,
+double-free and leak bugs (many of them security vulnerabilities) pushed
+designers toward automatic schemes. Each trades something: GC trades CPU and
+pause time for safety and convenience; ownership trades a stricter compiler for
+safety with no runtime collector.
     `.trim(),
     whenToUse: `
-- **Manual or ownership-based** memory when you need predictable latency, tight
-  control over layout, or no runtime: kernels, embedded firmware, game engines,
+- **Manual or ownership-based** memory for predictable latency, tight control
+  over layout, or no runtime: kernels, embedded firmware, game engines,
   databases, audio processing.
 - **Garbage-collected** languages for most application and service code, where
   developer time and safety matter more than the last few percent of performance.
-- **Understanding GC internals** whenever you tune a JVM/Go/Node service,
-  investigate latency spikes, or chase a growing heap.
+- **GC internals** whenever you tune a JVM/Go/Node service, investigate latency
+  spikes, or chase a growing heap.
     `.trim(),
     whenNotToUse: `
-- Don't pick manual memory management for ordinary business software just for
+- Don't pick manual memory management for ordinary business software for
   speed; the bug cost is high and GC is fast enough for almost all of it.
-- Don't fight the collector with object pools and manual \`null\`-ing everywhere
-  without profiling first. Modern GCs handle short-lived objects very cheaply,
-  and pools can make things worse by keeping objects alive into the old generation.
+- Don't fight the collector with object pools and manual \`null\`-ing without
+  profiling first. Modern GCs handle short-lived objects cheaply, and pools can
+  make things worse by keeping objects alive into the old generation.
 - Don't call \`System.gc()\` or \`gc.collect()\` routinely to "help"; it usually
   just adds pauses.
     `.trim(),
     commonMistakes: [
-      "Assuming a garbage collector means memory leaks are impossible. Anything still reachable (a growing cache, a forgotten event listener, a static list) is never collected.",
-      "In C, freeing memory and then continuing to use the pointer (use-after-free), or freeing the same pointer twice. Both corrupt the allocator and are classic security bugs.",
+      "Assuming a garbage collector makes leaks impossible. Anything still reachable (a growing cache, a forgotten event listener, a static list) is never collected.",
+      "In C, using a pointer after freeing it (use-after-free), or freeing it twice. Both corrupt the allocator and are classic security bugs.",
       "Forgetting that `malloc` can return NULL, or allocating `strlen(s)` bytes and forgetting the terminator.",
-      "Creating strong reference cycles in a reference-counted system (Swift closures capturing `self`, parent and child holding each other via `Rc`) and leaking both objects.",
-      "Relying on finalizers or destructors in a GC language to release files or sockets. Collection timing is unpredictable; use `try-with-resources`, `with`, `using` or `defer` instead.",
+      "Strong reference cycles in a reference-counted system (Swift closures capturing `self`, parent and child holding each other via `Rc`), leaking both objects.",
+      "Relying on finalizers or destructors in a GC language to release files or sockets. Collection timing is unpredictable; use `try-with-resources`, `with`, `using` or `defer`.",
     ],
     exercises: [
-      { difficulty: "Easy", prompt: "Write a C function that allocates an array of n integers, fills it with squares, and returns it. Write the caller so it frees the array exactly once. Run it under Valgrind or AddressSanitizer to confirm there are no leaks." },
-      { difficulty: "Medium", prompt: "In a GC language of your choice, write a small program that leaks memory despite the garbage collector (for example, an unbounded static cache or listeners that are never removed). Use a heap profiler to find the leak, then fix it." },
-      { difficulty: "Hard", prompt: "Implement a toy mark-sweep collector: objects stored in an array, each with a list of references, plus a set of root indices. Write `mark(roots)` and `sweep()` and test that unreachable cycles are reclaimed while reachable objects survive." },
+      { difficulty: "Easy", prompt: "Write a C function that allocates an array of n integers, fills it with squares, and returns it. Make the caller free it exactly once. Run it under Valgrind or AddressSanitizer to confirm no leaks." },
+      { difficulty: "Medium", prompt: "In a GC language, write a small program that leaks despite the collector (an unbounded static cache, listeners never removed). Find the leak with a heap profiler, then fix it." },
+      { difficulty: "Hard", prompt: "Implement a toy mark-sweep collector: objects in an array, each with a list of references, plus a set of root indices. Write `mark(roots)` and `sweep()` and test that unreachable cycles are reclaimed while reachable objects survive." },
     ],
     interviewQuestions: [
-      { question: "What is the difference between stack and heap allocation?", answer: "Stack allocation is a pointer bump tied to a function call: very fast and freed automatically on return, but sizes are usually fixed and lifetimes can't exceed the call. Heap allocation is for data whose size or lifetime isn't known statically; it costs more and must be freed manually, by ownership rules, or by a GC." },
-      { question: "What is a memory leak, and how can one happen in a garbage-collected language?", answer: "A leak is memory the program no longer needs but that is never reclaimed. In a GC language it happens when objects remain reachable: an ever-growing map used as a cache, listeners or callbacks never unregistered, a static collection, or a closure capturing a large object." },
-      { question: "Why can't plain reference counting collect cycles, and how do systems deal with it?", answer: "In a cycle each object holds a reference to the next, so no count reaches zero even when nothing outside the cycle refers to them. Fixes: weak references that don't increment the count (Swift `weak`, Rust `Weak`), or a backup tracing cycle collector (CPython's `gc` module)." },
-      { question: "Explain mark-sweep garbage collection.", answer: "Starting from roots (stack slots, globals, registers), the collector traverses all references and marks every reachable object. It then sweeps the heap and frees every unmarked object. It handles cycles naturally because it asks 'is this reachable?' rather than 'how many refer to this?'." },
-      { question: "What is the generational hypothesis and how do collectors exploit it?", answer: "Most objects die soon after allocation. Generational collectors allocate into a small young generation that is collected frequently; since most of it is dead, collection is cheap (often copying only survivors). Long-lived survivors are promoted to an old generation collected less often. Write barriers track old-to-young references so young collections stay small." },
+      { question: "What is the difference between stack and heap allocation?", answer: "Stack allocation is a pointer bump tied to a function call: very fast, freed on return, but sizes are usually fixed and lifetimes can't exceed the call. Heap allocation is for data whose size or lifetime isn't known statically; it costs more and must be freed manually, by ownership rules, or by a GC." },
+      { question: "What is a memory leak, and how can one happen in a garbage-collected language?", answer: "Memory the program no longer needs but never reclaims. In a GC language it happens when objects stay reachable: an ever-growing cache map, listeners never unregistered, a static collection, or a closure capturing a large object." },
+      { question: "Why can't plain reference counting collect cycles, and how do systems deal with it?", answer: "In a cycle each object references the next, so no count reaches zero even when nothing outside refers to them. Fixes: weak references that don't increment the count (Swift `weak`, Rust `Weak`), or a backup tracing cycle collector (CPython's `gc` module)." },
+      { question: "Explain mark-sweep garbage collection.", answer: "From the roots (stack slots, globals, registers), the collector follows all references and marks every reachable object, then sweeps the heap and frees every unmarked one. It handles cycles naturally because it asks 'is this reachable?', not 'how many refer to this?'." },
+      { question: "What is the generational hypothesis and how do collectors exploit it?", answer: "Most objects die soon after allocation. Generational collectors allocate into a small young generation collected frequently; since most of it is dead, collection is cheap (often copying only survivors). Long-lived survivors are promoted to an old generation collected less often. Write barriers track old-to-young references so young collections stay small." },
       { question: "What does Rust's ownership model give you compared with a GC?", answer: "Memory safety without a runtime collector: each value has one owner, borrows are checked at compile time, and the value is dropped deterministically when the owner goes out of scope. You get predictable latency and timely release of non-memory resources, at the cost of a stricter compiler and more upfront design." },
-      { question: "What is RAII?", answer: "Resource Acquisition Is Initialization: a resource (memory, file, lock) is tied to an object's lifetime. The constructor acquires it and the destructor releases it, so leaving scope, including via an exception, always cleans up. C++ smart pointers and lock guards, and Rust's `Drop`, are RAII." },
-      { question: "Why are GC pauses a problem, and how do modern collectors reduce them?", answer: "A stop-the-world pause halts every application thread, which shows up as tail-latency spikes. Modern collectors mark concurrently with the program, collect incrementally or by region, and use read/write barriers to keep the heap consistent while the program mutates it. Go, G1, ZGC and Shenandoah all aim for millisecond or sub-millisecond pauses, paying with extra CPU and memory overhead." },
-      { question: "A service's heap grows steadily over days until it crashes. How do you investigate?", answer: "Confirm it's a leak and not normal growth (memory after full GC keeps rising). Take heap dumps at two points in time and diff them to see which object types grow, then follow the retention path (the chain of references from a GC root) to see what keeps them alive. Common culprits: unbounded caches, listener registries, thread-locals, and request-scoped data stored in long-lived structures." },
-      { question: "Why might an object pool hurt performance in a generational GC language?", answer: "Pooled objects live a long time, so they get promoted to the old generation. Writes from them to young objects then trigger write barriers and keep young objects alive longer, and old-generation collections get more expensive. Short-lived allocation is usually cheap in a young generation, so pooling only pays off for genuinely expensive objects (buffers, connections) and should be justified by profiling." },
+      { question: "What is RAII?", answer: "Resource Acquisition Is Initialization: a resource (memory, file, lock) is tied to an object's lifetime. The constructor acquires it and the destructor releases it, so leaving scope, even via an exception, always cleans up. C++ smart pointers and lock guards, and Rust's `Drop`, are RAII." },
+      { question: "Why are GC pauses a problem, and how do modern collectors reduce them?", answer: "A stop-the-world pause halts every application thread, causing tail-latency spikes. Modern collectors mark concurrently with the program, collect incrementally or by region, and use read/write barriers to keep the heap consistent while the program mutates it. Go, G1, ZGC and Shenandoah aim for millisecond or sub-millisecond pauses, paying with extra CPU and memory." },
+      { question: "A service's heap grows steadily over days until it crashes. How do you investigate?", answer: "Confirm it's a leak, not normal growth (memory after full GC keeps rising). Take heap dumps at two points in time and diff them to see which object types grow, then follow the retention path (the reference chain from a GC root) to see what keeps them alive. Common culprits: unbounded caches, listener registries, thread-locals, and request-scoped data stored in long-lived structures." },
+      { question: "Why might an object pool hurt performance in a generational GC language?", answer: "Pooled objects live long, so they're promoted to the old generation. Writes from them to young objects then trigger write barriers and keep young objects alive longer, and old-generation collections get costlier. Young-generation allocation is cheap, so pooling only pays off for genuinely expensive objects (buffers, connections) and should be justified by profiling." },
     ],
     prerequisites: ["stack-and-heap", "scope-and-lifetime", "value-vs-reference"],
     relatedTopics: ["pointers-and-references", "stack-and-heap", "memory-management", "scope-and-lifetime"],
@@ -202,27 +199,27 @@ ownership trades a stricter compiler for safety with no runtime collector.
     level: "advanced",
     description: "Values that hold the location of other values, and what goes wrong when that location is invalid.",
     explanation: `
-Every value in memory lives at an **address**, a number identifying where its
-bytes start. A **pointer** is a variable whose value is an address. Following
-that address to get the value stored there is called **dereferencing**.
+Every value in memory lives at an **address**, a number saying where its bytes
+start. A **pointer** is a variable whose value is an address. Following that
+address to the value stored there is **dereferencing**.
 
 Pointers let a function change its caller's data, let many parts of a program
 share one large object without copying it, and make linked structures like
 lists and trees possible.
 
-In C and C++ pointers are explicit and raw: you can print them, do arithmetic on
-them, and point them anywhere, including at memory that no longer belongs to
-you. That power causes the most famous bugs in software: **null pointer**
-dereferences, **dangling pointers** to freed memory, and buffer overflows.
+In C and C++ pointers are raw: you can print them, do arithmetic on them, and
+point them anywhere, including at memory that no longer belongs to you. That
+power causes the most famous bugs in software: **null pointer** dereferences,
+**dangling pointers** to freed memory, and buffer overflows.
 
 Managed languages (Java, Python, JavaScript, C#, Go to a degree) give you
-**references** instead: handles to objects that you can copy and compare but
-not do arithmetic on. The runtime guarantees a reference either points at a
-live object or is \`null\`/\`None\`, so dangling references are impossible,
-though null references are still very possible.
+**references** instead: handles you can copy and compare but not do arithmetic
+on. The runtime guarantees a reference points at a live object or is
+\`null\`/\`None\`, so dangling references are impossible, though null
+references are still very possible.
     `.trim(),
     analogy:
-      "A pointer is a house address written on a piece of paper. Copying the paper doesn't copy the house. Going to the address is dereferencing. A null pointer is a blank piece of paper; a dangling pointer is the address of a house that's been demolished, where someone else may now be living.",
+      "A pointer is a house address on a piece of paper. Copying the paper doesn't copy the house. Going to the address is dereferencing. A null pointer is a blank paper; a dangling pointer is the address of a demolished house, where someone else may now live.",
     examples: [
       {
         title: "Address, dereference, and changing a caller's variable (C)",
@@ -242,10 +239,10 @@ int main(void) {
     return 0;
 }`,
         walkthrough: [
-          { code: "int *pointer = &count;", explanation: "`&count` is the address of `count`. `pointer` is a variable that stores that address; its type says it points to an int." },
-          { code: "*pointer", explanation: "The `*` dereferences: it reads the int stored at the address held in `pointer`." },
-          { code: "void increment(int *counter)", explanation: "The function receives a copy of the address, not a copy of the int." },
-          { code: "*counter = *counter + 1;", explanation: "Writing through the pointer changes the caller's `count`, because both refer to the same memory." },
+          { code: "int *pointer = &count;", explanation: "`&count` is the address of `count`. `pointer` stores that address; its type says it points to an int." },
+          { code: "*pointer", explanation: "The `*` dereferences: it reads the int at the address held in `pointer`." },
+          { code: "void increment(int *counter)", explanation: "The function receives a copy of the address, not of the int." },
+          { code: "*counter = *counter + 1;", explanation: "Writing through the pointer changes the caller's `count`; both refer to the same memory." },
         ],
       },
       {
@@ -261,7 +258,7 @@ int *dangling(void) {
     return &local;            /* BUG: local dies when the function returns */
 }`,
         explanation:
-          "Adding n to a pointer advances it by n elements of its type. Returning the address of a local variable gives the caller a dangling pointer to a stack slot that will be reused by the next call.",
+          "Adding n to a pointer advances it by n elements of its type. Returning a local's address gives the caller a dangling pointer to a stack slot the next call will reuse.",
       },
       {
         title: "References in a managed language (Java)",
@@ -274,34 +271,33 @@ System.out.println(first);     // [shared]: both names refer to one object
 second = new ArrayList<>();    // rebinds second only
 System.out.println(first);     // still [shared]`,
         explanation:
-          "Java passes and assigns references by value. You can mutate the shared object through either reference, but reassigning one variable never affects the other.",
+          "Java passes and assigns references by value. Either reference can mutate the shared object, but reassigning one variable never affects the other.",
       },
     ],
     howItWorks: `
-Memory is a large array of bytes, and an address is an index into it (a
-*virtual* address that the CPU's memory management unit translates to physical
-memory). A pointer is typically 8 bytes on a 64-bit machine.
+Memory is a large array of bytes; an address is an index into it (a *virtual*
+address the CPU's memory management unit translates to physical memory). A
+pointer is typically 8 bytes on a 64-bit machine.
 
-The pointer's **type** tells the compiler two things: how many bytes to read
-when you dereference it, and how far \`p + 1\` moves (\`sizeof(*p)\` bytes).
-\`array[i]\` in C is literally defined as \`*(array + i)\`.
+The pointer's **type** tells the compiler how many bytes to read on dereference
+and how far \`p + 1\` moves (\`sizeof(*p)\` bytes). \`array[i]\` in C is
+defined as \`*(array + i)\`.
 
-**Null** is a reserved address (0 in practice) that means "points nowhere".
-The OS leaves the lowest page of the address space unmapped, so dereferencing
-null usually crashes immediately with a segmentation fault. In C and C++ it is
-still **undefined behavior**, so the compiler may assume it never happens and
-optimize accordingly.
+**Null** is a reserved address (0 in practice) meaning "points nowhere". The OS
+leaves the lowest page unmapped, so dereferencing null usually crashes at once
+with a segmentation fault. In C and C++ it is still **undefined behavior**, so
+the compiler may assume it never happens and optimize accordingly.
 
-A **dangling pointer** still holds an address, but the memory there has been
-freed or has gone out of scope. Reading it might return stale data, garbage, or
-someone else's data; writing through it corrupts whatever lives there now.
+A **dangling pointer** still holds an address, but that memory has been freed
+or gone out of scope. Reading it may return stale data, garbage, or someone
+else's data; writing through it corrupts whatever lives there now.
 
-**Managed references** are pointers the runtime controls. You can't do
-arithmetic or cast integers to them, and the garbage collector only frees an
-object when no reference to it remains, so references can't dangle. A moving
-collector may even relocate objects and update every reference behind your back.
-C++ references (\`int&\`) are different again: an alias that must be bound once
-and can't be null or reseated.
+**Managed references** are pointers the runtime controls. No arithmetic, no
+casting integers to them, and the garbage collector only frees an object when
+no reference remains, so they can't dangle. A moving collector may even
+relocate objects and update every reference behind your back. C++ references
+(\`int&\`) are different again: an alias bound once that can't be null or
+reseated.
     `.trim(),
     diagram: `
  Variable     Address    Value
@@ -319,50 +315,50 @@ and can't be null or reseated.
  numbers         numbers + 2
     `.trim(),
     whyItExists: `
-Programs need to share data without copying it, let functions modify data they
-were given, and build structures whose pieces are linked rather than laid out
-contiguously. Hardware works in addresses, so low-level languages expose them
-directly. Managed languages keep the useful part (sharing and indirection) and
-remove the dangerous part (arithmetic and manual lifetimes).
+Programs need to share data without copying it, let functions modify what they
+were given, and build structures whose pieces are linked rather than contiguous.
+Hardware works in addresses, so low-level languages expose them directly.
+Managed languages keep the useful part (sharing and indirection) and remove the
+dangerous part (arithmetic and manual lifetimes).
     `.trim(),
     whenToUse: `
 - Raw pointers in C/C++ for systems work: OS kernels, drivers, memory-mapped I/O,
-  custom allocators, and performance-critical data structures.
+  custom allocators, performance-critical data structures.
 - Passing a pointer or reference to avoid copying large structs, or to let a
   function fill in an output.
-- Building linked lists, trees and graphs where nodes refer to each other.
-- In C++, prefer references and smart pointers (\`unique_ptr\`, \`shared_ptr\`)
-  and reach for raw pointers only for non-owning observation.
+- Linked lists, trees and graphs where nodes refer to each other.
+- In C++, prefer references and smart pointers (\`unique_ptr\`, \`shared_ptr\`);
+  use raw pointers only for non-owning observation.
     `.trim(),
     whenNotToUse: `
 - Don't use raw owning pointers in modern C++ or \`unsafe\` Rust when an
-  ownership type would do; they're where leaks and dangling pointers come from.
-- Don't use pointer arithmetic to walk data when indexing or iterators express
+  ownership type would do; that's where leaks and dangling pointers come from.
+- Don't walk data with pointer arithmetic when indexing or iterators express
   the same thing; they're bounds-checkable and easier to read.
-- Don't pass a pointer just to "make it faster" for small values like ints;
-  copying 4 or 8 bytes is as cheap as copying an address.
+- Don't pass a pointer to "make it faster" for small values like ints; copying
+  4 or 8 bytes costs the same as copying an address.
     `.trim(),
     commonMistakes: [
       "Returning a pointer or reference to a local variable. The stack frame is gone once the function returns, so the pointer dangles.",
-      "Dereferencing a pointer without checking for null, especially return values from `malloc`, lookups, or optional fields.",
+      "Dereferencing without checking for null, especially `malloc` results, lookups, or optional fields.",
       "Thinking `p + 1` moves one byte. It moves one element, so `int *p` advances by `sizeof(int)`.",
-      "Using a pointer into a growable container (a C++ `vector` element, a Go slice) after the container reallocates; the old storage is freed and the pointer dangles.",
+      "Using a pointer into a growable container (a C++ `vector` element, a Go slice) after it reallocates; the old storage is freed and the pointer dangles.",
       "In managed languages, assuming `b = a` copies an object. It copies the reference, so mutations through `b` show up through `a`.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Write a C function `void swap(int *a, int *b)` that swaps two integers in the caller, and explain why `void swap(int a, int b)` can't work." },
-      { difficulty: "Medium", prompt: "Implement a singly linked list in C with `push_front`, `find`, and `free_all`. Use AddressSanitizer to prove there are no leaks or use-after-free bugs, then deliberately add one and read the report." },
-      { difficulty: "Hard", prompt: "Write `my_strlen` and `my_memcpy` in C using only pointer arithmetic (no indexing). Then explain what happens if the source and destination regions overlap, and write `my_memmove` that handles it." },
+      { difficulty: "Medium", prompt: "Implement a singly linked list in C with `push_front`, `find`, and `free_all`. Prove with AddressSanitizer there are no leaks or use-after-free bugs, then add one deliberately and read the report." },
+      { difficulty: "Hard", prompt: "Write `my_strlen` and `my_memcpy` in C using only pointer arithmetic (no indexing). Explain what happens if source and destination overlap, and write `my_memmove` to handle it." },
     ],
     interviewQuestions: [
-      { question: "What is the difference between a pointer and a reference?", answer: "A pointer is a variable holding an address: it can be null, reassigned, and (in C/C++) used in arithmetic. A C++ reference is an alias that must be initialized, can't be null in valid code, and can't be reseated. A managed-language reference is a GC-controlled handle: nullable and reassignable, but with no arithmetic and no dangling." },
-      { question: "What is a dangling pointer, and how do you get one?", answer: "A pointer to memory that is no longer valid: freed heap memory, a local variable whose function has returned, or a container element after the container reallocated. Using it is undefined behavior and may read stale data or corrupt live data." },
-      { question: "What happens when you dereference a null pointer?", answer: "In C and C++ it's undefined behavior. In practice it usually causes a segmentation fault because the OS leaves address 0 unmapped, but the compiler may also optimize code assuming it can't happen. In Java or C# it throws `NullPointerException` / `NullReferenceException`." },
+      { question: "What is the difference between a pointer and a reference?", answer: "A pointer holds an address: it can be null, reassigned, and (in C/C++) used in arithmetic. A C++ reference is an alias that must be initialized, can't be null in valid code, and can't be reseated. A managed-language reference is a GC-controlled handle: nullable and reassignable, but no arithmetic and no dangling." },
+      { question: "What is a dangling pointer, and how do you get one?", answer: "A pointer to memory that is no longer valid: freed heap memory, a local whose function has returned, or a container element after reallocation. Using it is undefined behavior and may read stale data or corrupt live data." },
+      { question: "What happens when you dereference a null pointer?", answer: "In C and C++ it's undefined behavior. Usually a segmentation fault, because the OS leaves address 0 unmapped, but the compiler may also optimize assuming it can't happen. Java or C# throw `NullPointerException` / `NullReferenceException`." },
       { question: "How does pointer arithmetic work in C?", answer: "Adding n to a `T *` advances the address by `n * sizeof(T)`. Subtracting two pointers into the same array gives the element distance. `a[i]` is defined as `*(a + i)`. Arithmetic is only defined within one array object (plus one past its end)." },
-      { question: "Why can't Java have dangling references?", answer: "Java gives no way to free an object explicitly or to compute an address. The GC reclaims an object only when nothing references it, so any reference you hold always points to a live object or is null." },
-      { question: "Is Java pass-by-reference?", answer: "No. Java is always pass-by-value; for objects the value passed is a reference. The method can mutate the shared object, but reassigning the parameter has no effect on the caller's variable." },
-      { question: "What is a double free, and why is it dangerous?", answer: "Calling `free` twice on the same pointer. Allocators keep metadata in and around freed blocks, so a second free can corrupt free lists. Attackers can exploit this to make later allocations overlap and overwrite chosen memory." },
-      { question: "How do smart pointers reduce pointer bugs in C++?", answer: "They encode ownership in the type. `unique_ptr` has one owner and frees on scope exit; `shared_ptr` reference-counts shared ownership; `weak_ptr` observes without owning and breaks cycles. Frees become automatic and ownership transfers become explicit with `std::move`." },
+      { question: "Why can't Java have dangling references?", answer: "Java gives no way to free an object explicitly or compute an address. The GC reclaims an object only when nothing references it, so any reference you hold points to a live object or is null." },
+      { question: "Is Java pass-by-reference?", answer: "No. Java is always pass-by-value; for objects the value passed is a reference. The method can mutate the shared object, but reassigning the parameter doesn't affect the caller's variable." },
+      { question: "What is a double free, and why is it dangerous?", answer: "Calling `free` twice on the same pointer. Allocators keep metadata in and around freed blocks, so a second free can corrupt free lists. Attackers exploit this to make later allocations overlap and overwrite chosen memory." },
+      { question: "How do smart pointers reduce pointer bugs in C++?", answer: "They encode ownership in the type. `unique_ptr` has one owner and frees on scope exit; `shared_ptr` reference-counts shared ownership; `weak_ptr` observes without owning and breaks cycles. Frees become automatic and ownership transfers explicit with `std::move`." },
       { question: "Why does Rust have both references and raw pointers?", answer: "Safe references (`&T`, `&mut T`) are checked by the borrow checker: always valid and either shared-read or exclusive-write, never both. Raw pointers (`*const T`, `*mut T`) skip those checks for FFI and low-level code and can only be dereferenced in an `unsafe` block, which marks where a human must uphold the invariants." },
     ],
     prerequisites: ["value-vs-reference", "stack-and-heap"],
@@ -376,21 +372,21 @@ remove the dangerous part (arithmetic and manual lifetimes).
     description: "How the operating system runs many programs, and many paths within one program, at the same time.",
     explanation: `
 A **process** is a running program: its code, its own private memory (the
-**address space**), open files, and at least one thread. Two processes can't see
+**address space**), open files, and at least one thread. Processes can't see
 each other's memory unless they set up sharing explicitly.
 
 A **thread** is one path of execution inside a process: an instruction pointer,
-registers and a stack. All threads in a process share the same heap, globals and
-open files. That makes communication between threads cheap (just read shared
-memory) and dangerous (two threads can change the same data at once).
+registers and a stack. All threads in a process share the heap, globals and
+open files. Communication between them is cheap (read shared memory) and
+dangerous (two threads can change the same data at once).
 
-The OS **scheduler** decides which thread runs on which CPU core and for how
-long. When it swaps one thread out for another, that's a **context switch**.
+The OS **scheduler** decides which thread runs on which core and for how long.
+Swapping one thread out for another is a **context switch**.
 
-Some runtimes add their own lightweight threads on top: Go's **goroutines**,
-Java's **virtual threads**, Erlang processes. These are called **green threads**
-or user-space threads. The runtime multiplexes many of them onto a few OS
-threads, so you can have hundreds of thousands at once.
+Some runtimes add lightweight threads on top: Go's **goroutines**, Java's
+**virtual threads**, Erlang processes. These **green threads** (user-space
+threads) are multiplexed onto a few OS threads, so you can have hundreds of
+thousands at once.
     `.trim(),
     analogy:
       "A process is a restaurant kitchen with its own pantry and equipment. Threads are cooks in that kitchen: they share the pantry, so they work together quickly, but two cooks can grab the same pan. Separate processes are separate kitchens; safer, but passing food between them means carrying it across the street.",
@@ -416,7 +412,7 @@ print(counter["value"])   # still 1: the child changed its own copy`,
         walkthrough: [
           { code: "thread = threading.Thread(target=bump)", explanation: "A new thread in the same process. It shares the `counter` dict." },
           { code: "thread.start(); thread.join()", explanation: "Run it and wait for it to finish." },
-          { code: "print(counter[\"value\"])   # 1", explanation: "The change is visible because the thread wrote to the same memory." },
+          { code: "print(counter[\"value\"])   # 1", explanation: "The thread wrote to the same memory, so the change is visible." },
           { code: "process = multiprocessing.Process(target=bump)", explanation: "A new process with its own address space (a forked or freshly started copy)." },
           { code: "# still 1", explanation: "The child incremented its own copy of the dict; the parent's memory is untouched." },
         ],
@@ -450,33 +446,33 @@ func main() {
     ],
     howItWorks: `
 **Address spaces.** Each process gets a virtual address space. The CPU's MMU
-translates virtual addresses to physical pages using the process's page tables,
+translates virtual addresses to physical pages via the process's page tables,
 so the same address in two processes points to different physical memory. That
-isolation is what stops one crashing program from corrupting another.
+isolation stops one crashing program from corrupting another.
 
 **Creating them.** On Unix, \`fork()\` clones a process (pages are shared
-copy-on-write until either side writes), and \`exec()\` replaces its program.
-Creating a thread is cheaper: it only needs a new stack and register state in the
-existing address space.
+copy-on-write until either side writes) and \`exec()\` replaces its program.
+A thread is cheaper: just a new stack and register state in the existing
+address space.
 
 **Context switching.** The kernel saves the running thread's registers and
-instruction pointer, picks another thread, and restores its state. Switching
-between threads of the same process keeps the same page tables. Switching
-between processes also changes the address space, which flushes some TLB
-entries and makes caches colder, so it costs more.
+instruction pointer, picks another thread, and restores its state. Between
+threads of one process the page tables stay. Between processes the address
+space changes too, which flushes some TLB entries and makes caches colder, so
+it costs more.
 
-**Scheduling.** Preemptive schedulers give each runnable thread a time slice and
-interrupt it with a timer when the slice ends. Threads blocked on I/O or a lock
-don't get scheduled until they're woken. Linux's scheduler balances fairness and
-priority across cores.
+**Scheduling.** Preemptive schedulers give each runnable thread a time slice
+and interrupt it with a timer when it ends. Threads blocked on I/O or a lock
+aren't scheduled until woken. Linux's scheduler balances fairness and priority
+across cores.
 
 **Green threads (M:N).** The runtime schedules M lightweight tasks onto N OS
 threads. When a goroutine blocks on a channel or network I/O, the Go runtime
-parks it and runs another on the same OS thread, without a kernel context switch.
+parks it and runs another on the same OS thread, with no kernel context switch.
 
-**Python's GIL.** CPython has a Global Interpreter Lock: only one thread
-executes Python bytecode at a time. Threads still help for I/O-bound work (the
-lock is released while waiting on I/O), but CPU-bound Python code needs
+**Python's GIL.** CPython's Global Interpreter Lock lets only one thread
+execute Python bytecode at a time. Threads still help I/O-bound work (the lock
+is released while waiting on I/O), but CPU-bound Python needs
 \`multiprocessing\` (separate processes, each with its own GIL) or native
 extensions that release the lock. CPython 3.13+ offers an experimental
 free-threaded build without the GIL.
@@ -499,54 +495,54 @@ free-threaded build without the GIL.
    OS thread 1  OS thread 2   ->  CPU cores
     `.trim(),
     whyItExists: `
-Computers run many programs at once, and one program often has several things to
-do at once: serve many clients, keep a UI responsive while working, use every
-CPU core. Processes provide isolation so programs can't corrupt each other.
-Threads provide cheap concurrency inside a program. Green threads exist because
-OS threads are too heavy to create one per connection at large scale.
+Computers run many programs at once, and one program often has several things
+to do at once: serve many clients, keep a UI responsive, use every core.
+Processes give isolation so programs can't corrupt each other. Threads give
+cheap concurrency inside a program. Green threads exist because OS threads are
+too heavy to create one per connection at scale.
     `.trim(),
     whenToUse: `
 - **Multiple processes** for isolation (a browser tab per process, worker
-  processes behind a web server), for crash containment, and for CPU-bound
-  parallelism in GIL languages like Python.
-- **Threads** for parallel CPU work over shared data, and for blocking I/O when
-  you don't have an async API.
+  processes behind a web server), crash containment, and CPU-bound parallelism
+  in GIL languages like Python.
+- **Threads** for parallel CPU work over shared data, and for blocking I/O
+  without an async API.
 - **Goroutines / virtual threads** for servers handling many concurrent
-  connections with simple, blocking-style code.
+  connections with simple blocking-style code.
     `.trim(),
     whenNotToUse: `
-- Don't add threads to a program that is fast enough single-threaded; shared
-  state brings race conditions and much harder debugging.
+- Don't add threads to a program that's fast enough single-threaded; shared
+  state brings races and much harder debugging.
 - Don't create one OS thread per request at high concurrency; use a pool, green
   threads, or async I/O.
 - Don't use Python threads to speed up CPU-bound pure-Python code; the GIL
   serializes it. Use processes or a native library.
-- Don't use more CPU-bound worker threads than cores; extra ones just add
+- Don't run more CPU-bound worker threads than cores; extra ones just add
   context switches.
     `.trim(),
     commonMistakes: [
       "Expecting a child process to see changes to the parent's variables (or vice versa). After fork or spawn, each has its own memory.",
-      "Using threads in CPython for CPU-heavy work and seeing no speedup because of the GIL.",
-      "Creating an unbounded number of OS threads (one per request) and running out of memory or thrashing the scheduler.",
-      "Forgetting to join or wait for threads, so the program exits before they finish or results are read too early.",
-      "Assuming the OS will run threads in the order they were started. Scheduling order is not guaranteed.",
+      "Using CPython threads for CPU-heavy work and getting no speedup because of the GIL.",
+      "Creating unbounded OS threads (one per request) and running out of memory or thrashing the scheduler.",
+      "Forgetting to join or wait for threads, so the program exits before they finish or reads results too early.",
+      "Assuming threads run in the order they were started. Scheduling order is not guaranteed.",
     ],
     exercises: [
-      { difficulty: "Easy", prompt: "Write a program that starts 4 threads, each printing its id 5 times. Run it several times and describe how the interleaving changes between runs." },
+      { difficulty: "Easy", prompt: "Start 4 threads, each printing its id 5 times. Run it several times and describe how the interleaving changes." },
       { difficulty: "Medium", prompt: "In Python, time a CPU-bound function (e.g. counting primes below 2 million) run 4 times: sequentially, with 4 threads, and with 4 processes. Explain the results in terms of the GIL." },
-      { difficulty: "Hard", prompt: "In Go, spawn 100,000 goroutines that each sleep for one second, then do the same with OS threads in C (pthreads) or Java platform threads. Measure memory usage and creation time, and explain the difference." },
+      { difficulty: "Hard", prompt: "In Go, spawn 100,000 goroutines that each sleep one second, then do the same with OS threads in C (pthreads) or Java platform threads. Measure memory and creation time, and explain the difference." },
     ],
     interviewQuestions: [
-      { question: "What is the difference between a process and a thread?", answer: "A process is an isolated running program with its own virtual address space and resources. A thread is an execution path inside a process; threads in the same process share memory and file descriptors but each has its own stack and registers. Processes are isolated and heavier; threads are cheap and share state." },
-      { question: "What happens during a context switch?", answer: "The kernel saves the current thread's CPU registers and instruction pointer, picks the next thread to run, and restores that thread's saved state. If the new thread belongs to another process, the kernel also switches page tables, which invalidates TLB entries and makes caches colder." },
-      { question: "Why is a process switch more expensive than a thread switch?", answer: "Threads in one process share an address space, so switching between them keeps page tables and the TLB. A process switch changes the address space, invalidating TLB entries (unless tagged) and losing cache locality, on top of saving and restoring registers." },
-      { question: "What is copy-on-write in `fork()`?", answer: "After fork, parent and child share the same physical pages marked read-only. Only when one of them writes to a page does the kernel copy that page. Forking is therefore cheap even for large processes, especially when the child immediately calls exec." },
-      { question: "What are green threads or goroutines, and why use them?", answer: "User-space threads scheduled by a language runtime rather than the kernel, multiplexed M:N onto OS threads. They start with small growable stacks and switch without a kernel transition, so you can run hundreds of thousands. When one blocks on I/O, the runtime parks it and runs another." },
+      { question: "What is the difference between a process and a thread?", answer: "A process is an isolated running program with its own virtual address space and resources. A thread is an execution path inside a process; threads in one process share memory and file descriptors but each has its own stack and registers. Processes are isolated and heavier; threads are cheap and share state." },
+      { question: "What happens during a context switch?", answer: "The kernel saves the current thread's registers and instruction pointer, picks the next thread, and restores its saved state. If the new thread belongs to another process, it also switches page tables, which invalidates TLB entries and makes caches colder." },
+      { question: "Why is a process switch more expensive than a thread switch?", answer: "Threads in one process share an address space, so switching keeps page tables and the TLB. A process switch changes the address space, invalidating TLB entries (unless tagged) and losing cache locality, on top of saving and restoring registers." },
+      { question: "What is copy-on-write in `fork()`?", answer: "After fork, parent and child share the same physical pages marked read-only. The kernel copies a page only when one of them writes to it. Forking is therefore cheap even for large processes, especially when the child immediately calls exec." },
+      { question: "What are green threads or goroutines, and why use them?", answer: "User-space threads scheduled by a language runtime, not the kernel, multiplexed M:N onto OS threads. They start with small growable stacks and switch without a kernel transition, so you can run hundreds of thousands. When one blocks on I/O, the runtime parks it and runs another." },
       { question: "What is Python's GIL, and how does it affect multithreading?", answer: "The Global Interpreter Lock lets only one thread execute Python bytecode at a time in CPython. I/O-bound threads still benefit because the GIL is released while blocked, but CPU-bound threads don't run in parallel. Use multiprocessing, native extensions that release the GIL, or the experimental free-threaded build." },
-      { question: "How do processes communicate if they don't share memory?", answer: "Through inter-process communication: pipes, Unix domain or network sockets, message queues, signals, files, or explicitly mapped shared memory segments. Message passing is safer; shared memory is faster but needs synchronization." },
-      { question: "What is the difference between preemptive and cooperative scheduling?", answer: "Preemptive schedulers interrupt a running thread when its time slice ends, so one busy thread can't starve others. Cooperative scheduling only switches when a task yields, which is cheaper but lets a misbehaving task block everyone, as with a CPU-heavy callback on an event loop." },
-      { question: "When would you choose multiple processes over multiple threads?", answer: "When you need fault isolation (one crash shouldn't take down others), security boundaries, CPU parallelism in a GIL language, or to scale across machines later. Threads win when tasks share large in-memory state and communicate frequently." },
-      { question: "How many threads should a thread pool have?", answer: "For CPU-bound work, about one per core; more just adds switching. For I/O-bound work, more threads than cores, roughly cores × (1 + wait time / compute time). Measure and tune, and bound the pool so load spikes queue instead of exhausting memory." },
+      { question: "How do processes communicate if they don't share memory?", answer: "Inter-process communication: pipes, Unix domain or network sockets, message queues, signals, files, or explicitly mapped shared memory. Message passing is safer; shared memory is faster but needs synchronization." },
+      { question: "What is the difference between preemptive and cooperative scheduling?", answer: "Preemptive schedulers interrupt a running thread when its time slice ends, so one busy thread can't starve others. Cooperative scheduling switches only when a task yields: cheaper, but a misbehaving task blocks everyone, as with a CPU-heavy callback on an event loop." },
+      { question: "When would you choose multiple processes over multiple threads?", answer: "For fault isolation (one crash shouldn't take down others), security boundaries, CPU parallelism in a GIL language, or to scale across machines later. Threads win when tasks share large in-memory state and communicate often." },
+      { question: "How many threads should a thread pool have?", answer: "CPU-bound: about one per core; more just adds switching. I/O-bound: more than cores, roughly cores × (1 + wait time / compute time). Measure and tune, and bound the pool so load spikes queue instead of exhausting memory." },
     ],
     prerequisites: ["how-code-runs", "stack-and-heap"],
     relatedTopics: ["concurrency-and-race-conditions", "async-and-event-driven-programming", "locks-and-deadlocks", "event-loop"],
@@ -558,28 +554,28 @@ OS threads are too heavy to create one per connection at large scale.
     level: "advanced",
     description: "What goes wrong when several tasks touch the same data at once, and why the result depends on timing.",
     explanation: `
-**Concurrency** means several tasks are in progress during the same period; they
-may take turns on one core. **Parallelism** means tasks literally execute at the
-same instant on different cores. Concurrency is about structure, parallelism is
-about execution. A single-core machine can be concurrent but not parallel.
+**Concurrency**: several tasks are in progress over the same period, perhaps
+taking turns on one core. **Parallelism**: tasks execute at the same instant on
+different cores. Concurrency is about structure, parallelism about execution.
+A single-core machine can be concurrent but not parallel.
 
-Concurrency becomes hard when tasks share **mutable state**. A **race
-condition** is a bug where the result depends on the exact timing or
-interleaving of operations. It might work a million times and fail on the
-million-and-first, which makes races some of the hardest bugs to find.
+Concurrency gets hard when tasks share **mutable state**. A **race condition**
+is a bug where the result depends on the exact timing or interleaving of
+operations. It may work a million times and fail on the million-and-first,
+which makes races some of the hardest bugs to find.
 
 Three ideas explain most races:
 
 - **Atomicity.** An operation is atomic if no other task can observe it half
-  done. \`count += 1\` looks like one step but is really read, add, write.
+  done. \`count += 1\` looks like one step but is read, add, write.
 - **Check-then-act.** "If the file doesn't exist, create it" fails when another
   task acts between your check and your action.
-- **Memory visibility.** On modern CPUs and compilers, a write made by one thread
-  isn't guaranteed to be seen by another thread promptly, or in the same order,
-  unless you use synchronization.
+- **Memory visibility.** On modern CPUs and compilers, one thread's write isn't
+  guaranteed to be seen by another promptly, or in the same order, without
+  synchronization.
     `.trim(),
     analogy:
-      "Two people share a bank account with $100. Both check the balance at the same moment, see $100, and each withdraws $80. Each check was correct when it happened, but by the time they acted the world had changed. The bank now has -$60.",
+      "Two people share a bank account with $100. Both check the balance at the same moment, see $100, and each withdraws $80. Each check was correct when made, but the world changed before they acted. The bank now has -$60.",
     examples: [
       {
         title: "Lost updates: count += 1 is not atomic (Java)",
@@ -603,7 +599,7 @@ Three ideas explain most races:
         walkthrough: [
           { code: "count++;", explanation: "Compiles to: load count into a register, add one, store it back." },
           { code: "first.start(); second.start();", explanation: "Both threads run increment loops at the same time." },
-          { code: "// usually less than 200000", explanation: "If both threads load the same value before either stores, one increment overwrites the other and is lost." },
+          { code: "// usually less than 200000", explanation: "If both threads load the same value before either stores, one increment overwrites the other." },
         ],
       },
       {
@@ -633,34 +629,33 @@ try:
 except FileExistsError:
     print("Someone else holds the lock")`,
         explanation:
-          "The fix is to let one atomic operation do both the check and the act. Databases do the same with unique constraints, `INSERT ... ON CONFLICT`, or conditional updates.",
+          "Let one atomic operation do both the check and the act. Databases do the same with unique constraints, `INSERT ... ON CONFLICT`, or conditional updates.",
       },
     ],
     howItWorks: `
 **Interleaving.** The scheduler can pause a thread between any two machine
-instructions. For \`count++\` on two threads:
-
-The bad interleaving is: thread A reads 5, thread B reads 5, A writes 6,
-B writes 6. Two increments, one effect. This is a **lost update**.
+instructions. For \`count++\` on two threads, the bad interleaving is: A reads
+5, B reads 5, A writes 6, B writes 6. Two increments, one effect: a **lost
+update**.
 
 **Data race vs race condition.** A *data race* is a specific low-level bug: two
-threads access the same memory location, at least one writes, and there's no
-synchronization between them. In C, C++ and Go that's undefined or unspecified
-behavior. A *race condition* is the broader logic bug where timing changes the
-outcome; it can happen even with no data race (for example, two atomic
-operations used in a check-then-act sequence).
+threads access the same memory location, at least one writes, and nothing
+synchronizes them. In C, C++ and Go that's undefined or unspecified behavior.
+A *race condition* is the broader logic bug where timing changes the outcome;
+it can happen with no data race (two atomic operations in a check-then-act
+sequence).
 
 **Memory visibility and reordering.** CPUs keep values in per-core caches and
-store buffers, and both compilers and CPUs reorder instructions when a single
-thread can't tell the difference. Another thread *can* tell. Without a
-synchronization point, thread B may never see thread A's write to a \`done\`
-flag, or may see the flag before the data it was supposed to guard.
+store buffers, and compilers and CPUs reorder instructions when a single thread
+can't tell the difference. Another thread *can* tell. Without a synchronization
+point, thread B may never see thread A's write to a \`done\` flag, or may see
+the flag before the data it guards.
 
 **Happens-before.** Language memory models (Java, C++, Go) define which writes
 are guaranteed visible to which reads. Releasing a lock happens-before the next
-acquire of the same lock; a write to a Java \`volatile\` or a C++ \`atomic\`
-happens-before a read that sees it. If you use these tools correctly, you get
-sequentially consistent behavior for your program.
+acquire of the same lock; a write to a Java \`volatile\` or C++ \`atomic\`
+happens-before a read that sees it. Used correctly, these give your program
+sequentially consistent behavior.
 
 **Ways to avoid races:** don't share (each thread owns its data), share only
 immutable data, pass messages (channels, queues, actors), or protect shared

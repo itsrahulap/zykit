@@ -8,15 +8,15 @@ export const systemDesignDistributedTopics: Topic[] = [
     description: "How a group of machines agrees on one value or one leader, even when some of them crash or the network misbehaves.",
     explanation: `
 Many systems need several machines to **agree** on something: who the
-current leader is, which config is live, or the order of writes in a log.
-Agreeing sounds easy until you remember that machines crash, messages get
-delayed or lost, and nobody can tell a dead machine from a slow one.
+leader is, which config is live, or the order of writes in a log. That's
+hard because machines crash, messages get delayed or lost, and nobody can
+tell a dead machine from a slow one.
 
-**Consensus** is the problem of getting a group of nodes to decide on a
-single value so that:
+**Consensus** is getting a group of nodes to decide on a single value so
+that:
 
 - **Agreement**: every node that decides, decides the same value.
-- **Validity**: the decided value was actually proposed by someone.
+- **Validity**: the decided value was proposed by someone.
 - **Termination**: every node that doesn't crash eventually decides.
 
 The first two are **safety** properties (nothing bad happens). The third
@@ -25,24 +25,22 @@ is **liveness** (something good eventually happens).
 **Why it's hard.** The **FLP result** (Fischer, Lynch and Paterson, 1985)
 proves that in a fully asynchronous network, where messages can take
 arbitrarily long, no deterministic algorithm can guarantee consensus if
-even one node might crash. The intuition: when a node goes quiet, you
-can never be sure whether it crashed or is just slow, so you can always
-get stuck waiting or decide too early.
+even one node might crash. When a node goes quiet, you can't tell whether
+it crashed or is slow, so you can always get stuck waiting or decide too
+early.
 
 Real systems sidestep FLP by assuming the network is *usually* timely
-(partial synchrony). Algorithms like **Raft** and **Paxos** never break
-safety, even during chaos, and use **timeouts** to make progress once
-the network calms down. They give up guaranteed liveness, not
-correctness.
+(partial synchrony). **Raft** and **Paxos** never break safety, even
+during chaos, and use **timeouts** to make progress once the network
+calms down. They give up guaranteed liveness, not correctness.
 
-The workhorse idea behind all of them is the **majority quorum**. With
-N = 2f + 1 nodes, any two majorities (f + 1 nodes each) overlap in at
-least one node, so two conflicting decisions can't both win. That's why
-clusters have odd sizes: 3 nodes tolerate 1 failure, 5 tolerate 2, and 4
-still tolerates only 1.
+The workhorse idea is the **majority quorum**. With N = 2f + 1 nodes, any
+two majorities (f + 1 nodes each) overlap in at least one node, so two
+conflicting decisions can't both win. That's why clusters have odd sizes:
+3 nodes tolerate 1 failure, 5 tolerate 2, and 4 still tolerates only 1.
     `.trim(),
     analogy:
-      "Picture five friends picking a restaurant by text message, where some phones die and texts arrive late. They agree that a choice only counts once at least three of them confirm it. Since any two groups of three share at least one person, two different restaurants can never both get three confirmations.",
+      "Five friends pick a restaurant by text, where some phones die and texts arrive late. A choice only counts once at least three confirm it. Any two groups of three share a person, so two restaurants can never both get three confirmations.",
     examples: [
       {
         title: "Majority quorum math",
@@ -63,11 +61,11 @@ toleratedFailures(4); // 1  (no better than 3 nodes, and more to coordinate)
 quorumSize(5);        // 3
 toleratedFailures(5); // 2`,
         explanation:
-          "Adding a fourth node raises the quorum without raising fault tolerance, which is why consensus clusters run 3 or 5 voters.",
+          "A fourth node raises the quorum without raising fault tolerance, which is why consensus clusters run 3 or 5 voters.",
         walkthrough: [
-          { code: "Math.floor(clusterSize / 2) + 1", explanation: "A strict majority: more than half of the voters." },
-          { code: "clusterSize - quorumSize(clusterSize)", explanation: "How many nodes can be down while a majority is still reachable." },
-          { code: "toleratedFailures(4); // 1", explanation: "Even sizes add cost and latency but no extra fault tolerance." },
+          { code: "Math.floor(clusterSize / 2) + 1", explanation: "A strict majority: more than half the voters." },
+          { code: "clusterSize - quorumSize(clusterSize)", explanation: "How many nodes can be down with a majority still reachable." },
+          { code: "toleratedFailures(4); // 1", explanation: "Even sizes add cost and latency but no fault tolerance." },
         ],
       },
       {
@@ -106,63 +104,62 @@ function onRequestVote(node: NodeState, request: RequestVote): boolean {
   return true;
 }`,
         explanation:
-          "The 'up to date' check is what guarantees a newly elected leader already holds every committed entry.",
+          "The 'up to date' check guarantees a newly elected leader already holds every committed entry.",
       },
     ],
     howItWorks: `
 **Raft** (Ongaro and Ousterhout, 2014) was designed to be easier to
-understand than Paxos. It splits consensus into three parts.
+understand than Paxos. It has three parts.
 
 **1. Terms and roles.** Time is divided into numbered **terms**. Each
 node is a **follower**, **candidate** or **leader**. A term has at most
-one leader. Any message carrying a higher term makes the receiver update
-its term and step down to follower, so stale leaders get demoted
-automatically.
+one leader. A message with a higher term makes the receiver update its
+term and step down to follower, so stale leaders demote themselves.
 
 **2. Leader election.** Followers expect regular heartbeats from the
 leader. If a follower hears nothing for its **election timeout**
 (randomized, e.g. 150 to 300 ms in the paper), it increments its term,
 becomes a candidate, votes for itself and sends RequestVote to everyone.
-It wins with votes from a majority. Randomized timeouts make it unlikely
-that two candidates split the vote over and over.
+It wins with a majority of votes. Randomized timeouts make repeated split
+votes unlikely.
 
-**3. Log replication.** Clients send commands to the leader. The leader
-appends each command to its log and sends AppendEntries to followers.
-Each AppendEntries includes the index and term of the previous entry; a
+**3. Log replication.** Clients send commands to the leader, which
+appends them to its log and sends AppendEntries to followers. Each
+AppendEntries carries the index and term of the previous entry; a
 follower rejects it if its log doesn't match there, and the leader backs
 up until the logs agree, then overwrites the follower's conflicting
 suffix. Once an entry from the leader's **current term** is stored on a
 majority, the leader advances its **commit index**. Committed entries
 (and everything before them) are applied to the state machine on every
-node, in the same order. This is **state machine replication**.
+node, in the same order: **state machine replication**.
 
-**Paxos** (Lamport) reaches the same guarantee with different framing.
+**Paxos** (Lamport) gives the same guarantee with different framing.
 Single-decree Paxos has proposers, acceptors and learners in two phases:
 
 - **Prepare/Promise**: a proposer picks a proposal number n and asks
   acceptors to promise to ignore anything numbered below n. They reply
   with any value they've already accepted.
 - **Accept/Accepted**: if a majority promised, the proposer sends
-  accept(n, v), where v must be the highest-numbered value already
-  accepted by those acceptors, or its own if there is none.
+  accept(n, v), where v is the highest-numbered value those acceptors
+  already accepted, or its own if none.
 
-Running Paxos once per log slot, with a stable leader skipping phase 1,
-is **Multi-Paxos**, which is roughly what Raft is in practice.
+Paxos once per log slot, with a stable leader skipping phase 1, is
+**Multi-Paxos**, roughly what Raft is in practice.
 
-**Split brain** is two nodes both believing they're leader and both
-accepting writes. Quorums prevent two leaders *in the same term*, but
-an old leader cut off by a partition may not know it has been replaced.
-It can't commit anything (it can't reach a majority), yet it may still
-serve stale reads or act on external systems. Fixes: reads go through
-the quorum (Raft's ReadIndex) or rely on leader leases with bounded
-clock drift, and side effects carry **fencing tokens** such as the term.
+**Split brain** is two nodes both believing they're leader and accepting
+writes. Quorums prevent two leaders *in the same term*, but an old leader
+cut off by a partition may not know it was replaced. It can't commit
+(no majority), yet it may still serve stale reads or act on external
+systems. Fixes: reads go through the quorum (Raft's ReadIndex) or use
+leader leases with bounded clock drift, and side effects carry **fencing
+tokens** such as the term.
 
-**In practice**, few teams implement consensus themselves. They use a
-coordination service built on it:
+**In practice**, few teams implement consensus. They use a coordination
+service built on it:
 
 - **etcd** (Raft): Kubernetes stores all cluster state there.
-- **ZooKeeper** (ZAB, a Paxos-like atomic broadcast): used by HBase,
-  older Kafka and many Hadoop-era systems.
+- **ZooKeeper** (ZAB, a Paxos-like atomic broadcast): HBase, older Kafka
+  and many Hadoop-era systems.
 - **Consul** (Raft), and Raft inside databases such as CockroachDB and
   TiKV, and in Kafka's KRaft mode.
     `.trim(),
@@ -189,57 +186,57 @@ Log replication (5 nodes, majority = 3)
   F4      [1:x]               (lagging, will catch up)
     `.trim(),
     whyItExists: `
-Replication alone doesn't tell replicas what order to apply writes in
-or who's in charge after a crash. Without consensus you get two leaders,
-diverging replicas and lost acknowledged writes. Consensus gives you a
-single, fault-tolerant source of truth for the small but critical facts
-everything else depends on: leadership, membership, configuration, locks
-and the order of a replicated log.
+Replication alone doesn't say what order to apply writes in or who's in
+charge after a crash. Without consensus you get two leaders, diverging
+replicas and lost acknowledged writes. Consensus gives a single,
+fault-tolerant source of truth for the small but critical facts everything
+else depends on: leadership, membership, configuration, locks and the
+order of a replicated log.
     `.trim(),
     whenToUse: `
 - Electing a single leader or primary among replicas.
-- Storing cluster metadata and configuration that must never diverge
-  (service registry, shard maps, feature flags that gate correctness).
-- Building a strongly consistent (linearizable) replicated store or log.
+- Cluster metadata and configuration that must never diverge (service
+  registry, shard maps, feature flags that gate correctness).
+- A strongly consistent (linearizable) replicated store or log.
 - Coordination primitives: distributed locks, leases, barriers.
 
 Almost always via etcd, ZooKeeper, Consul or a database that embeds Raft
 or Paxos, not a hand-written implementation.
     `.trim(),
     whenNotToUse: `
-- High-volume data paths where every write needn't go through a single
-  ordered log. Consensus costs at least one majority round trip per
-  write, and the leader is a throughput ceiling.
+- High-volume data paths where writes needn't go through one ordered log.
+  Consensus costs at least one majority round trip per write, and the
+  leader is a throughput ceiling.
 - Data that tolerates eventual consistency (counters, likes, caches):
-  leaderless replication or CRDTs scale further and stay available
-  during partitions.
+  leaderless replication or CRDTs scale further and stay available during
+  partitions.
 - Across distant regions for every request, unless you accept the
   cross-region round trip on every commit.
-- Don't put large blobs or hot application data in etcd/ZooKeeper; they
-  are built for small, critical metadata.
+- Large blobs or hot application data in etcd/ZooKeeper; they're built for
+  small, critical metadata.
     `.trim(),
     commonMistakes: [
-      "Running an even number of voters (2 or 4). It raises the quorum size without adding fault tolerance, and a 2-node cluster can't survive any failure.",
-      "Reading from a Raft follower or a possibly deposed leader and assuming the result is linearizable. Use quorum reads (ReadIndex) or a leader lease if you need the latest value.",
-      "Treating 'I am leader' as a permanent fact. A paused or partitioned leader can be replaced at any moment, so external side effects need fencing tokens.",
-      "Committing an entry from an earlier term just because it's on a majority. Raft only commits by counting replicas for entries from the leader's current term; older entries commit indirectly.",
-      "Writing your own consensus algorithm instead of using a proven library or service. The edge cases (log divergence, membership changes, disk fsync) are where real bugs live.",
+      "Running an even number of voters (2 or 4). It raises the quorum without adding fault tolerance, and a 2-node cluster can't survive any failure.",
+      "Reading from a Raft follower or a possibly deposed leader and assuming the result is linearizable. Use quorum reads (ReadIndex) or a leader lease for the latest value.",
+      "Treating 'I am leader' as permanent. A paused or partitioned leader can be replaced at any moment, so external side effects need fencing tokens.",
+      "Committing an entry from an earlier term because it's on a majority. Raft only counts replicas for entries from the leader's current term; older entries commit indirectly.",
+      "Writing your own consensus algorithm instead of a proven library or service. The edge cases (log divergence, membership changes, disk fsync) are where real bugs live.",
     ],
     exercises: [
-      { difficulty: "Easy", prompt: "A 5-node etcd cluster loses 2 nodes. Can it still accept writes? What about after losing a third? Explain using quorum sizes." },
+      { difficulty: "Easy", prompt: "A 5-node etcd cluster loses 2 nodes. Can it still accept writes? After losing a third? Explain with quorum sizes." },
       { difficulty: "Medium", prompt: "Walk through a Raft election where two followers time out at almost the same moment. Explain how split votes happen and why randomized election timeouts make them rare." },
-      { difficulty: "Hard", prompt: "A leader in a 5-node Raft cluster is partitioned with one follower while the other three elect a new leader. Describe what each side can and can't do, what happens to writes the old leader accepted, and how the logs reconcile when the partition heals." },
+      { difficulty: "Hard", prompt: "A leader in a 5-node Raft cluster is partitioned with one follower while the other three elect a new leader. What can each side do, what happens to writes the old leader accepted, and how do the logs reconcile when the partition heals?" },
     ],
     interviewQuestions: [
-      { question: "What is the consensus problem?", answer: "Getting a group of nodes to agree on a single value (or a sequence of values) so that all deciding nodes choose the same value, the value was actually proposed, and non-faulty nodes eventually decide, despite crashes and message delays." },
-      { question: "Why do consensus clusters usually have an odd number of nodes?", answer: "A decision needs a strict majority. N = 2f + 1 nodes tolerate f failures; adding one more node to make it even raises the quorum by one but tolerates no extra failure, so it only adds cost and latency." },
-      { question: "What does the FLP result say, and why do Raft and Paxos still work?", answer: "FLP proves no deterministic algorithm can guarantee consensus in a fully asynchronous system if even one process can crash. Raft and Paxos always keep safety and rely on timeouts for liveness, so they make progress whenever the network is timely enough, but can stall during sustained instability." },
-      { question: "What is a term in Raft?", answer: "A monotonically increasing logical epoch. Each term has at most one leader. Nodes reject messages with older terms and step down when they see a newer one, which demotes stale leaders." },
-      { question: "When is a Raft log entry committed?", answer: "When the leader has replicated an entry from its current term to a majority of nodes. That entry and all earlier ones are then committed and can be applied to the state machine." },
-      { question: "How does Raft ensure a new leader doesn't lose committed entries?", answer: "Voters only grant a vote to a candidate whose log is at least as up to date (higher last term, or same last term and at least as long). Since a committed entry is on a majority and a winner needs a majority of votes, at least one voter holds the entry and blocks any candidate missing it." },
-      { question: "What is split brain, and how do you prevent it?", answer: "Two nodes acting as leader at once, typically after a partition. Majority quorums prevent two leaders from committing in the same term. To stop a stale leader's side effects you route reads through the quorum or use leases with bounded clock drift, and attach fencing tokens (like the term) to writes in external systems." },
-      { question: "How do Paxos and Raft relate?", answer: "Both are majority-quorum consensus protocols with the same fault tolerance. Basic Paxos decides one value via prepare/promise and accept/accepted phases; Multi-Paxos with a stable leader decides a log. Raft is essentially a leader-based Multi-Paxos with a stricter structure (strong leader, log-matching rules, explicit elections) designed for understandability." },
-      { question: "How would you serve linearizable reads from a Raft cluster without writing to the log?", answer: "ReadIndex: the leader records its commit index, confirms it's still leader with a heartbeat round to a majority, waits until that index is applied, then serves the read. Alternatively, a leader lease skips the round trip but depends on bounded clock drift, trading safety assumptions for latency." },
+      { question: "What is the consensus problem?", answer: "Getting a group of nodes to agree on a single value (or sequence of values) so that all deciding nodes choose the same value, the value was proposed, and non-faulty nodes eventually decide, despite crashes and message delays." },
+      { question: "Why do consensus clusters usually have an odd number of nodes?", answer: "A decision needs a strict majority. N = 2f + 1 nodes tolerate f failures; one more node raises the quorum by one but tolerates no extra failure, so it only adds cost and latency." },
+      { question: "What does the FLP result say, and why do Raft and Paxos still work?", answer: "FLP proves no deterministic algorithm can guarantee consensus in a fully asynchronous system if even one process can crash. Raft and Paxos always keep safety and rely on timeouts for liveness: they progress whenever the network is timely enough, but can stall during sustained instability." },
+      { question: "What is a term in Raft?", answer: "A monotonically increasing logical epoch with at most one leader. Nodes reject messages with older terms and step down when they see a newer one, which demotes stale leaders." },
+      { question: "When is a Raft log entry committed?", answer: "When the leader has replicated an entry from its current term to a majority. That entry and all earlier ones are then committed and can be applied to the state machine." },
+      { question: "How does Raft ensure a new leader doesn't lose committed entries?", answer: "Voters only grant a vote to a candidate whose log is at least as up to date (higher last term, or same last term and at least as long). A committed entry is on a majority and a winner needs a majority of votes, so at least one voter holds the entry and blocks any candidate missing it." },
+      { question: "What is split brain, and how do you prevent it?", answer: "Two nodes acting as leader at once, typically after a partition. Majority quorums prevent two leaders committing in the same term. To stop a stale leader's side effects, route reads through the quorum or use leases with bounded clock drift, and attach fencing tokens (like the term) to writes in external systems." },
+      { question: "How do Paxos and Raft relate?", answer: "Both are majority-quorum consensus protocols with the same fault tolerance. Basic Paxos decides one value via prepare/promise and accept/accepted; Multi-Paxos with a stable leader decides a log. Raft is a leader-based Multi-Paxos with stricter structure (strong leader, log-matching rules, explicit elections) designed for understandability." },
+      { question: "How would you serve linearizable reads from a Raft cluster without writing to the log?", answer: "ReadIndex: the leader records its commit index, confirms it's still leader with a heartbeat round to a majority, waits until that index is applied, then serves the read. A leader lease skips the round trip but depends on bounded clock drift, trading safety assumptions for latency." },
       { question: "Why is changing cluster membership tricky, and how does Raft handle it?", answer: "If nodes switch from the old to the new configuration at different times, the old and new majorities might not overlap, allowing two leaders. Raft uses joint consensus (decisions need majorities of both configurations) or adds/removes one server at a time, which guarantees overlap." },
     ],
     prerequisites: ["database-replication", "cap-theorem", "consistency-models"],
@@ -252,30 +249,28 @@ or Paxos, not a hand-written implementation.
     level: "advanced",
     description: "Keeping data consistent when one business operation spans several databases or services.",
     explanation: `
-Inside one database, a transaction is easy to reason about: either all
-of its changes happen, or none do. Once an operation touches **several**
-databases or services (charge a card, reserve stock, create a shipment),
-there's no single database to guarantee that. One step can succeed while
-another fails, leaving the system half-done.
+Inside one database, a transaction either applies all its changes or
+none. Once an operation touches **several** databases or services (charge
+a card, reserve stock, create a shipment), no single database guarantees
+that. One step can succeed while another fails, leaving the system
+half-done.
 
-There are two broad answers:
+Two broad answers:
 
 - **Atomic commit across participants**, mainly **two-phase commit
   (2PC)**. All participants commit or all abort, at the cost of
   coordination and blocking.
-- **Sagas**: run a sequence of local transactions, and if a later step
-  fails, run **compensating actions** to undo the earlier ones. You give
-  up isolation and immediate consistency in exchange for availability
-  and loose coupling.
+- **Sagas**: a sequence of local transactions; if a later step fails, run
+  **compensating actions** to undo the earlier ones. You give up isolation
+  and immediate consistency for availability and loose coupling.
 
-Both need a reliable way to say "my local data changed, tell others",
-which is where the **transactional outbox** and **change data capture
-(CDC)** come in. They solve the **dual-write problem**: writing to a
-database and publishing a message are two separate operations, and
-either can fail without the other.
+Both need a reliable way to say "my local data changed, tell others":
+the **transactional outbox** and **change data capture (CDC)**. They
+solve the **dual-write problem**: writing to a database and publishing a
+message are separate operations, and either can fail without the other.
     `.trim(),
     analogy:
-      "2PC is a wedding: the officiant asks each person 'do you?', and only after both say yes does anyone get married. If the officiant faints between the vows and the announcement, everyone stands frozen. A saga is booking a trip yourself: you book the flight, then the hotel, and if the hotel is full you cancel the flight. Briefly, you held a flight with no hotel.",
+      "2PC is a wedding: the officiant asks each person 'do you?', and only after both say yes is anyone married. If the officiant faints between the vows and the announcement, everyone stands frozen. A saga is booking a trip yourself: book the flight, then the hotel, and if the hotel is full cancel the flight. Briefly, you held a flight with no hotel.",
     examples: [
       {
         title: "Orchestrated saga with compensations",
@@ -310,11 +305,11 @@ async function runSaga(order: Order, steps: SagaStep[]): Promise<void> {
   }
 }`,
         explanation:
-          "A real orchestrator persists the saga state so it can resume after a crash; the in-memory list here only shows the control flow.",
+          "A real orchestrator persists saga state so it can resume after a crash; the in-memory list only shows the control flow.",
         walkthrough: [
-          { code: "{ name: \"charge-card\", run: chargeCard, compensate: refundCard }", explanation: "Every forward step is paired with a semantic undo. A refund is not a rollback: the charge really happened." },
+          { code: "{ name: \"charge-card\", run: chargeCard, compensate: refundCard }", explanation: "Every forward step pairs with a semantic undo. A refund is not a rollback: the charge really happened." },
           { code: "await step.run(order);", explanation: "Each step commits in its own service's database." },
-          { code: "await sagaLog.record(...)", explanation: "The orchestrator records progress so a restart knows where it was." },
+          { code: "await sagaLog.record(...)", explanation: "Records progress so a restart knows where it was." },
           { code: "completedSteps.reverse()", explanation: "On failure, completed steps are compensated newest first." },
         ],
       },

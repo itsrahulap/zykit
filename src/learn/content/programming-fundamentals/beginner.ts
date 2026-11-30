@@ -8,35 +8,32 @@ export const programmingFundamentalsBeginnerTopics: Topic[] = [
     description:
       "Writing precise instructions that a computer can follow to solve a problem.",
     explanation: `
-A computer is very fast and very literal. It can't guess what you mean. It
-only does exactly what it's told, one small step at a time.
+A computer is fast and literal. It can't guess what you mean; it does
+exactly what it's told, one small step at a time.
 
-**Programming** is writing those steps down. You break a problem into tiny,
-unambiguous instructions ("add these two numbers", "if the list is empty,
-stop", "repeat this for every line in the file") in a form the computer can
-run.
+**Programming** is writing those steps down: tiny, unambiguous instructions
+("add these two numbers", "if the list is empty, stop", "repeat this for
+every line in the file") in a form the computer can run.
 
-A few words you'll see everywhere:
+Words you'll see everywhere:
 
 - **Algorithm**: a step-by-step method for solving a problem, independent of
-  any language. "To find the largest number, look at each one and remember
-  the biggest seen so far" is an algorithm.
-- **Program**: an algorithm (usually many of them) written in a programming
-  language so a computer can actually run it.
-- **Programming language**: a strict, small language with exact rules
-  (Python, JavaScript, C, Java, Go…). Each one trades off ease of writing,
-  speed and safety differently, but they all express the same basic ideas:
-  values, variables, decisions, repetition and functions.
+  any language. "Look at each number and remember the biggest so far" is one.
+- **Program**: one or more algorithms written in a programming language so a
+  computer can run them.
+- **Programming language**: a small, strict language with exact rules
+  (Python, JavaScript, C, Java, Go…). Each trades off ease of writing, speed
+  and safety differently, but all express the same ideas: values, variables,
+  decisions, repetition and functions.
 - **Source code**: the text of a program as a human writes it.
 
-What a programmer actually does is mostly **not** typing. It's understanding
-a problem, deciding what the program should do, splitting the work into
-small pieces, writing and reading code, testing it, finding bugs, and
-changing code that already exists. Reading code is a bigger part of the job
-than writing it.
+Most of a programmer's work is **not** typing: understanding the problem,
+deciding what the program should do, splitting it into pieces, reading and
+writing code, testing, fixing bugs and changing existing code. Reading code
+is a bigger part of the job than writing it.
     `.trim(),
     analogy:
-      "Programming is like writing a recipe for someone who has never cooked and takes every word literally. \"Add salt\" isn't enough. You have to say how much, when, and what to do if the salt is missing.",
+      "Programming is writing a recipe for someone who has never cooked and takes every word literally. \"Add salt\" isn't enough: say how much, when, and what to do if the salt is missing.",
     examples: [
       {
         title: "An algorithm, then a program",
@@ -56,12 +53,12 @@ for number in numbers[1:]:
 
 print(largest)  # 23`,
         explanation:
-          "The comment describes the algorithm in plain words. The code below it is the same idea written precisely enough for Python to run.",
+          "The comment is the algorithm in plain words. The code is the same idea, written precisely enough for Python to run.",
         walkthrough: [
           { code: "numbers = [4, 17, 9, 23, 8]", explanation: "Store a list of numbers under the name `numbers`." },
-          { code: "largest = numbers[0]", explanation: "Step 1: start by treating the first number (4) as the largest." },
-          { code: "for number in numbers[1:]:", explanation: "Step 2: go through every number after the first, one at a time." },
-          { code: "if number > largest:", explanation: "Step 3: compare the current number with the best seen so far." },
+          { code: "largest = numbers[0]", explanation: "Step 1: treat the first number (4) as the largest." },
+          { code: "for number in numbers[1:]:", explanation: "Step 2: visit every number after the first, one at a time." },
+          { code: "if number > largest:", explanation: "Step 3: compare it with the best seen so far." },
           { code: "largest = number", explanation: "If it's bigger, remember it instead." },
           { code: "print(largest)", explanation: "Step 4: show the answer, 23." },
         ],
@@ -80,24 +77,24 @@ for (const number of numbers.slice(1)) {
 
 console.log(largest); // 23`,
         explanation:
-          "Different syntax, identical algorithm. Once you understand the idea, switching languages is mostly learning new spelling.",
+          "Different syntax, identical algorithm. Once you know the idea, switching languages is mostly learning new spelling.",
       },
     ],
     howItWorks: `
-Every program, in every language, is built from a handful of ideas:
+Every program in every language is built from a handful of ideas:
 
 1. **Values and variables**: data (numbers, text, lists) and names for it.
 2. **Operations**: arithmetic, comparisons, joining text.
 3. **Decisions**: do this *if* something is true.
 4. **Repetition**: do this *for each* item, or *while* something is true.
-5. **Functions**: give a group of steps a name so you can reuse it.
+5. **Functions**: name a group of steps so you can reuse it.
 
 Programs take **input** (typed text, a file, a click, a network message),
-process it with those building blocks, and produce **output** (text on
-screen, a saved file, a web page).
+process it with those blocks, and produce **output** (text on screen, a
+saved file, a web page).
 
-The usual workflow is a loop: understand the problem, write a little code,
-run it, check the result, fix what's wrong, repeat.
+The workflow is a loop: understand the problem, write a little code, run it,
+check the result, fix what's wrong, repeat.
     `.trim(),
     diagram: `
   Problem ──► Algorithm ──► Program (source code) ──► Run ──► Output
@@ -105,38 +102,38 @@ run it, check the result, fix what's wrong, repeat.
      └──────────── fix bugs, adjust, improve ◄───────────────────┘
     `.trim(),
     whyItExists: `
-Computers can only follow instructions. Without programs they do nothing.
+Computers only follow instructions; without programs they do nothing.
 Programming languages exist because the computer's own language (machine
-code: raw numbers) is nearly impossible for humans to write and read.
-Languages let people express logic in something close to words and math,
-and tools translate that into what the machine runs.
+code: raw numbers) is nearly impossible for humans to read or write.
+Languages let people express logic in something close to words and math;
+tools translate that into what the machine runs.
     `.trim(),
     whenToUse: `
-- Any task you'll repeat many times (renaming 500 files, generating reports).
+- Tasks you'll repeat many times (renaming 500 files, generating reports).
 - Problems too large or fast for a human (searching millions of records).
-- Building something people interact with: apps, websites, games, devices.
-- Making a process exact and repeatable, so it gives the same result every time.
+- Things people interact with: apps, websites, games, devices.
+- Making a process exact and repeatable: the same result every time.
     `.trim(),
     whenNotToUse: `
-- A one-off task that takes two minutes by hand. Writing a program for it can
-  take longer than just doing it.
-- When an existing tool already does the job (a spreadsheet formula, a
-  shell command, an off-the-shelf app).
-- When the problem itself isn't understood yet. Talk to people and write the
-  steps in plain words first; code comes after.
+- A one-off task that takes two minutes by hand. Writing a program can take
+  longer than doing it.
+- When an existing tool does the job (a spreadsheet formula, a shell
+  command, an off-the-shelf app).
+- When the problem isn't understood yet. Talk to people and write the steps
+  in plain words first; code comes after.
     `.trim(),
     commonMistakes: [
-      "Starting to type code before understanding the problem. Write the steps in plain words first.",
-      "Expecting the computer to \"know what you meant\". It does exactly what the code says, including the mistakes.",
-      "Trying to learn many languages at once. The core ideas transfer, so learn them well in one language first.",
-      "Writing a large program in one go and only then running it. Run small pieces often so bugs are easy to locate.",
-      "Treating error messages as failures instead of information. They usually tell you exactly where to look.",
+      "Typing code before understanding the problem. Write the steps in plain words first.",
+      "Expecting the computer to \"know what you meant\". It does exactly what the code says, mistakes included.",
+      "Learning many languages at once. The core ideas transfer, so learn them well in one language first.",
+      "Writing a large program in one go, then running it. Run small pieces often so bugs are easy to locate.",
+      "Treating error messages as failures instead of information. They usually say exactly where to look.",
     ],
     exercises: [
       {
         difficulty: "Easy",
         prompt:
-          "Write, in plain numbered steps (no code), an algorithm for making a cup of tea. Then find one step a literal-minded robot could misunderstand and rewrite it.",
+          "Write an algorithm for making a cup of tea as plain numbered steps (no code). Find one step a literal-minded robot could misunderstand and rewrite it.",
       },
       {
         difficulty: "Medium",
@@ -146,54 +143,54 @@ and tools translate that into what the machine runs.
       {
         difficulty: "Hard",
         prompt:
-          "Write an algorithm that checks whether a word is a palindrome (reads the same backwards, like \"level\"). Implement it in two languages and list what changed between them and what stayed the same.",
+          "Write an algorithm that checks whether a word is a palindrome (reads the same backwards, like \"level\"). Implement it in two languages and list what changed and what stayed the same.",
       },
     ],
     interviewQuestions: [
       {
         question: "What is the difference between an algorithm and a program?",
         answer:
-          "An algorithm is a language-independent, step-by-step method for solving a problem. A program is a concrete implementation of one or more algorithms in a specific programming language that a computer can run.",
+          "An algorithm is a language-independent, step-by-step method for solving a problem. A program implements one or more algorithms in a specific language so a computer can run them.",
       },
       {
         question: "What properties should a good algorithm have?",
         answer:
-          "It should be correct (produces the right answer for every valid input), unambiguous (each step has one meaning), finite (it eventually stops), and reasonably efficient in time and memory.",
+          "Correct (the right answer for every valid input), unambiguous (each step has one meaning), finite (it eventually stops), and reasonably efficient in time and memory.",
       },
       {
         question: "What is source code?",
         answer:
-          "The human-readable text of a program, written in a programming language. Tools such as compilers or interpreters turn it into something the machine can execute.",
+          "The human-readable text of a program, written in a programming language. Compilers or interpreters turn it into something the machine can execute.",
       },
       {
         question: "Why are there so many programming languages?",
         answer:
-          "Each makes different trade-offs: speed versus ease of writing, manual versus automatic memory management, strict versus flexible types, and fit for a domain (C for systems, JavaScript for browsers, Python for scripting and data). No single language is best at everything.",
+          "Each makes different trade-offs: speed vs ease of writing, manual vs automatic memory management, strict vs flexible types, and domain fit (C for systems, JavaScript for browsers, Python for scripting and data). No language is best at everything.",
       },
       {
         question: "What is the difference between a high-level and a low-level language?",
         answer:
-          "A high-level language (Python, JavaScript) hides hardware details like memory addresses and registers, so code is shorter and closer to the problem. A low-level language (assembly, and to a degree C) exposes those details, giving more control and speed at the cost of more effort and more ways to make mistakes.",
+          "A high-level language (Python, JavaScript) hides hardware details like memory addresses and registers, so code is shorter and closer to the problem. A low-level language (assembly, and to a degree C) exposes them: more control and speed, more effort and more ways to go wrong.",
       },
       {
         question: "What is a bug?",
         answer:
-          "A mistake in a program that makes it behave differently from what was intended: a wrong result, a crash, or a hang. The program is doing exactly what the code says; the code just doesn't say what the programmer meant.",
+          "A mistake that makes a program behave differently from what was intended: a wrong result, a crash or a hang. The program does exactly what the code says; the code doesn't say what the programmer meant.",
       },
       {
         question: "Name the core building blocks shared by almost every programming language.",
         answer:
-          "Values and data types, variables, operators, conditionals, loops, and functions. Most languages also provide collections like lists and maps.",
+          "Values and data types, variables, operators, conditionals, loops and functions. Most languages also provide collections like lists and maps.",
       },
       {
         question: "What is pseudocode and why is it useful?",
         answer:
-          "Informal, language-agnostic notation for describing an algorithm. It lets you reason about logic without fighting syntax, and it's easy to translate into any real language afterwards.",
+          "Informal, language-agnostic notation for an algorithm. You reason about logic without fighting syntax, then translate it into any real language.",
       },
       {
         question: "Scenario: you're given a vague task, \"make the report faster\". What do you do before writing code?",
         answer:
-          "Clarify and measure. Ask what \"faster\" means (how fast, for whom), reproduce the slow case, measure where time is actually spent, then plan a change. Coding before understanding the problem often optimizes the wrong thing.",
+          "Clarify and measure. Ask what \"faster\" means (how fast, for whom), reproduce the slow case, measure where time goes, then plan a change. Coding before understanding often optimizes the wrong thing.",
       },
     ],
     prerequisites: [],
@@ -220,34 +217,34 @@ and tools translate that into what the machine runs.
     description:
       "How source code becomes instructions a CPU executes: compilers, interpreters, bytecode and JIT.",
     explanation: `
-A CPU (the computer's processor) only understands **machine code**: long
-sequences of numbers, each meaning a tiny operation like "add these two
-values" or "jump to that instruction". Nobody wants to write that by hand.
+A CPU (the processor) only understands **machine code**: long sequences of
+numbers, each a tiny operation like "add these two values" or "jump to that
+instruction". Nobody wants to write that by hand.
 
-So we write **source code** in a readable language and use a tool to
-translate it. There are a few strategies:
+So we write **source code** in a readable language and translate it with a
+tool. The strategies:
 
 - **Compiler**: translates the whole program into machine code *ahead of
-  time*, producing an executable file. C, C++, Rust and Go work this way.
-  Running the result needs no translator.
+  time*, producing an executable. C, C++, Rust and Go work this way. Running
+  the result needs no translator.
 - **Interpreter**: reads the program and carries out its instructions
-  directly, without producing a standalone machine-code file.
+  directly, producing no machine-code file.
 - **Bytecode + virtual machine (VM)**: the source is compiled into a compact,
-  portable intermediate form called **bytecode**, which a VM then runs. Java
+  portable intermediate form called **bytecode**, which a VM runs. Java
   (JVM), C# (.NET) and Python (CPython) work this way.
 - **JIT (just-in-time) compiler**: a VM watches which code runs often
-  ("hot" code) and compiles *that* into machine code while the program is
-  running. JavaScript engines like V8 and the Java HotSpot VM do this.
+  ("hot" code) and compiles *that* into machine code while the program runs.
+  JavaScript engines like V8 and the Java HotSpot VM do this.
 
-"Compiled language" and "interpreted language" are really descriptions of
-**implementations**, not languages. Python is usually compiled to bytecode and
-then interpreted; JavaScript is interpreted *and* JIT-compiled.
+"Compiled language" and "interpreted language" describe
+**implementations**, not languages. Python is usually compiled to bytecode
+and then interpreted; JavaScript is interpreted *and* JIT-compiled.
 
-However the code is translated, it ends up as machine instructions running on
-the CPU, reading and writing **memory** (RAM).
+Whatever the route, code ends up as machine instructions running on the CPU,
+reading and writing **memory** (RAM).
     `.trim(),
     analogy:
-      "A compiler is a translator who turns a whole book into French before you read it. An interpreter is a live interpreter at a meeting, translating each sentence as it's spoken. A JIT is a live interpreter who notices you keep saying the same phrases and writes those down in French so they can read them out instantly next time.",
+      "A compiler is a translator who turns a whole book into French before you read it. An interpreter translates each sentence live at a meeting. A JIT is a live interpreter who notices you repeat the same phrases and writes those down in French to read out instantly next time.",
     examples: [
       {
         title: "Compiled: C",
@@ -264,10 +261,10 @@ int main(void) {
 //   gcc hello.c -o hello   (compile once, ahead of time)
 //   ./hello                (run the produced executable)`,
         explanation:
-          "The compiler (gcc) produces a native executable. You can delete hello.c and ./hello still runs, because it's already machine code.",
+          "gcc produces a native executable. Delete hello.c and ./hello still runs: it's already machine code.",
         walkthrough: [
           { code: "#include <stdio.h>", explanation: "Pull in declarations for standard input/output functions like `printf`." },
-          { code: "int main(void) {", explanation: "Every C program starts running at the function named `main`." },
+          { code: "int main(void) {", explanation: "Every C program starts at the function named `main`." },
           { code: "printf(\"Hello...\\n\");", explanation: "Print text; `\\n` is a newline." },
           { code: "return 0;", explanation: "Exit code 0 tells the operating system the program succeeded." },
           { code: "gcc hello.c -o hello", explanation: "Translate the source into a machine-code file named `hello`." },
@@ -288,7 +285,7 @@ dis.dis(add)
 #   BINARY_OP    +
 #   RETURN_VALUE`,
         explanation:
-          "CPython compiles your function to bytecode, and the `dis` module shows it. The Python virtual machine then executes these instructions one by one.",
+          "CPython compiles the function to bytecode; `dis` shows it. The Python virtual machine then executes these instructions one by one.",
       },
       {
         title: "Interpreted + JIT: JavaScript",
@@ -303,27 +300,27 @@ for (let i = 0; i < 1_000_000; i++) {
 }
 console.log(total);`,
         explanation:
-          "V8 starts by interpreting bytecode. After `square` has run many times with numbers, an optimizing compiler turns it into fast machine code specialized for numbers.",
+          "V8 starts by interpreting bytecode. After `square` has run many times with numbers, an optimizing compiler turns it into machine code specialized for numbers.",
       },
     ],
     howItWorks: `
 **The CPU** repeats one cycle billions of times per second:
 
-1. **Fetch** the next instruction from memory (its address is held in a
-   register called the *program counter*).
-2. **Decode** it: work out what operation it is and which data it needs.
-3. **Execute** it: do the arithmetic, compare, read/write memory, or jump to
-   a different instruction (that's how \`if\` and loops work underneath).
+1. **Fetch** the next instruction from memory (its address is in a register
+   called the *program counter*).
+2. **Decode** it: which operation, which data.
+3. **Execute** it: arithmetic, compare, read/write memory, or jump to another
+   instruction (how \`if\` and loops work underneath).
 
 **Registers** are a few tiny, extremely fast storage slots inside the CPU.
-**RAM** holds the program's instructions and data; it's much larger but
-slower. **Caches** sit in between to keep recently used data close.
+**RAM** holds the program's instructions and data; much larger, much slower.
+**Caches** sit between them to keep recently used data close.
 
 **From source to running program**, a typical toolchain does:
 
 - **Lexing**: split text into tokens (\`total\`, \`=\`, \`0\`).
-- **Parsing**: arrange tokens into a tree describing the program's structure.
-- **Checking**: catch errors like undefined names (some languages also check types here).
+- **Parsing**: arrange tokens into a tree of the program's structure.
+- **Checking**: catch errors like undefined names (some languages check types here too).
 - **Generating code**: emit machine code or bytecode.
 
 The **operating system** loads the executable into memory, gives it a
@@ -342,34 +339,34 @@ process, and starts the CPU at its entry point.
     `.trim(),
     whyItExists: `
 Humans think in names, expressions and structure; CPUs execute numbered
-instructions. Translation bridges the gap. The different strategies exist
-because of trade-offs: ahead-of-time compiling gives fast startup and fast
-code but slower edit-run cycles and per-platform builds; interpreters and VMs
-give portability and quick iteration; JITs try to get the best of both at the
-cost of complexity and warm-up time.
+instructions. Translation bridges the gap. The strategies differ by
+trade-off: ahead-of-time compiling gives fast startup and fast code but
+slower edit-run cycles and per-platform builds; interpreters and VMs give
+portability and quick iteration; JITs chase the best of both at the cost of
+complexity and warm-up time.
     `.trim(),
     whenToUse: `
 Knowing how your code runs helps when you:
 
 - Pick a language for a job (a tiny fast CLI vs a quick script).
 - Understand error types: compile-time errors are caught before running,
-  runtime errors only when that line actually executes.
-- Reason about performance: why a hot loop gets faster after warm-up, or why
+  runtime errors only when that line executes.
+- Reason about performance: why a hot loop speeds up after warm-up, or why
   startup time differs between languages.
-- Ship software: a compiled binary must be built for each OS/CPU; a script
-  needs the right interpreter installed.
+- Ship software: a compiled binary is built per OS/CPU; a script needs the
+  right interpreter installed.
     `.trim(),
     whenNotToUse: `
 Don't let this drive premature decisions. For most beginner and business
-programs, the clarity of your code matters far more than whether the
-language is compiled or interpreted. Reach for low-level details only when
-measurements show they matter.
+programs, code clarity matters far more than whether the language is
+compiled or interpreted. Reach for low-level details only when measurements
+show they matter.
     `.trim(),
     commonMistakes: [
-      "Saying \"Python is interpreted, so it isn't compiled\". CPython compiles source to bytecode first (you can see `.pyc` files in `__pycache__`).",
-      "Thinking a language is inherently compiled or interpreted. Those are properties of an implementation; C interpreters and Python compilers both exist.",
-      "Assuming code that \"compiled fine\" is correct. Compiling only proves the syntax (and maybe types) are valid; logic errors still show up at runtime.",
-      "Expecting a compiled binary to run on any machine. It targets a specific CPU architecture and operating system.",
+      "Saying \"Python is interpreted, so it isn't compiled\". CPython compiles source to bytecode first (see the `.pyc` files in `__pycache__`).",
+      "Thinking a language is inherently compiled or interpreted. That's a property of an implementation; C interpreters and Python compilers both exist.",
+      "Assuming code that \"compiled fine\" is correct. Compiling only proves the syntax (and maybe types) are valid; logic errors show up at runtime.",
+      "Expecting a compiled binary to run on any machine. It targets one CPU architecture and operating system.",
       "Benchmarking JIT-compiled code without warming up, then concluding the language is slow.",
     ],
     exercises: [
@@ -393,32 +390,32 @@ measurements show they matter.
       {
         question: "What is the difference between a compiler and an interpreter?",
         answer:
-          "A compiler translates the whole program into another form (usually machine code) before it runs, producing an artifact you execute later. An interpreter executes the program directly, statement by statement or bytecode by bytecode, without producing a standalone executable.",
+          "A compiler translates the whole program into another form (usually machine code) before it runs, producing an artifact you execute later. An interpreter executes the program directly, statement by statement or bytecode by bytecode, with no standalone executable.",
       },
       {
         question: "What is bytecode?",
         answer:
-          "A compact, low-level instruction set designed for a virtual machine rather than a real CPU. It's portable across hardware: the same Java `.class` file runs on any machine with a JVM.",
+          "A compact, low-level instruction set for a virtual machine rather than a real CPU. It's portable: the same Java `.class` file runs on any machine with a JVM.",
       },
       {
         question: "What is a JIT compiler and why use one?",
         answer:
-          "A just-in-time compiler turns frequently executed code into machine code while the program runs. It can use runtime information (such as the actual types seen) to optimize, combining an interpreter's flexibility with near-native speed for hot code.",
+          "A just-in-time compiler turns frequently executed code into machine code while the program runs. It uses runtime information (such as the actual types seen) to optimize, combining an interpreter's flexibility with near-native speed for hot code.",
       },
       {
         question: "Is Python compiled or interpreted?",
         answer:
-          "Both, in CPython. Source is compiled to bytecode, which the CPython virtual machine interprets. Other implementations differ; PyPy, for example, adds a JIT.",
+          "Both, in CPython: source is compiled to bytecode, which the CPython virtual machine interprets. Other implementations differ; PyPy adds a JIT.",
       },
       {
         question: "Describe the fetch-decode-execute cycle.",
         answer:
-          "The CPU fetches the instruction at the address in the program counter, decodes it to determine the operation and operands, executes it (arithmetic, memory access or a jump), updates the program counter, and repeats.",
+          "The CPU fetches the instruction at the program counter's address, decodes it to find the operation and operands, executes it (arithmetic, memory access or a jump), updates the program counter, and repeats.",
       },
       {
         question: "What is the difference between a compile-time error and a runtime error?",
         answer:
-          "A compile-time error is detected while translating the code, before it runs (syntax errors, type errors in statically typed languages). A runtime error happens while the program executes, such as dividing by zero or reading a missing file.",
+          "A compile-time error is found while translating the code, before it runs (syntax errors, type errors in statically typed languages). A runtime error happens while the program executes: dividing by zero, reading a missing file.",
       },
       {
         question: "What are registers, cache and RAM?",
@@ -428,17 +425,17 @@ measurements show they matter.
       {
         question: "Why does a compiled C program need to be rebuilt for a different platform?",
         answer:
-          "Machine code is specific to a CPU architecture (x86-64, ARM64) and the executable format and system calls are specific to an operating system. A binary built for one won't run natively on another.",
+          "Machine code is specific to a CPU architecture (x86-64, ARM64), and the executable format and system calls are specific to an operating system. A binary built for one won't run natively on another.",
       },
       {
         question: "What does \"warm-up\" mean for a JIT-compiled program?",
         answer:
-          "The early phase where code runs in a slower interpreter while the VM profiles it. Once code is identified as hot and compiled, it runs much faster. Benchmarks should exclude or account for warm-up.",
+          "The early phase where code runs in a slower interpreter while the VM profiles it. Once hot code is compiled, it runs much faster. Benchmarks should exclude or account for warm-up.",
       },
       {
         question: "Scenario: a teammate asks why a typo in a rarely used Python branch only crashed in production. What do you explain?",
         answer:
-          "Python resolves names when each line executes, so a misspelled variable in a branch that never ran in testing isn't detected until it runs. Tests that exercise every branch, or a linter/type checker, catch these earlier.",
+          "Python resolves names when each line executes, so a misspelled variable in a branch that never ran in testing isn't detected until it runs. Tests that cover every branch, or a linter/type checker, catch it earlier.",
       },
     ],
     prerequisites: ["what-is-programming"],
@@ -470,28 +467,28 @@ measurements show they matter.
       "Bits, bytes, binary and hexadecimal, converting between bases, and why integers overflow.",
     explanation: `
 Inside a computer, everything (numbers, text, images, your code) is stored as
-**bits**. A bit is a single 0 or 1.
+**bits**: single 0s or 1s.
 
-- A **byte** is 8 bits, so it can hold 2⁸ = 256 different patterns.
-- **Binary** (base 2) writes numbers using only 0 and 1.
-- **Decimal** (base 10) is the everyday system with digits 0–9.
+- A **byte** is 8 bits: 2⁸ = 256 patterns.
+- **Binary** (base 2) uses only 0 and 1.
+- **Decimal** (base 10) is the everyday system, digits 0–9.
 - **Hexadecimal** (base 16) uses 0–9 and A–F (A=10 … F=15). One hex digit is
   exactly 4 bits, so two hex digits describe one byte. That makes hex a
-  compact, human-friendly way to write binary: \`0xFF\` = \`11111111\` = 255.
+  compact way to write binary: \`0xFF\` = \`11111111\` = 255.
 
-In every base, a digit's value depends on its **position**. In decimal, 347
-means 3×100 + 4×10 + 7×1. In binary, 1011 means 1×8 + 0×4 + 1×2 + 1×1 = 11.
+In every base, a digit's value depends on its **position**. Decimal 347 is
+3×100 + 4×10 + 7×1. Binary 1011 is 1×8 + 0×4 + 1×2 + 1×1 = 11.
 
-**Why binary?** Electronic circuits are most reliable when they only need to
-tell two states apart (voltage high or low, switch on or off). Two states are
-easy to build, fast to switch and resistant to noise.
+**Why binary?** Circuits are most reliable when they only tell two states
+apart (voltage high or low, switch on or off). Two states are easy to build,
+fast to switch and resistant to noise.
 
 **Integer sizes.** Many languages store integers in a fixed number of bits:
-8, 16, 32 or 64. An unsigned 8-bit integer holds 0–255. A signed 8-bit
-integer holds −128 to 127. When a result doesn't fit, you get **overflow**.
+8, 16, 32 or 64. An unsigned 8-bit integer holds 0–255; a signed one holds
+−128 to 127. When a result doesn't fit, you get **overflow**.
     `.trim(),
     analogy:
-      "Binary is like a row of light switches where each switch is worth double the one to its right: 1, 2, 4, 8, 16… To show a number, you flip on the switches that add up to it. Overflow is a car's odometer rolling from 999999 back to 000000.",
+      "Binary is a row of light switches, each worth double the one to its right: 1, 2, 4, 8, 16… To show a number, flip on the switches that add up to it. Overflow is an odometer rolling from 999999 back to 000000.",
     examples: [
       {
         title: "Converting between bases",
@@ -511,10 +508,10 @@ print(0b1010, 0xFF)  # 10 255`,
         explanation:
           "Python has built-ins for each direction. The `0b`, `0x` and `0o` prefixes mark binary, hex and octal literals.",
         walkthrough: [
-          { code: "bin(n)", explanation: "Returns the binary text for 202: 128+64+8+2 → 11001010." },
-          { code: "hex(n)", explanation: "Groups the bits into fours: 1100 = c, 1010 = a → 0xca." },
-          { code: "int(\"11001010\", 2)", explanation: "Parses text as base 2 back into the number 202." },
-          { code: "0b1010, 0xFF", explanation: "Writes numbers directly in binary or hex in your source code." },
+          { code: "bin(n)", explanation: "Binary text for 202: 128+64+8+2 → 11001010." },
+          { code: "hex(n)", explanation: "Groups the bits in fours: 1100 = c, 1010 = a → 0xca." },
+          { code: "int(\"11001010\", 2)", explanation: "Parses base-2 text back into 202." },
+          { code: "0b1010, 0xFF", explanation: "Binary and hex literals directly in source code." },
         ],
       },
       {
@@ -534,7 +531,7 @@ console.log(toBinary(13));          // "1101"
 console.log((13).toString(2));      // "1101"  (built-in)
 console.log(parseInt("1101", 2));   // 13`,
         explanation:
-          "Repeatedly divide by 2 and collect the remainders; read them in reverse. JavaScript's `toString(base)` and `parseInt(text, base)` do the same thing.",
+          "Divide by 2 repeatedly and collect the remainders in reverse. JavaScript's `toString(base)` and `parseInt(text, base)` do the same.",
       },
       {
         title: "Overflow in C",
@@ -553,30 +550,28 @@ int main(void) {
     return 0;
 }`,
         explanation:
-          "Unsigned integers in C wrap around (255 + 1 → 0 for 8 bits). Signed overflow is undefined behavior: the compiler may assume it never happens, so never rely on it.",
+          "Unsigned integers in C wrap (255 + 1 → 0 for 8 bits). Signed overflow is undefined behavior: the compiler may assume it never happens, so never rely on it.",
       },
     ],
     howItWorks: `
-**Place values.** In base b, each position is worth b times the position to
-its right:
+**Place values.** In base b, each position is worth b times the one to its
+right:
 
 - Decimal: …, 1000, 100, 10, 1
 - Binary: …, 16, 8, 4, 2, 1
 - Hex: …, 4096, 256, 16, 1
 
-**Binary → decimal**: add up the place values where the bit is 1.
+**Binary → decimal**: add the place values where the bit is 1.
 **Decimal → binary**: divide by 2 repeatedly; the remainders, read bottom-up,
 are the bits.
 **Binary ↔ hex**: group bits in fours from the right; each group is one hex
 digit (1111 = F, 1010 = A).
 
-**Negative numbers** are almost always stored with **two's complement**: to
+**Negative numbers** are almost always stored as **two's complement**: to
 negate, flip every bit and add 1. In 8 bits, −1 is \`11111111\`. The top bit
-acts as the sign, and the same adder circuit works for both signed and
-unsigned values.
+acts as the sign, and the same adder circuit works for signed and unsigned.
 
-**n bits** give 2ⁿ patterns: unsigned range 0 to 2ⁿ−1, signed range
-−2ⁿ⁻¹ to 2ⁿ⁻¹−1.
+**n bits** give 2ⁿ patterns: unsigned 0 to 2ⁿ−1, signed −2ⁿ⁻¹ to 2ⁿ⁻¹−1.
 
 **Language differences**: Python \`int\`s grow as needed and never overflow.
 JavaScript \`number\` is a 64-bit float, exact for integers only up to
@@ -595,9 +590,9 @@ Rust use fixed-size integers.
     `.trim(),
     whyItExists: `
 Binary exists because hardware is built from two-state switches. Hex exists
-because long binary strings are hard for humans to read, and hex maps onto
-bits perfectly (4 bits per digit). Fixed-size integers exist because the CPU
-has fixed-width registers and arithmetic circuits; fixed sizes make math fast
+because long binary strings are hard to read, and hex maps onto bits
+perfectly (4 bits per digit). Fixed-size integers exist because the CPU has
+fixed-width registers and arithmetic circuits; fixed sizes make math fast
 and memory layout predictable.
     `.trim(),
     whenToUse: `
@@ -607,20 +602,19 @@ You'll meet these ideas when:
 - Working with file formats, network protocols or hardware registers.
 - Choosing an integer type in C, Java, Go or Rust (or a database column).
 - Debugging strange values: a negative number that should be huge, or a
-  counter that suddenly resets to 0.
+  counter that resets to 0.
 - Using flags and masks with bitwise operations.
     `.trim(),
     whenNotToUse: `
-You rarely need to convert bases by hand in day-to-day code; use the
-language's built-ins. And don't pick tiny integer types to "save memory"
-without a reason: the overflow risk usually outweighs a few bytes saved.
-For money, use integers of the smallest unit (cents) or a decimal type, not
-floats.
+You rarely convert bases by hand in day-to-day code; use the language's
+built-ins. Don't pick tiny integer types to "save memory" without a reason:
+the overflow risk outweighs a few bytes. For money, use integers of the
+smallest unit (cents) or a decimal type, not floats.
     `.trim(),
     commonMistakes: [
-      "Confusing bits and bytes. Network speeds are usually in bits per second (Mbps); file sizes in bytes (MB). 100 Mbps ≈ 12.5 MB/s.",
-      "Assuming integers never overflow. In C, Java or a 32-bit database column, a counter can silently wrap or exceed its limit.",
-      "Trusting large integers in JavaScript. Above 2⁵³−1, `number` can't represent every integer exactly; IDs from APIs can be silently corrupted. Use `BigInt` or keep them as strings.",
+      "Confusing bits and bytes. Network speeds are in bits per second (Mbps); file sizes in bytes (MB). 100 Mbps ≈ 12.5 MB/s.",
+      "Assuming integers never overflow. In C, Java or a 32-bit database column, a counter can silently wrap or hit its limit.",
+      "Trusting large integers in JavaScript. Above 2⁵³−1, `number` can't represent every integer; IDs from APIs get silently corrupted. Use `BigInt` or keep them as strings.",
       "Reading a hex string like \"10\" as ten. `0x10` is 16.",
       "Relying on signed integer overflow in C to wrap. It's undefined behavior; use unsigned types or check before adding.",
     ],
@@ -638,7 +632,7 @@ floats.
       {
         difficulty: "Hard",
         prompt:
-          "Write a function that, given a bit width (like 8 or 16), returns the signed and unsigned ranges, and another that converts a negative integer into its two's complement bit string for that width.",
+          "Write a function that returns the signed and unsigned ranges for a bit width (like 8 or 16), and another that converts a negative integer to its two's complement bit string for that width.",
       },
     ],
     interviewQuestions: [
@@ -650,12 +644,12 @@ floats.
       {
         question: "Why do computers use binary?",
         answer:
-          "Digital circuits reliably distinguish two states (high/low voltage). Two-state components are simple, fast, cheap and tolerant of electrical noise, and Boolean logic maps directly onto them.",
+          "Digital circuits reliably distinguish two states (high/low voltage). Two-state components are simple, fast, cheap and noise-tolerant, and Boolean logic maps directly onto them.",
       },
       {
         question: "Why is hexadecimal popular with programmers?",
         answer:
-          "Each hex digit is exactly 4 bits, so a byte is always two hex digits. It's far more compact than binary while still mapping cleanly onto the underlying bits.",
+          "Each hex digit is exactly 4 bits, so a byte is always two hex digits. It's far more compact than binary and still maps cleanly onto the bits.",
       },
       {
         question: "Convert 0b1101 and 0x2A to decimal.",
@@ -664,12 +658,12 @@ floats.
       {
         question: "What is two's complement?",
         answer:
-          "The standard way to represent signed integers: a negative number is formed by inverting all bits of its positive value and adding 1. It gives one representation of zero and lets the same adder handle signed and unsigned addition.",
+          "The standard signed-integer representation: negate by inverting all bits and adding 1. It gives one representation of zero and lets the same adder handle signed and unsigned addition.",
       },
       {
         question: "What is integer overflow?",
         answer:
-          "When an arithmetic result is too large (or small) for the integer type storing it. Depending on the language it wraps around, throws, saturates, or (for signed integers in C/C++) is undefined behavior.",
+          "An arithmetic result too large (or small) for its integer type. Depending on the language it wraps, throws, saturates, or (signed integers in C/C++) is undefined behavior.",
       },
       {
         question: "Does Python have integer overflow?",
@@ -679,7 +673,7 @@ floats.
       {
         question: "What is `Number.MAX_SAFE_INTEGER` in JavaScript, and why does it exist?",
         answer:
-          "2⁵³ − 1 (9007199254740991). JavaScript numbers are 64-bit floats with 53 bits of precision, so integers above this can't all be represented exactly. `BigInt` handles larger integers.",
+          "2⁵³ − 1 (9007199254740991). JavaScript numbers are 64-bit floats with 53 bits of precision, so not every integer above this is representable. `BigInt` handles larger integers.",
       },
       {
         question: "What's the maximum value of a signed 32-bit integer?",
@@ -688,7 +682,7 @@ floats.
       {
         question: "Scenario: a database ID column suddenly rejects inserts after years of use. What's a likely cause?",
         answer:
-          "The ID column is a 32-bit integer and the sequence passed 2,147,483,647. The fix is migrating the column to a 64-bit type (BIGINT).",
+          "The ID column is a 32-bit integer and the sequence passed 2,147,483,647. Migrate the column to a 64-bit type (BIGINT).",
       },
     ],
     prerequisites: ["how-code-runs"],
