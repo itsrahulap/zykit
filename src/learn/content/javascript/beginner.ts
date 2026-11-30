@@ -114,11 +114,6 @@ or no JavaScript.
           "ECMAScript is the standard (maintained by the TC39 committee) defining the language's syntax and behavior. JavaScript is its most common implementation; the names are used almost interchangeably. ES6/ES2015 and similar names are yearly releases of the spec.",
       },
       {
-        question: "What is a JavaScript engine? Can you name one?",
-        answer:
-          "A program in a browser or runtime that parses and runs JavaScript according to the ECMAScript spec, with its own performance optimizations. The major ones are V8 (Chrome, Node.js), SpiderMonkey (Firefox) and JavaScriptCore (Safari).",
-      },
-      {
         question: "Is JavaScript single-threaded?",
         answer:
           "Yes. The language runs one operation at a time on a single call stack. Apparent concurrency (timers, network requests, clicks) comes from the runtime (the browser's Web APIs, or Node's libuv), which hands finished work back to that one thread through the event loop.",
@@ -132,88 +127,6 @@ or no JavaScript.
         question: "What does it mean that JavaScript is weakly typed?",
         answer:
           "Many operations convert between types automatically instead of raising an error: `\"5\" - 1` becomes `4` because `-` turns the string into a number first. Handy at times, but a common source of subtle bugs, and part of why TypeScript exists.",
-      },
-      {
-        question: "What is Node.js, and how does it differ from JavaScript in a browser?",
-        answer:
-          "Node.js runs JavaScript outside the browser. It's built on the V8 engine and adds its own APIs (file system, networking, process control) instead of browser APIs like the DOM. The core language is identical; only the built-in objects around it differ.",
-      },
-      {
-        question: "What is `\"use strict\"`, and why would you use it?",
-        answer:
-          "A directive that switches a script or function into strict mode. Common mistakes, like assigning to an undeclared variable, then throw errors instead of silently doing the wrong thing. Modules and class bodies are always strict, even without it.",
-      },
-      {
-        question: "Why is JavaScript described as a multi-paradigm language?",
-        answer:
-          "It supports procedural, object-oriented (prototypes and classes) and functional styles (first-class and higher-order functions) without forcing one. A single program can mix all three.",
-      },
-      {
-        question: "What's the difference between client-side and server-side JavaScript?",
-        answer:
-          "Client-side JavaScript runs in the user's browser, changing the page and reacting to user events. Server-side JavaScript (via Node.js) runs on a server and handles databases, files and APIs. Same language; different jobs and available APIs.",
-      },
-      {
-        question: "Why do teams use tools like Babel or TypeScript alongside plain JavaScript?",
-        answer:
-          "Babel converts newer syntax into older JavaScript so it runs in browsers that lack the newest features. TypeScript adds static types checked before the code runs, then compiles to plain JavaScript. Neither replaces JavaScript; both build on it.",
-      },
-      {
-        question:
-          "Output-prediction: what does `console.log(typeof undeclaredVar)` print if `undeclaredVar` was never declared anywhere?",
-        answer:
-          "It logs `\"undefined\"` instead of throwing a `ReferenceError`. `typeof` is safe on names that don't exist, one of the few operations that doesn't throw on a missing variable.",
-      },
-      {
-        question: "Is JavaScript case-sensitive?",
-        answer:
-          "Yes. `myVariable` and `myvariable` are different names, and keywords must use their exact casing.",
-      },
-      {
-        question: "Why do some JavaScript files use semicolons and others don't?",
-        answer:
-          "Automatic Semicolon Insertion (ASI) adds missing semicolons at line breaks under certain rules, so code without them usually works. But a line starting with `(` or `[` can merge with the previous line and silently change meaning, which is why many style guides still write semicolons.",
-      },
-      {
-        question: "Who created JavaScript, and why does that history come up in interviews?",
-        answer:
-          "Brendan Eich created it at Netscape in 1995, reportedly in about ten days. That rush explains several odd design choices (like `typeof null` being `\"object\"`) that remain today only for backward compatibility.",
-      },
-      {
-        question: "What's the difference between \"JavaScript\" and \"ES6\"/\"ES2015+\"?",
-        answer:
-          "ES6 (ES2015) is one yearly release of the ECMAScript spec. It added major features like `let`/`const`, arrow functions, classes and promises. \"JavaScript\" means the language as a whole, across all yearly releases.",
-      },
-      {
-        question: "Can JavaScript run without a browser?",
-        answer:
-          "Yes. Node.js, Deno, Bun and various embedded engines all run JavaScript outside a browser.",
-      },
-      {
-        question: "What's the difference between the DOM and JavaScript itself?",
-        answer:
-          "The DOM is the browser's object version of a page's HTML; JavaScript is the language you use to read and change it. The language itself knows nothing about webpages. The browser adds the DOM API on top.",
-      },
-      {
-        question:
-          "Scenario: a team is choosing between vanilla JavaScript and a framework like React. What does JavaScript itself provide, and what does the framework add?",
-        answer:
-          "JavaScript gives you the core language (variables, functions, control flow) and, in the browser, DOM APIs for finding and changing elements by hand. A framework adds a structured way to build UI from reusable components and an efficient way to update the DOM as data changes. Underneath, it's still plain JavaScript.",
-      },
-      {
-        question: "Why can the same JavaScript code sometimes behave slightly differently across browsers?",
-        answer:
-          "Each browser ships its own engine and its own Web APIs (DOM, `fetch`, storage). The shared ECMAScript spec keeps core behavior nearly identical, but performance quirks, timing details or missing newer syntax can still cause visible differences.",
-      },
-      {
-        question: "What is JSON's relationship to JavaScript, given the name?",
-        answer:
-          "JSON's syntax comes from JavaScript's object and array literals, but JSON is a language-independent text data format used by nearly every language. It isn't JavaScript code, and parsing it never runs anything.",
-      },
-      {
-        question: "How does JavaScript's execution model compare to a language like Python's?",
-        answer:
-          "Both usually run through an interpreter/JIT rather than ahead-of-time compilation. But JavaScript was designed to be embedded in a host (a browser or Node.js) and relies entirely on it for I/O: the spec has no built-in way to read a file or make a network request.",
       },
     ],
     relatedTopics: ["variables", "functions"],

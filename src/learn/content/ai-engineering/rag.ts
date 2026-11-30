@@ -8,18 +8,16 @@ export const aiRagTopics: Topic[] = [
     level: "intermediate",
     description: "Turning PDFs, HTML, Markdown, tables and scanned pages into clean text plus metadata - the first and most underrated step of every RAG pipeline.",
     explanation: md(
-      "A RAG system can only retrieve what it ingested, and it can only ingest what it can read. **Document loading** (also called *parsing* or *extraction*) turns raw files (PDFs, web pages, Word documents, Markdown, wiki exports, spreadsheets) into plain **text** plus **metadata** that the rest of the pipeline can chunk, embed and search.",
-      "It sounds boring, which is why it's the most common hidden cause of bad RAG answers. If a PDF's two columns get interleaved, a table turns into a soup of numbers, or every page starts with the same header and footer, your chunks are garbage. No clever retrieval can fix that later: **garbage in, garbage retrieved**.",
+      "A RAG system can only retrieve what it ingested, and it can only ingest what it can read. **Document loading** (*parsing*, *extraction*) turns raw files (PDFs, web pages, Word documents, Markdown, spreadsheets) into plain **text** plus **metadata** that the rest of the pipeline can chunk, embed and search. It is the most common hidden cause of bad RAG answers: interleaved columns or a header repeated on every page make garbage chunks, and no clever retrieval fixes that later. **Garbage in, garbage retrieved.**",
       "**What each format gives you:**",
-      "- **Plain text and Markdown**: easiest. The text is already there, and Markdown adds *structure* (headings `#`, lists, code blocks) you can keep for smarter chunking.\n- **HTML**: text mixed with tags, menus, cookie banners, scripts and footers. Extract the main content and drop the *boilerplate* (navigation and chrome repeated on every page).\n- **PDF**: a description of where to *draw* characters on a page, not a document with paragraphs. An extractor (such as the Python library `pypdf`) reassembles characters into lines, but reading order, columns, hyphenation and tables can come out scrambled.\n- **Scanned PDFs and images**: no text at all, only pictures of text. You need **OCR** (optical character recognition: software that recognises letters in an image). If a PDF extractor returns an empty string for a page, it's probably scanned.\n- **Office files (DOCX, PPTX, XLSX)**: structured XML underneath; dedicated libraries read them reliably.",
-      "**Metadata** is data *about* each piece of text: source file, page number, section heading, author, date, URL, owning department, and who may read it. Attach it at load time and carry it through the whole pipeline. It lets you later **cite sources** ('handbook.pdf, page 12'), **filter** searches ('only 2025 policies'), **enforce permissions** ('only documents the HR team may see') and **re-index** a single file when it changes.",
-      "**Cleaning** comes right after extraction. Typical steps:",
-      "- Normalise whitespace (collapse runs of spaces, at most one blank line between paragraphs).\n- Re-join words hyphenated across line breaks (`retriev-\\nal` becomes `retrieval`).\n- Remove headers, footers and page numbers repeated on every page.\n- Remove HTML boilerplate such as navigation menus, 'Accept cookies' text and share buttons.\n- Fix encoding problems (odd characters like `â€™` where an apostrophe should be) and remove invisible characters such as soft hyphens.\n- Drop near-empty pages and exact duplicate documents.",
-      "**Tables** need care. Flattened into one line ('Plan Price Seats Basic 10 1 Pro 30 5'), a table loses the link between header and value. Instead, turn each row into a self-describing sentence or Markdown row: 'Plan: Pro; Price: 30; Seats: 5'. Any chunk containing that row then makes sense on its own.",
-      "The output is a list of **documents** (or *pages* / *sections*), each with `text` and `metadata`. That list is the input to chunking.",
+      "- **Plain text and Markdown**: easiest; Markdown adds *structure* (headings, lists, code blocks) you can keep for smarter chunking.\n- **HTML**: text mixed with menus, cookie banners, scripts and footers. Extract the main content and drop the *boilerplate*.\n- **PDF**: instructions for where to *draw* characters, not a document with paragraphs. An extractor such as `pypdf` reassembles lines, but reading order, columns, hyphenation and tables can come out scrambled.\n- **Scanned PDFs and images**: pictures of text with no text layer. You need **OCR** (optical character recognition). An extractor returning empty text for a page is the usual sign.\n- **Office files (DOCX, PPTX, XLSX)**: structured XML underneath; dedicated libraries read them reliably.",
+      "**Metadata** is data *about* each piece of text: source file, page number, section heading, date, owner and who may read it. Attach it at load time and carry it through the pipeline so you can later **cite sources** ('handbook.pdf, page 12'), **filter** searches ('only 2025 policies'), **enforce permissions** and **re-index** a single changed file.",
+      "**Cleaning** follows extraction: normalise whitespace, re-join words hyphenated across line breaks (`retriev-\\nal`), remove headers, footers and page numbers repeated on every page, strip HTML boilerplate, fix encoding problems (`â€™` for an apostrophe) and invisible characters such as soft hyphens, and drop near-empty pages and duplicate documents.",
+      "**Tables** need care. Flattened into one line ('Plan Price Seats Basic 10 1 Pro 30 5'), a table loses the link between header and value. Turn each row into a self-describing sentence instead: 'Plan: Pro; Price: 30; Seats: 5'.",
+      "The output is a list of **documents**, each with `text` and `metadata`, ready for chunking.",
     ),
     analogy:
-      "Picture a librarian receiving a delivery of books, photocopies, printed web pages and faxes. Before shelving, they unpack everything, throw away the coffee-stained cover pages, type up the faxes (OCR), and write a catalogue card for each item: title, author, date, shelf, who may borrow it. A library with no catalogue cards (metadata) and smudged pages (bad extraction) is useless, however good the librarian is at finding things.",
+      "A librarian receiving books, photocopies, printed web pages and faxes unpacks everything, throws away coffee-stained cover pages, types up the faxes (OCR) and writes a catalogue card for each item: title, author, date, shelf, who may borrow it. No cards and smudged pages make the library useless.",
     examples: [
       {
         title: "Clean extracted text: whitespace, hyphenation, repeated headers",
@@ -107,7 +105,7 @@ const [header, ...rows] = table;
 for (const row of rows) {
   console.log(header.map((h, i) => h + ": " + row[i]).join("; "));
 }`,
-        explanation: "Regex HTML stripping is fine for a demo; in production use a real HTML parser (BeautifulSoup in Python) or a main-content extractor. The key ideas: remove boilerplate, keep structure (headings) as metadata, and turn tables into rows that make sense on their own.",
+        explanation: "Regex HTML stripping is fine for a demo; in production use a real HTML parser (BeautifulSoup) or a main-content extractor. Key ideas: remove boilerplate, keep headings as metadata, and turn tables into rows that make sense on their own.",
       },
       {
         title: "Real loaders in Python: PDF pages with pypdf, HTML with BeautifulSoup",
@@ -151,16 +149,15 @@ if __name__ == "__main__":
     docs = list(load_folder("docs"))
     print(len(docs), "documents/pages loaded")
     print(docs[0]["metadata"], docs[0]["text"][:200])`,
-        explanation: "One loader per file type, all producing the same shape: {text, metadata}. Loading PDFs page by page keeps the page number for citations. Pages with no text are reported, not silently skipped, because they usually need OCR (for example the Tesseract OCR engine) or a document-parsing service.",
+        explanation: "One loader per file type, all producing the same shape: {text, metadata}. Loading PDFs page by page keeps the page number for citations. Pages with no text are reported, not silently skipped, because they usually need OCR (for example Tesseract).",
       },
     ],
     howItWorks: md(
-      "A loading pipeline has four stages:",
-      "- **Discover**: list files from a folder, bucket, wiki or database.\n- **Extract**: a format-specific parser turns bytes into text.\n- **Clean**: normalise and remove noise.\n- **Annotate**: attach metadata.",
-      "**PDF extraction** reads the file's drawing instructions ('put glyph *A* at x=72, y=700') and groups characters into words and lines by position. Simple extractors follow the order in the file, which is usually, but not always, the reading order. Multi-column layouts, sidebars and footnotes are where it breaks. Layout-aware parsers (and some vision-model-based ones) use page positions to recover columns and tables; they're slower but much more accurate on complex documents.",
-      "**OCR** runs a recognition model over an image of the page and outputs text, often with a confidence score per word. Flag low-confidence pages for human review. Some modern LLMs can read page images directly, which helps with diagrams and messy scans, but costs more per page than plain extraction.",
-      "**Deduplication** usually uses a **hash**: a short fingerprint of the text (for example SHA-256). Two documents with the same hash are identical, so keep one. Storing the hash in metadata also lets you skip unchanged files when re-ingesting (see rag-in-production).",
-      "Whatever the source, normalise everything into one shape, `{ text, metadata }`, so chunking, embedding and storage code never needs to know whether it came from a PDF or a web page.",
+      "A loading pipeline has four stages: **discover** (list files from a folder, bucket, wiki or database), **extract** (a format-specific parser turns bytes into text), **clean** (normalise and remove noise) and **annotate** (attach metadata).",
+      "**PDF extraction** reads drawing instructions (glyph *A* at x=72, y=700) and groups characters into lines by position. Simple extractors follow the order in the file, which breaks on multi-column layouts, sidebars and footnotes. Layout-aware parsers (and vision-model-based ones) recover columns and tables; slower but far more accurate.",
+      "**OCR** runs a recognition model over a page image and outputs text with a per-word confidence score; flag low-confidence pages for review. Multimodal LLMs can read page images directly, at a higher per-page cost.",
+      "**Deduplication** uses a **hash** (such as SHA-256) of the text: same hash, same document. Storing it in metadata also lets you skip unchanged files on re-ingest.",
+      "Normalise everything into one shape, `{ text, metadata }`, so downstream code never cares about the source format.",
     ),
     diagram: `  files / URLs / wiki / DB
             |
@@ -197,8 +194,6 @@ if __name__ == "__main__":
       "Silently skipping scanned pages that returned empty text instead of logging them for OCR.",
       "Leaving repeated headers, footers and navigation in every chunk, so every chunk looks similar to every query.",
       "Flattening tables into one long line so row values lose their column headers.",
-      "Indexing the same document several times (copies, versions), which fills the top results with duplicates.",
-      "Treating loader output as trusted: documents can contain hidden text and instructions aimed at the model (see ai-security).",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Run the cleaning demo and add a footer line 'Confidential - do not distribute' to both pages. Extend findRepeatedFirstLines to also detect repeated LAST lines and remove them." },
@@ -226,18 +221,16 @@ if __name__ == "__main__":
     level: "intermediate",
     description: "Splitting documents into retrievable pieces: fixed-size, overlap, recursive, structure-aware and semantic chunking, and how to choose a chunk size.",
     explanation: md(
-      "After loading, documents may be dozens or hundreds of pages long. You can't embed a whole book as one vector and expect search to work, and you don't want a whole book in every prompt. **Chunking** splits each document into smaller pieces called **chunks**, each embedded, stored and retrieved on its own.",
-      "Why not embed whole documents? An embedding is one vector summarising the meaning of its text (see embeddings). A vector for a 50-page handbook is a blurry average of holidays, expenses, security and parking. A parking question matches it weakly, and even if it's retrieved you'd have to send all 50 pages to the model. Smaller chunks give **sharper vectors** and **less irrelevant text** in the prompt.",
-      "Why not tiny chunks? A sentence like 'It is limited to 5 days.' has lost its context: *what* is limited? Chunks that are too small match queries but can't answer them. Chunk size trades **precision** (small, focused chunks match sharply) against **context** (large chunks carry enough surrounding information to be understood).",
+      "Documents may be hundreds of pages long. You can't embed a whole book as one vector and expect search to work, and you don't want a whole book in every prompt. **Chunking** splits each document into smaller pieces called **chunks**, each embedded, stored and retrieved on its own.",
+      "A vector for a 50-page handbook is a blurry average of holidays, expenses and parking, so a parking question matches it weakly. But a tiny chunk like 'It is limited to 5 days.' has lost its context: *what* is limited? Chunk size trades **precision** (small, focused chunks match sharply) against **context** (large chunks carry enough surrounding information to be understood).",
       "**The main strategies:**",
-      "- **Fixed-size chunking**: cut every N characters, words or tokens. Simple and predictable, but it cuts through sentences and ideas.\n- **Overlap**: each chunk repeats the end of the previous one (for example 800 characters with 150 overlap), so a fact straddling a boundary appears whole in at least one chunk. It costs extra storage and embedding, and can produce near-duplicate results.\n- **Recursive chunking**: split on the biggest natural boundary first (blank lines between paragraphs). Only if a piece is still too big, split on smaller ones (single newlines, then sentences, then words). This keeps paragraphs and sentences intact where possible and is a strong default.\n- **Structure-aware chunking**: use the document's own structure: Markdown headings, HTML sections, PDF pages, code functions, FAQ question-answer pairs. Each section becomes a chunk (split further if too long). The **heading path** ('Handbook > Leave > Carry-over') is stored as metadata and often prepended to the chunk text so it explains itself.\n- **Semantic chunking**: embed each sentence and start a new chunk where the meaning shifts (where similarity between neighbouring sentences drops). It follows topics instead of lengths, at the cost of an embedding call per sentence during ingestion.",
-      "**Sizing rules of thumb.** Sizes are usually measured in **tokens** (see tokens-and-context-windows); in English, one token is roughly four characters. Common starting points: a few hundred tokens per chunk (roughly 200-800) with 10-20% overlap. Q&A over policies and FAQs favours smaller chunks; summarising or reasoning over long arguments favours bigger ones.",
-      "Embedding models have a maximum input length, and text beyond it is silently truncated, so chunks must stay under it. Small local models such as all-MiniLM-L6-v2 were trained on short passages, so keep their chunks short.",
-      "**Every chunk carries metadata**: the source document's metadata plus its own position (chunk index, page, section, character offsets). That's how you cite, filter, deduplicate and re-index later.",
-      "There's no universally best chunk size. Pick a sensible default (recursive, ~500 tokens, ~15% overlap, headings prepended), then measure retrieval quality on real questions and adjust (see evaluating-rag).",
+      "- **Fixed-size chunking**: cut every N characters, words or tokens. Simple and predictable, but it cuts through sentences and ideas.\n- **Overlap**: each chunk repeats the end of the previous one (for example 800 characters with 150 overlap), so a fact straddling a boundary appears whole in at least one chunk. Costs extra storage and embedding, and can produce near-duplicate results.\n- **Recursive chunking**: split on the biggest natural boundary first (blank lines); only if a piece is still too big, split on smaller ones (newlines, sentences, words). Keeps paragraphs intact; a strong default.\n- **Structure-aware chunking**: use the document's own structure: Markdown headings, HTML sections, PDF pages, code functions, FAQ pairs. The **heading path** ('Handbook > Leave > Carry-over') is stored as metadata and often prepended to the chunk text so it explains itself.\n- **Semantic chunking**: embed each sentence and start a new chunk where similarity between neighbouring sentences drops. Follows topics instead of lengths, at the cost of an embedding call per sentence.",
+      "**Sizing.** Sizes are usually measured in **tokens** (roughly four characters in English). Start around 200-800 tokens with 10-20% overlap: smaller for Q&A over policies and FAQs, bigger for reasoning over long arguments. Embedding models silently truncate input beyond their maximum length, so chunks must stay under it; small models such as all-MiniLM-L6-v2 were trained on short passages, so keep their chunks short.",
+      "**Every chunk carries metadata**: the source document's metadata plus its own position (chunk index, page, section, offsets), so you can cite, filter and re-index later.",
+      "There's no universally best chunk size. Pick a default (recursive, ~500 tokens, ~15% overlap, headings prepended), then measure retrieval quality on real questions and adjust (see evaluating-rag).",
     ),
     analogy:
-      "Chunking is like cutting a long film into scenes for a highlights search. Cut into single frames and nobody can tell what's happening. Keep the whole film as one clip and every search returns two hours of footage. Cutting at scene changes (structure-aware or semantic) works best, and starting each clip a few seconds before the previous one ends (overlap) means no line of dialogue is lost at a cut.",
+      "Chunking is like cutting a film into scenes for a highlights search. Single frames tell you nothing; the whole film as one clip returns two hours per search. Cut at scene changes, and start each clip a few seconds before the previous one ends (overlap) so no line is lost.",
     examples: [
       {
         title: "Fixed-size chunks with and without overlap",
@@ -264,7 +257,7 @@ for (const overlap of [0, 4]) {
   const whole = chunks.some((c) => c.text.includes(fact));
   console.log("  fact '" + fact + "' intact in some chunk? " + whole + "\\n");
 }`,
-        explanation: "Without overlap, the key fact is cut in half at a chunk boundary, so no single chunk has '30 days of purchase' together with 'refund within'. With a 4-word overlap, the fact survives intact in one chunk. Real systems measure in tokens or characters, but the mechanism is the same.",
+        explanation: "Without overlap, the key fact is cut in half at a chunk boundary, so no single chunk has 'refund within' together with '30 days of purchase'. With a 4-word overlap, the fact survives intact in one chunk.",
         walkthrough: [
           { code: "start += size - overlap", explanation: "The window moves forward by size minus overlap, so consecutive chunks share 'overlap' words." },
           { code: "if (overlap >= size) throw ...", explanation: "Guard: if overlap were as big as the chunk, the window would never move, causing an infinite loop." },
@@ -305,7 +298,7 @@ const doc = "Leave policy\\n\\nEmployees get 25 days of annual leave. Up to 5 un
   "Remote work\\n\\nYou may work remotely up to 3 days a week with approval.";
 
 recursiveSplit(doc, 90).forEach((c, i) => console.log(i, "(" + c.length + " chars)", JSON.stringify(c)));`,
-        explanation: "Short paragraphs are packed together up to the limit; a too-long paragraph is split at sentence boundaries instead of mid-word. This is the idea behind the popular 'recursive character text splitter' in many RAG libraries. The output shows two flaws real splitters handle. First, the '. ' separator is consumed, so a chunk can lose its final full stop (production splitters keep separators attached). Second, the heading 'Remote work' lands at the end of the previous chunk, apart from its own text. The next example fixes the heading problem by chunking on structure.",
+        explanation: "Short paragraphs are packed together up to the limit; a too-long paragraph is split at sentences, not mid-word. This is the 'recursive character text splitter' of RAG libraries. Note the heading 'Remote work' lands in the previous chunk; the next example fixes that.",
       },
       {
         title: "Structure-aware chunks with the heading path prepended",
@@ -345,7 +338,7 @@ for (const c of chunkByHeadings(markdown, "handbook.md")) {
   console.log(JSON.stringify(c.metadata));
   console.log("  " + c.text.replace("\\n", " | "));
 }`,
-        explanation: "Alone, 'Up to 5 unused days carry over' is ambiguous. With 'Employee Handbook > Leave > Carry-over' prepended, both the embedding and the LLM know it's about annual leave. Long sections would also go through the recursive splitter, each piece keeping the same heading prefix.",
+        explanation: "Alone, 'Up to 5 unused days carry over' is ambiguous. With 'Employee Handbook > Leave > Carry-over' prepended, both the embedding and the LLM know it's about annual leave. Long sections would also go through the recursive splitter, keeping the prefix.",
       },
       {
         title: "Semantic chunking with sentence-transformers (Python)",
@@ -377,16 +370,14 @@ text = ("Annual leave is 25 days. Unused leave can carry over up to 5 days. "
         "The office kitchen is cleaned every Friday. Please label your food in the fridge.")
 for c in semantic_chunks(text):
     print("-", c)`,
-        explanation: "Neighbouring sentences on the same topic have similar embeddings; a drop in similarity marks a topic change and starts a new chunk. Tune the threshold per corpus and embedding model. A max size still applies, so a long single-topic section doesn't become one giant chunk.",
+        explanation: "Neighbouring sentences on the same topic have similar embeddings; a drop in similarity marks a topic change and starts a new chunk. Tune the threshold per corpus and model. A max size still applies, so a long single-topic section isn't one giant chunk.",
       },
     ],
     howItWorks: md(
-      "All chunkers share a loop: walk the text, collect units (characters, tokens, words, sentences or sections) until a size limit or boundary, emit a chunk with metadata, step back by the overlap, and continue.",
-      "**Measuring size.** Character counts are fast and predictable; token counts match what the embedding model and LLM actually see. In practice, chunk by characters with a conservative limit, or count tokens exactly with the embedding model's own tokenizer.",
-      "**Recursive splitting** is divide-and-conquer: split by the coarsest separator, greedily pack consecutive pieces up to the limit, and recurse with finer separators only on pieces still too big. It respects natural boundaries whenever it can.",
-      "**Overlap** applies when moving to the next chunk: the new chunk starts `overlap` units before the previous one ended. With chunk size S and overlap O, a document of length L gives roughly (L - O) / (S - O) chunks, so 20% overlap means about 25% more chunks to embed and store.",
-      "**Contextual enrichment.** Chunks are retrieved in isolation, so make each self-contained: prepend the document title and heading path, or (more advanced) have an LLM write a one-sentence context for each chunk before embedding (see advanced-rag-techniques).",
-      "**Parent-child chunking** separates what you *search* from what you *send*: embed small chunks for precise matching, but when one matches, send its larger parent section to the LLM (also in advanced-rag-techniques).",
+      "All chunkers share a loop: walk the text, collect units (characters, tokens, sentences or sections) until a size limit or boundary, emit a chunk with metadata, step back by the overlap, and continue. Measure size in characters with a conservative limit, or count tokens with the embedding model's own tokenizer.",
+      "**Recursive splitting** is divide-and-conquer: split by the coarsest separator, greedily pack consecutive pieces up to the limit, and recurse with finer separators only on pieces still too big.",
+      "**Overlap**: with chunk size S and overlap O, a document of length L gives roughly (L - O) / (S - O) chunks, so 20% overlap means about 25% more chunks to embed and store.",
+      "**Contextual enrichment** makes each chunk self-contained: prepend the title and heading path, or have an LLM write a one-sentence context per chunk. **Parent-child chunking** embeds small chunks for precise matching but sends the larger parent section to the LLM (both in advanced-rag-techniques).",
     ),
     diagram: `document (8 pages)
 |====================================================|
@@ -420,12 +411,9 @@ structure-aware:
       "Setting overlap greater than or equal to chunk size, which causes an infinite loop or massive duplication.",
       "Exceeding the embedding model's maximum input length, so the end of each chunk is silently truncated and never searchable.",
       "Losing headings and titles, so a chunk like 'This is capped at 5 days' has no subject.",
-      "Not storing chunk position metadata (page, section, index), making citations and neighbour expansion impossible.",
-      "Choosing a chunk size once by gut feeling and never measuring retrieval quality.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "In the fixed-size demo, find the smallest overlap (in words) that keeps the fact intact for size 12. Then try size 8 and repeat." },
-      { difficulty: "Easy", prompt: "Compute how many chunks a 100,000-character document produces with size 1,000 and overlap 0, 100 and 200 characters, using (L - O) / (S - O)." },
       { difficulty: "Medium", prompt: "Modify recursiveSplit to add overlap: each chunk after the first should start with the last 20 characters of the previous chunk, cut at a word boundary." },
       { difficulty: "Medium", prompt: "Combine the two later demos: chunk by headings, then pass any section body longer than 80 characters through recursiveSplit, prefixing every piece with its heading path." },
       { difficulty: "Hard", prompt: "Build a code-aware chunker for JavaScript source: split at top-level 'function' declarations so each function is one chunk, with metadata {file, functionName, startLine}." },
@@ -451,20 +439,17 @@ structure-aware:
     description: "Where embeddings live: exact (flat) search vs approximate nearest neighbour indexes (HNSW, IVF), Chroma and pgvector, and filtering by metadata.",
     explanation: md(
       "Once every chunk has an embedding, retrieval is a **nearest neighbour search**: given the query's vector, find the k most similar stored vectors (the **top-k**). A **vector database** (or *vector store*) stores vectors with their text and metadata and answers that question quickly.",
-      "**The naive way: flat (brute-force) search.** Compare the query with every stored vector using cosine similarity (see embeddings), sort, and return the best k. It's *exact* (always finds the true nearest neighbours) and perfectly fast up to tens of thousands of chunks. But cost grows linearly: ten times more chunks, ten times more work per query. At millions of chunks with hundreds of dimensions, scanning everything per query is too slow.",
-      "**Approximate nearest neighbour (ANN) indexes** trade a tiny bit of accuracy for a huge speed-up. A data structure leads them to the right neighbourhood, and they only check candidates there. They *usually* return the true top-k but can occasionally miss one. The fraction of true neighbours found is the **recall**; well-tuned indexes reach high recall while examining a small fraction of the data.",
-      "**The two index families you'll meet everywhere:**",
-      "- **HNSW (Hierarchical Navigable Small World)**: a multi-layer graph where each vector links to some near neighbours. Search starts at an entry point in the sparse top layer, greedily hops towards the query, then drops to denser layers to refine. Fast, high recall, supports inserts without rebuilding, but uses extra memory for the links. The default in most vector databases.\n- **IVF (Inverted File index)**: k-means clusters all vectors into `nlist` groups, each with a centre point (*centroid*). A query is compared with the centroids first, then only vectors in the closest `nprobe` clusters are scanned. Cheaper to build and lighter on memory. Recall depends on how many clusters you probe, and clusters should be rebuilt when the data changes a lot.",
-      "Large-scale systems also **compress** vectors (for example *product quantization*, which stores a short code instead of full floating-point numbers) to fit more in memory, at some accuracy cost.",
-      "**Metadata filtering** limits a search to chunks whose metadata matches a condition: `dept = 'hr'`, `year >= 2024`, `source in (...)`, or 'user is allowed to see this'. It's essential for multi-tenant apps and permissions (see rag-in-production). Two basic approaches:",
-      "- **Pre-filtering**: filter first, then find nearest neighbours among the survivors. Always returns k results if they exist.\n- **Post-filtering**: find the top-k nearest, then drop non-matching ones. May return fewer than k, or nothing.",
-      "Good vector databases integrate filtering into the index search.",
+      "**Flat (brute-force) search** compares the query with every stored vector by cosine similarity and returns the best k. It's *exact* and fast enough up to tens of thousands of chunks, but cost grows linearly with the collection; at millions of chunks it's too slow. **Approximate nearest neighbour (ANN) indexes** trade a little accuracy for a huge speed-up: a data structure leads to the right neighbourhood and only candidates there are checked. The fraction of true neighbours found is the **recall**; well-tuned indexes reach high recall while examining a small fraction of the data.",
+      "**The two index families:**",
+      "- **HNSW (Hierarchical Navigable Small World)**: a multi-layer graph where each vector links to near neighbours. Search starts in the sparse top layer, greedily hops towards the query, then drops to denser layers to refine. Fast, high recall, supports inserts without rebuilding, costs extra memory for the links. The default in most vector databases.\n- **IVF (Inverted File index)**: k-means clusters vectors into `nlist` groups, each with a *centroid*. A query is compared with the centroids, then only the closest `nprobe` clusters are scanned. Cheaper to build and lighter on memory; recall depends on nprobe, and clusters need rebuilding when data changes a lot.",
+      "Large systems also **compress** vectors (*product quantization*) to fit more in memory, at some accuracy cost.",
+      "**Metadata filtering** limits a search to chunks matching a condition (`dept = 'hr'`, `year >= 2024`, 'user may see this'), essential for multi-tenant apps and permissions. **Pre-filtering** filters first, then searches the survivors, so it returns k results if they exist. **Post-filtering** takes the top-k, then drops non-matching ones, and may return fewer than k or nothing. Good vector databases integrate filtering into the index search.",
       "**Choosing a store:**",
-      "- **Chroma**: an open-source embedded vector database you can `pip install`. It stores vectors, documents and metadata on local disk. Great for learning, prototypes and small apps, and used throughout this subject.\n- **pgvector**: a PostgreSQL extension adding a `vector` column type and HNSW/IVFFlat indexes. If you already run Postgres, you get vector search *plus* SQL filters, joins, transactions, backups and permissions in one place.\n- **Dedicated vector databases and search engines** (many managed services exist, and general search engines have added vector support): for very large scale, high query volume, or built-in hybrid search. Choose by scale, operations and needed features, not hype.",
-      "Whatever the store, keep three things together per chunk: the **id**, the **embedding**, and the **document text + metadata**. Always use **the same embedding model** for stored chunks and queries; vectors from different models live in different spaces and can't be compared.",
+      "- **Chroma**: open-source and embedded (`pip install`); stores vectors, documents and metadata on local disk. Great for learning and prototypes; used throughout this subject.\n- **pgvector**: a PostgreSQL extension adding a `vector` column type and HNSW/IVFFlat indexes. If you already run Postgres, you get vector search plus SQL filters, joins, transactions and backups in one place.\n- **Dedicated vector databases and search engines**: for very large scale, high query volume or built-in hybrid search. Choose by scale and operations, not hype.",
+      "Keep three things together per chunk: **id**, **embedding**, and **text + metadata**. Always use **the same embedding model** for stored chunks and queries; vectors from different models live in different spaces and can't be compared.",
     ),
     analogy:
-      "Flat search is finding the closest café by measuring the distance to every café in the country. An IVF index first asks 'which city is closest?', then checks only cafés there (and maybe the next-closest city too; that's nprobe). HNSW is asking a well-connected local, who points you to someone in the right region, who points you to the right street, then the café: a few hops instead of a national survey. Metadata filtering is saying 'only cafés open on Sunday'.",
+      "Flat search measures the distance to every café in the country. IVF first asks 'which city is closest?' and checks only cafés there (nprobe is how many cities). HNSW asks a well-connected local who points you to the right region, then street, then café. Metadata filtering says 'only cafés open on Sunday'.",
     examples: [
       {
         title: "Brute-force vs bucketed (IVF-style) approximate search: speed vs recall",
@@ -522,7 +507,7 @@ for (const nprobe of [1, 2, 4, 30]) {
   console.log("nprobe=" + nprobe + "  recall@10=" + (recall / queries.length).toFixed(2) +
     "  vectors compared per query=" + Math.round(compared / queries.length) + " (brute force: " + N + ")");
 }`,
-        explanation: "Probing only the closest bucket compares a small fraction of the vectors but can miss true neighbours that landed in a neighbouring bucket. Probing more buckets pushes recall towards 1.0 at the cost of more comparisons; probing all of them is just brute force plus overhead. HNSW makes the same speed/recall trade-off with a graph instead of buckets, tuned by ef_search.",
+        explanation: "Probing one bucket compares few vectors but misses neighbours that landed in an adjacent bucket. More probes push recall towards 1.0 at more comparisons; probing all is brute force plus overhead. HNSW makes the same trade-off with a graph, tuned by ef_search.",
         walkthrough: [
           { code: "function rng(seed) { ... }", explanation: "A tiny seeded pseudo-random generator, so every run gives the same data and numbers." },
           { code: "const data = ... noisyNear(topics[i % 12])", explanation: "3,000 normalised 8-dimensional vectors grouped around 12 'topics', like embeddings of chunks about 12 subjects." },
@@ -551,7 +536,7 @@ const post = top(chunks, 3).filter((h) => isHr2025(chunks.find((c) => c.id === h
 const pre = top(chunks.filter(isHr2025), 3);
 console.log("post-filter (search top-3, then filter):", post);
 console.log("pre-filter (filter, then search top-3):", pre);`,
-        explanation: "Post-filtering threw away all three nearest hits because they belonged to other departments, returning nothing though a perfect HR answer exists. Pre-filtering (or a database that filters during the index search) returns the right chunk. If you post-filter, over-fetch (for example top-50) to reduce this risk.",
+        explanation: "Post-filtering threw away all three nearest hits because they belonged to other departments, returning nothing though a perfect HR answer exists. Pre-filtering (or filtering during the index search) returns it. If you must post-filter, over-fetch (top-50) to reduce the risk.",
       },
       {
         title: "Chroma: store with metadata, query with filters (Python)",
@@ -595,7 +580,7 @@ print("HR or eng, 2025+:");      show(col.query(query_embeddings=q, n_results=3,
                                      where={"$and": [{"dept": {"$in": ["hr", "eng"]}}, {"year": {"$gte": 2025}}]}))
 print("text must contain 'carry':"); show(col.query(query_embeddings=q, n_results=3,
                                      where_document={"$contains": "carry"}))`,
-        explanation: "Chroma keeps ids, embeddings, documents and metadata together and indexes vectors with HNSW. Lower 'distances' are better. Chroma's default distance is L2; since we normalise the embeddings, L2 ranks results in exactly the same order as cosine similarity (squared L2 = 2 - 2 x cosine). 'where' filters on metadata with operators such as $eq, $ne, $gt, $gte, $lt, $lte, $in, $nin, $and and $or; 'where_document' filters on the text itself.",
+        explanation: "Chroma keeps ids, embeddings, documents and metadata together and indexes with HNSW. Lower distances are better; its default is L2, which ranks normalised vectors exactly like cosine. 'where' filters metadata ($eq, $gt, $gte, $in, $and, $or...); 'where_document' filters the text.",
       },
       {
         title: "pgvector: a vector column, an HNSW index and a filtered top-k query (SQL)",
@@ -632,16 +617,15 @@ LIMIT 5;
 -- Alternative: IVFFlat (build AFTER loading data; lists = number of clusters)
 -- CREATE INDEX ON chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
 -- SET ivfflat.probes = 10;`,
-        explanation: "The operator <=> is cosine distance (<-> is L2 distance, <#> is negative inner product). The index operator class must match the operator you sort by, or the index isn't used. With an approximate index, WHERE filters the candidates the index returns, so a very selective filter can yield fewer than LIMIT rows. Fix it by raising ef_search, adding a regular index on the filter column, or using the iterative index scans in newer pgvector versions. From Python, the pgvector package's register_vector(conn) lets you pass NumPy arrays directly as query parameters.",
+        explanation: "<=> is cosine distance (<-> L2, <#> negative inner product); the index operator class must match the ORDER BY operator or the index is ignored. WHERE filters the candidates an approximate index returns, so a selective filter can yield fewer than LIMIT rows: raise ef_search.",
       },
     ],
     howItWorks: md(
-      "**Flat index.** Store vectors in an array. For a query, compute all N similarities and keep the k best (with a small heap). Cost per query is proportional to N x dimensions. Exact, simple, no build time. Libraries make it very fast with vectorised maths, so it works up to a surprisingly large N.",
-      "**IVF.** Build: run k-means to get `nlist` centroids and assign every vector to its nearest one (an *inverted list* per centroid). Search: rank centroids by similarity to the query and scan the vectors in the top `nprobe` lists. Work per query is roughly nlist + N x nprobe / nlist comparisons. Raising nprobe raises recall and latency.",
-      "**HNSW.** Each vector is a graph node linked to up to `M` close neighbours. Nodes are also randomly promoted to higher layers, each sparser than the one below, like an express lane. Search starts at the top layer and greedily moves to whichever neighbour is closest to the query until none is closer, then descends a layer and repeats. On the bottom layer it keeps a candidate list of size `ef_search` and returns the best k.",
-      "Bigger `M` and `ef_construction` build a better graph (more memory, slower build). Bigger `ef_search` explores more at query time (higher recall, slower).",
-      "**Distance metrics.** Cosine distance (1 - cosine similarity), dot product, and L2 (Euclidean) distance. For normalised vectors all three give the same ranking, which is why normalising embeddings is a good habit. Use the metric your embedding model was trained for, and make the index metric match the query operator.",
-      "**Updates and deletes.** HNSW supports incremental inserts; deletes are often handled by marking entries deleted and cleaning up later. IVF centroids drift as data changes, so large changes call for a rebuild. Changing the embedding model means re-embedding everything into a new index.",
+      "**Flat index**: compute all N similarities and keep the k best. Exact, no build time; cost proportional to N x dimensions.",
+      "**IVF**: build with k-means into `nlist` centroids, one inverted list each. Search ranks the centroids and scans the top `nprobe` lists: roughly nlist + N x nprobe / nlist comparisons. Raising nprobe raises recall and latency.",
+      "**HNSW**: each vector is a graph node linked to up to `M` neighbours; random nodes are promoted to sparser upper layers, like an express lane. Search greedily walks from the top layer towards the query, descends, and on the bottom layer keeps a candidate list of size `ef_search`. Bigger `M` and `ef_construction` build a better graph (more memory, slower build); bigger `ef_search` means higher recall and slower queries.",
+      "**Distance metrics**: cosine distance (1 - cosine similarity), dot product and L2. For normalised vectors all three rank identically. Use the metric the embedding model was trained for, and match the index metric to the query operator.",
+      "**Updates**: HNSW supports incremental inserts; deletes are marked and cleaned up later. IVF centroids drift, so big changes need a rebuild. A new embedding model means re-embedding everything.",
     ),
     diagram: `Flat: compare with ALL vectors        O(N)
  q -> [v1][v2][v3][v4] ... [vN]
@@ -661,7 +645,7 @@ HNSW: greedy hops, layer by layer
       "Semantic search needs 'find the most similar vectors' to be fast at scale, alongside ordinary filters, persistence and updates. Traditional databases were built for exact matches and ranges, not nearest neighbours in hundreds of dimensions. Vector indexes and databases fill that gap, and extensions like pgvector bring it into databases teams already run.",
     ),
     whenToUse: md(
-      "Use a vector store whenever you do semantic retrieval over more than a handful of chunks. Start with flat search or Chroma for prototypes. Use pgvector if you already run Postgres and want SQL filters, joins and one system to operate. Consider a dedicated or managed vector search service for very large collections, high query rates, or features like built-in hybrid search and multi-tenancy.",
+      "Use a vector store whenever you do semantic retrieval over more than a handful of chunks. Start with flat search or Chroma for prototypes. Use pgvector if you already run Postgres and want SQL filters and one system to operate. Consider a dedicated or managed service for very large collections, high query rates or built-in hybrid search.",
     ),
     whenNotToUse: md(
       "For a few hundred or thousand chunks, an in-memory NumPy array with brute-force cosine is simpler and exact. For exact lookups (an order by id, a customer by email) use normal database queries, not vector search. Do not add a separate vector database to your architecture if pgvector in your existing Postgres meets your scale.",
@@ -670,10 +654,8 @@ HNSW: greedy hops, layer by layer
       "Embedding queries with a different model (or different normalisation) than the stored chunks, which makes similarities meaningless.",
       "Mismatched metrics: building a cosine index but querying with L2 (or vice versa), so the index is ignored or results are wrong.",
       "Post-filtering a small top-k and getting zero results for selective filters.",
-      "Storing vectors without the chunk text and metadata, so results cannot be shown, cited or filtered.",
       "Assuming ANN results are exact; not measuring recall against brute force when tuning parameters.",
       "Building an IVF index on an empty or tiny table, so the clusters do not represent the real data.",
-      "Changing the embedding model without re-embedding and rebuilding the whole index.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "In the IVF demo, change NLIST to 12 and to 60. How do recall and 'vectors compared' change for nprobe=1? Explain why." },
@@ -684,7 +666,7 @@ HNSW: greedy hops, layer by layer
     ],
     interviewQuestions: [
       { question: "What is approximate nearest neighbour search and why use it?", answer: "Finding vectors that are very likely the nearest to a query without comparing against every vector, using an index such as HNSW or IVF. It trades a small loss in recall for large gains in speed, which matters once collections reach millions of vectors and queries must return in milliseconds." },
-      { question: "Explain HNSW in a few sentences.", answer: "A layered proximity graph: every vector links to M near neighbours, and a random subset also appears in sparser upper layers. Search enters at the top, greedily walks towards the query, descends layer by layer, and on the bottom layer explores a candidate list of size ef_search to return the top-k. M and ef_construction control build quality and memory; ef_search controls query-time recall versus latency." },
+      { question: "Explain HNSW in a few sentences.", answer: "A layered proximity graph: every vector links to M near neighbours, and a random subset also appears in sparser upper layers. Search enters at the top, greedily walks towards the query, descends layer by layer, and on the bottom layer explores a candidate list of size ef_search. M and ef_construction control build quality and memory; ef_search controls recall versus latency." },
       { question: "How does IVF work and what are nlist and nprobe?", answer: "IVF clusters vectors with k-means into nlist clusters. At query time it compares the query to all centroids, then exhaustively scans only the vectors in the nprobe nearest clusters. More probes means higher recall but more work; nlist trades build cost and bucket size." },
       { question: "What is the difference between pre-filtering and post-filtering?", answer: "Pre-filtering restricts the candidate set by metadata before (or during) the nearest neighbour search, so you get the best k among matching items. Post-filtering searches first and filters the top-k afterwards, which can return fewer than k or no results when the filter is selective. Over-fetching or filter-aware indexes mitigate this." },
       { question: "When would you choose pgvector over a dedicated vector database?", answer: "When you already run Postgres and your scale fits: you get vector search alongside relational data, SQL filters and joins, transactions, existing backups, permissions and monitoring, with one less system to operate. Dedicated systems make sense for very large scale, very high query throughput, or features you would otherwise build yourself." },

@@ -9,22 +9,18 @@ export const aiBeginnerTopics: Topic[] = [
     description: "The vocabulary of the field: AI, machine learning, deep learning, generative AI, models, parameters, training and inference.",
     explanation: md(
       "**Artificial intelligence (AI)** is the broad goal of making computers do tasks that normally need human intelligence: understanding language, recognising images, making decisions, writing text. It is an umbrella term, not one technique.",
-      "For decades most AI was **rule-based**: a programmer wrote the rules by hand. 'If the email contains *lottery* and comes from an unknown sender, mark it as spam.' This breaks when the world changes faster than you can write rules. Spammers just write *l0ttery*.",
-      "**Machine learning (ML)** flips this: you show the computer many examples (emails labelled spam or not), and an algorithm *learns* the rules from the data. What it learns is a **model**.",
-      "A **model** is a function with adjustable numbers inside, called **parameters** (or *weights*). A house-price model might be `price = w1 * size + w2 * bedrooms + b`, where `w1`, `w2` and `b` are parameters.",
+      "Early AI was **rule-based**: a programmer wrote every rule by hand ('if the email contains *lottery*, mark it spam'). This breaks as soon as the world changes; spammers just write *l0ttery*.",
+      "**Machine learning (ML)** flips this: you show the computer many labelled examples and an algorithm *learns* the rules from the data. What it learns is a **model**: a function with adjustable numbers inside, called **parameters** (or *weights*). A house-price model might be `price = w1 * size + w2 * bedrooms + b`, where `w1`, `w2` and `b` are parameters.",
       "**Training** nudges the parameters, example by example, until the model's outputs are close to the right answers. **Inference** uses the trained model to get answers for new inputs.",
-      "**Deep learning** is ML with **neural networks** that have many layers. A neural network is a chain of simple maths steps (multiply by weights, add, apply a simple non-linear function), stacked in layers. 'Deep' just means many layers. With millions or billions of parameters, deep networks learn rich patterns: raw pixels to 'this is a cat', raw text to grammar, facts and style.",
-      "**Generative AI** uses deep learning to *create* new content (text, images, audio, code) instead of only labelling or scoring. A spam filter is *discriminative*: it picks a label. A model that writes an email is *generative*.",
-      "A **Large Language Model (LLM)** is a generative model for text, trained on huge amounts of writing. Claude is an LLM. This whole subject (prompting, RAG, agents) is about building software around LLMs.",
+      "**Deep learning** is ML with **neural networks** that have many layers: chains of simple maths steps (multiply by weights, add, apply a non-linear function) stacked in layers. With millions or billions of parameters, deep networks learn rich patterns: raw pixels to 'this is a cat', raw text to grammar, facts and style.",
+      "**Generative AI** uses deep learning to *create* new content (text, images, audio, code) instead of only labelling or scoring. A spam filter is *discriminative*; a model that writes an email is *generative*. A **Large Language Model (LLM)** is a generative model for text, trained on huge amounts of writing. Claude is an LLM.",
       "The nesting to remember:",
-      "- **AI** - any technique that makes machines act intelligently (including hand-written rules).\n- **Machine learning** - AI that learns patterns from data instead of hand-written rules.\n- **Deep learning** - ML with many-layered neural networks.\n- **Generative AI** - deep learning models that produce new content.\n- **LLMs** - generative models specialised in language (and often images and code too).",
-      "Terms you will meet everywhere:",
-      "- **Training data**: the examples a model learns from.\n- **Dataset split**: *training* data adjusts the parameters; *test* data is held back to check the model works on examples it has never seen.\n- **Overfitting**: the model memorises its training data but fails on new data.",
-      "As an AI engineer you will almost never train an LLM yourself; that takes enormous compute. You *use* a pretrained model through an **API** (your program sends a request to another program over the network and gets a response).",
-      "Your job is to give the model the right input, check its output, and connect it to your data and tools. That is what *AI engineering* means here.",
+      "- **AI** - any technique that makes machines act intelligently (including hand-written rules).\n- **Machine learning** - AI that learns patterns from data.\n- **Deep learning** - ML with many-layered neural networks.\n- **Generative AI** - deep learning models that produce new content.\n- **LLMs** - generative models specialised in language (and often images and code).",
+      "Terms you will meet everywhere: **training data** (the examples a model learns from), the **dataset split** (*training* data adjusts parameters; held-back *test* data checks the model on unseen examples) and **overfitting** (the model memorises its training data but fails on new data).",
+      "As an AI engineer you will almost never train an LLM yourself; that takes enormous compute. You *use* a pretrained model through an **API**, giving it the right input, checking its output and connecting it to your data and tools. That is what *AI engineering* means here.",
     ),
     analogy:
-      "Rule-based AI is a cookbook: someone wrote every step, and the cook follows it exactly. Machine learning is a trainee chef who tastes thousands of dishes, hears 'good' or 'bad' each time, and slowly adjusts. Deep learning is that chef with a huge memory for subtle patterns. Generative AI is the chef inventing a new dish in the style of everything they have tasted. An LLM is a chef who has 'tasted' a huge library of text and writes new text in any style you ask for.",
+      "Rule-based AI is a cookbook: someone wrote every step. Machine learning is a trainee chef who tastes thousands of dishes, hears 'good' or 'bad' each time, and slowly adjusts. Generative AI is that chef inventing a new dish in the style of everything they have tasted.",
     examples: [
       {
         title: "Rules vs learning: a tiny spam filter both ways",
@@ -63,7 +59,7 @@ const tests = ["claim your free prize", "team meeting on monday", "l0ttery winne
 for (const t of tests) {
   console.log(JSON.stringify(t), "rule:", ruleBased(t), "| learned:", learned(t));
 }`,
-        explanation: "The rule only knows 'lottery', so it misses every other spam. The learned version picked up 'free', 'prize' and 'now' from the data, with no hand-written rules. Real ML uses far better algorithms, but the idea is the same: behaviour comes from data, not rules.",
+        explanation: "The rule only knows 'lottery', so it misses every other spam. The learned version picked up 'free', 'prize' and 'now' from the data. Real ML uses better algorithms, but the idea is the same: behaviour comes from data, not rules.",
         walkthrough: [
           { code: "function ruleBased(email) { ... }", explanation: "Classic AI: a hand-written rule. It can't handle anything the author didn't foresee." },
           { code: "const training = [[text, label], ...]", explanation: "Labelled examples - the training data." },
@@ -118,10 +114,9 @@ for block in resp.content:
       },
     ],
     howItWorks: md(
-      "Every machine learning system has three parts:",
-      "- **Data**: the examples.\n- **Model**: a function with parameters.\n- **Training procedure**: an algorithm that adjusts the parameters to reduce a measure of error called the **loss**.",
-      "The training loop: take an example, run the model to get a prediction, measure how wrong it was (the loss). Work out which way to move each parameter to reduce the error (the *gradient*), then move it a small step that way. Repeat millions of times. This is **gradient descent**.",
-      "Deep learning uses the same loop with a many-layered neural network. Each layer transforms its input a little; together they represent complex patterns. Nobody writes those patterns by hand; they emerge from training on data.",
+      "Every machine learning system has three parts: **data** (the examples), a **model** (a function with parameters) and a **training procedure** that adjusts the parameters to reduce a measure of error called the **loss**.",
+      "The training loop: run the model on an example, measure how wrong it was (the loss), work out which way to move each parameter to reduce the error (the *gradient*), move it a small step that way. Repeat millions of times. This is **gradient descent**.",
+      "Deep learning uses the same loop with a many-layered network. Each layer transforms its input a little; together they represent complex patterns nobody wrote by hand.",
       "After training, the parameters are frozen and saved. **Inference** loads them and runs the function on new inputs. When you call an LLM API, the provider runs inference on their hardware and sends back the result.",
     ),
     diagram: `+--------------------------------------------+
@@ -144,8 +139,8 @@ for block in resp.content:
  data --> [training: adjust parameters] --> model
  new input --> [inference: run model] --> output`,
     whyItExists: md(
-      "Many valuable tasks, like understanding a customer's question, summarising a contract or spotting a tumour in a scan, have no clean rules a human could write down. Machine learning exists because data is easier to collect than rules are to write, and learned models keep improving as data grows.",
-      "Generative AI and LLMs exist because one model trained on broad text turns out to be useful for thousands of tasks without task-specific training. You just describe the task in words.",
+      "Many valuable tasks (understanding a customer's question, summarising a contract, spotting a tumour in a scan) have no clean rules a human could write down. ML exists because data is easier to collect than rules are to write.",
+      "LLMs exist because one model trained on broad text turns out to be useful for thousands of tasks; you just describe the task in words.",
     ),
     whenToUse: md(
       "Use ML when the task is fuzzy (language, images, judgement calls), when rules would never end, or when you have many examples of the right answer.",
@@ -160,7 +155,6 @@ for block in resp.content:
       "Thinking the model 'looks things up' in its training data at answer time; it has only the parameters it learned, not a copy of the data.",
       "Believing you must train your own model to build an AI product; most applications use a pretrained model through an API.",
       "Assuming a model that does well on its training examples will do well on new ones (overfitting).",
-      "Reaching for an LLM for problems a few lines of ordinary code solve exactly.",
       "Treating model output as fact instead of a prediction that can be wrong.",
     ],
     exercises: [

@@ -9,17 +9,17 @@ export const aiAgentTopics: Topic[] = [
     description: "An LLM that decides its own next steps in a loop, using tools, until a goal is done - and when a simpler design is better.",
     explanation: md(
       "An **AI agent** gives a large language model (LLM) a goal, a set of **tools** (functions it can ask your code to run, like 'read a file' or 'search the docs'), and a loop. Each turn, the model looks at everything so far and decides: call one or more tools, or stop and answer. Your code runs the tools, sends back the results, and the model decides again.",
-      "The key word is **decides**. The *model* picks the steps at run time. You don't know in advance whether it will take two steps or twelve, or which tools it will use. That flexibility is the whole point, and the whole risk.",
+      "The key word is **decides**. The *model* picks the steps at run time; you don't know in advance whether it takes two steps or twelve. That flexibility is the whole point, and the whole risk.",
       "Three designs people confuse:",
-      "- **Chatbot (single call)**: one request, one reply. No tools, no loop. Example: 'rewrite this email to sound friendlier'.\n- **Workflow**: the LLM runs inside steps *your code* defines. The path is fixed or chosen by simple rules: classify the ticket, route it, draft a reply, check the draft. The model fills in the blanks; the program steers.\n- **Agent**: the model steers. It picks a tool, reads the result, and keeps going until it judges the task done (or your safety limits stop it).",
-      "A common definition: workflows run LLMs and tools through **predefined code paths**; agents let the LLM **dynamically direct its own process and tool usage**. Both are useful. Neither is automatically better.",
+      "- **Chatbot (single call)**: one request, one reply. No tools, no loop.\n- **Workflow**: the LLM runs inside steps *your code* defines (classify the ticket, route it, draft a reply). The model fills in the blanks; the program steers.\n- **Agent**: the model steers. It picks a tool, reads the result, and keeps going until it judges the task done or your safety limits stop it.",
+      "In short: workflows run LLMs and tools through **predefined code paths**; agents let the LLM **dynamically direct its own process and tool usage**. Neither is automatically better.",
       "Every agent has four parts:",
-      "- **Model**: the LLM that reasons and chooses actions.\n- **Tools**: functions with a name, a description, and an input schema (a JSON Schema for the arguments). The model can only *request* a tool; your code runs it.\n- **Loop**: call the model, run requested tools, append the results, call again, until it stops asking for tools.\n- **Guardrails**: a step limit, timeouts, permission checks, human approval for risky actions, and logging.",
-      "**When NOT to build an agent** is the most important lesson here. Start with one well-written prompt. If that's not enough, add retrieval (fetching relevant documents) or a fixed workflow. Use an agent only when the steps truly can't be known in advance. Agents cost more (many model calls per task), are slower, are harder to test (each run can take a different path), and make compounding mistakes (one wrong early step leads every later step astray).",
-      "Good agent tasks are open-ended, need a varying number of steps, get feedback from the environment (test results, search hits, file contents), and have mistakes that are cheap to spot and fix. Classic examples: coding assistants that edit files and run tests, research assistants that search and read in rounds, support assistants that look up orders and take bounded actions.",
+      "- **Model**: the LLM that reasons and chooses actions.\n- **Tools**: functions with a name, a description, and a JSON Schema for the arguments. The model can only *request* a tool; your code runs it.\n- **Loop**: call the model, run requested tools, append the results, call again, until it stops asking for tools.\n- **Guardrails**: a step limit, timeouts, permission checks, human approval for risky actions, and logging.",
+      "**When NOT to build an agent** is the most important lesson. Start with one well-written prompt, then add retrieval or a fixed workflow. Use an agent only when the steps truly can't be known in advance. Agents cost more (many model calls per task), are slower, are harder to test (each run can take a different path), and make compounding mistakes (one wrong early step leads every later step astray).",
+      "Good agent tasks are open-ended, need a varying number of steps, get feedback from the environment (test results, search hits), and have mistakes that are cheap to spot and fix: coding assistants that edit files and run tests, research assistants that search in rounds, support assistants that take bounded actions.",
     ),
     analogy:
-      "A chatbot is a calculator: press keys, get one answer. A workflow is a recipe: chop, fry, serve, in that order. An agent is a chef you give a goal ('dinner for four, one vegetarian') and a stocked kitchen. The chef opens the fridge, tastes, adjusts, and decides each next step. Flexibility, but you need house rules: a budget, ask before using the expensive knives, and a deadline.",
+      "A chatbot is a calculator: one answer per press. A workflow is a recipe: fixed steps in order. An agent is a chef given a goal and a stocked kitchen, who tastes, adjusts and decides each next step. Flexibility, but with house rules: a budget, a deadline, ask before the expensive knives.",
     examples: [
       {
         title: "Chatbot vs workflow vs agent, side by side (runnable, offline)",
@@ -60,7 +60,7 @@ for (let step = 1; step <= 5; step++) {               // max-steps guard
   console.log("agent    : step", step, action.tool + "(" + action.arg + ") ->", observation);
   history.push(observation);
 }`,
-        explanation: "Notice who picks the order of steps. The workflow hard-codes classify-then-reply. The agent's scripted model looked up the order, saw a double charge, chose to refund, then chose to stop. A real LLM makes those choices from the conversation instead of a script.",
+        explanation: "Notice who picks the order of steps. The workflow hard-codes classify-then-reply. The agent's scripted model looked up the order, saw a double charge, chose to refund, then stopped. A real LLM makes those choices from the conversation.",
         walkthrough: [
           { code: "console.log(\"chatbot  :\", llm(\"What are your hours?\"));", explanation: "A chatbot is one model call. No tools, no loop, no memory beyond what you send." },
           { code: "const team = llm(\"Classify: \" + ticket);", explanation: "In a workflow, your program decides to classify first and draft second." },
@@ -122,14 +122,14 @@ for block in resp.content:
                   output               +-- result
   1 call          fixed path           model picks path`,
     whyItExists: md(
-      "Many tasks can't be scripted in advance. Fixing a bug means reading code, guessing, running tests, and reacting to what fails. Research means searching, reading, and searching again. A fixed pipeline can't foresee every branch; an LLM that chooses actions and sees results can.",
-      "Agents turn a model that only *talks* into a system that can *act*, safely, within limits you set.",
+      "Many tasks can't be scripted in advance. Fixing a bug means reading code, running tests, and reacting to what fails. A fixed pipeline can't foresee every branch; an LLM that chooses actions and sees results can.",
+      "Agents turn a model that only *talks* into a system that can *act*, within limits you set.",
     ),
     whenToUse: md(
       "When the task is open-ended, the steps depend on intermediate results, the environment gives clear feedback (a test passes, a search returns hits), and you can limit the damage of a wrong action. Typical fits: coding assistants, research assistants, data-exploration helpers, and support bots with a few safe actions.",
     ),
     whenNotToUse: md(
-      "Skip the agent when a single prompt, retrieval, or a fixed workflow would do. Also skip it when every step is known in advance (a workflow is cheaper, faster and testable), latency must be very low, cost per request must be predictable, or actions are irreversible and you can't add human approval. 'Agent' is not a goal; a reliable feature is.",
+      "Skip the agent when a single prompt, retrieval, or a fixed workflow would do, when every step is known in advance (a workflow is cheaper, faster and testable), when latency or cost per request must be predictable, or when actions are irreversible and you can't add human approval. 'Agent' is not a goal; a reliable feature is.",
     ),
     commonMistakes: [
       "Starting with an agent framework before trying a single good prompt; most problems never need a loop.",
@@ -137,8 +137,6 @@ for block in resp.content:
       "Running the loop with no maximum step count, so a confused model can burn money forever.",
       "Giving the agent powerful tools (delete, send email, pay) with no permission checks or human approval.",
       "Expecting the model to 'remember' earlier calls; the API is stateless, you must send the history.",
-      "Not logging each step, so you can't understand why an agent did something strange.",
-      "Assuming more autonomy means better results; reliability usually drops as free choices grow.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "For each of these, say whether a single call, a workflow, or an agent fits best, and why: translating a paragraph; triaging support tickets into 4 queues; fixing a failing unit test in an unknown codebase; writing a weekly report from a fixed set of 3 dashboards." },
@@ -166,20 +164,20 @@ for block in resp.content:
     level: "intermediate",
     description: "How an LLM asks your code to run functions: tool definitions, JSON Schema inputs, tool_use and tool_result blocks.",
     explanation: md(
-      "**Tool use** (or **function calling**) lets a model ask your app to run a function and return the result. The model can't browse, read your database, or reliably do arithmetic, but it can say: 'please call `get_weather` with `{\"city\": \"Paris\"}`'. Your code runs it and replies. This one mechanism turns a text generator into something that can look things up and act.",
+      "**Tool use** (or **function calling**) lets a model ask your app to run a function and return the result. The model can't browse, read your database, or reliably do arithmetic, but it can say: 'please call `get_weather` with `{\"city\": \"Paris\"}`'. Your code runs it and replies.",
       "A **tool definition** has three parts:",
-      "- **name**: a short identifier like `get_weather` (letters, digits, underscores, hyphens).\n- **description**: plain text saying *what the tool does, when to use it, and what it returns*. This matters most: the model picks tools mainly by reading descriptions.\n- **input_schema**: a **JSON Schema** (a standard format for describing data shape) listing the arguments, their types, which are required, and allowed values (`enum`).",
-      "The conversation then gets two new kinds of **content blocks** (a message's content can be a list of typed blocks instead of a string):",
-      "- **tool_use** (in the assistant's message): `{type: \"tool_use\", id: \"toolu_...\", name: \"get_weather\", input: {city: \"Paris\"}}`. The `id` is unique per call.\n- **tool_result** (in the next user message): `{type: \"tool_result\", tool_use_id: \"toolu_...\", content: \"18°C and cloudy\"}`. The `tool_use_id` must match the call it answers. If the tool failed, add `is_error: true` with an error message as content, so the model tries something else.",
+      "- **name**: a short identifier like `get_weather`.\n- **description**: plain text saying *what the tool does, when to use it, and what it returns*. This matters most: the model picks tools mainly by reading descriptions.\n- **input_schema**: a **JSON Schema** listing the arguments, their types, which are required, and allowed values (`enum`).",
+      "The conversation then gets two new kinds of **content blocks**:",
+      "- **tool_use** (in the assistant's message): `{type: \"tool_use\", id: \"toolu_...\", name: \"get_weather\", input: {city: \"Paris\"}}`. The `id` is unique per call.\n- **tool_result** (in the next user message): `{type: \"tool_result\", tool_use_id: \"toolu_...\", content: \"18°C and cloudy\"}`. The `tool_use_id` must match the call it answers. If the tool failed, add `is_error: true` with an error message, so the model tries something else.",
       "When the model wants a tool, **stop_reason** is `tool_use`. Append the assistant message to your history *exactly as received* (tool_use blocks included), run the tools, send one user message with the tool_result blocks, and call the model again.",
-      "**Parallel tool calls**: one assistant turn can hold several tool_use blocks (weather in Paris *and* Oslo). Run them all (in parallel if independent) and return **all results in one user message**, one tool_result per tool_use id. Splitting them across messages is a common bug.",
-      "**tool_choice** controls tool use. The default, `auto`, lets the model decide whether to call a tool or answer directly. On current Claude models, use `auto` plus clear instructions in the system prompt and tool descriptions ('Always use the calculator for arithmetic') instead of forcing a specific tool.",
-      "Designing good tools is a skill, sometimes called the **agent-computer interface**:",
-      "- Write descriptions like docs for a new colleague: what it does, when to use it and when *not* to, what the output looks like, and limits (max rows, units).\n- Keep the set small and non-overlapping. Two tools that both 'search' confuse the model.\n- Make arguments hard to misuse: enums instead of free text, clear units ('amount_cents'), explicit absolute or workspace-relative paths.\n- Return short, useful output. A 2 MB JSON dump wastes context; return the fields that matter and say when results were truncated.\n- Return helpful errors ('No file named todo.txt; available: notes.txt, plan.md') so the model can recover.",
-      "Tool use is also a handy way to get **structured data**: the model's `input` always follows your schema. For pure data extraction, dedicated structured-output features (see Structured Output) are usually simpler.",
+      "**Parallel tool calls**: one assistant turn can hold several tool_use blocks. Run them all and return **all results in one user message**, one tool_result per tool_use id. Splitting them across messages is a common bug.",
+      "**tool_choice** defaults to `auto`: the model decides whether to call a tool or answer directly. On current Claude models, steer with system-prompt instructions and tool descriptions instead of forcing a specific tool.",
+      "Designing good tools (the **agent-computer interface**):",
+      "- Write descriptions like docs for a new colleague: what it does, when to use it and when *not* to, output shape, limits.\n- Keep the set small and non-overlapping; two tools that both 'search' confuse the model.\n- Make arguments hard to misuse: enums over free text, clear units (`amount_cents`), explicit paths.\n- Return short output and say when it was truncated; a 2 MB JSON dump wastes context.\n- Return helpful errors ('No file named todo.txt; available: notes.txt') so the model can recover.",
+      "Tool use also yields **structured data**, since `input` follows your schema. For pure extraction, dedicated structured-output features are usually simpler.",
     ),
     analogy:
-      "A manager on the phone with an assistant at the office. The manager can't reach the filing cabinet, so they say: 'Please pull the file for order 42.' The assistant reads it back, and the manager decides what to ask next. The manager is the model, the assistant is your code, and the list of allowed jobs (with instructions for each) is your tool list.",
+      "A manager on the phone with an assistant at the office: 'Please pull the file for order 42.' The assistant reads it back; the manager decides what to ask next. The manager is the model, the assistant is your code, and the list of allowed jobs is your tool list.",
     examples: [
       {
         title: "Validate and dispatch tool calls like an API would send them (runnable)",
@@ -342,8 +340,6 @@ print(next(b.text for b in resp.content if b.type == "text"))`,
       "Sending parallel tool results as separate user messages instead of one message with several tool_result blocks.",
       "Raising an exception and crashing when a tool fails, instead of returning a tool_result with is_error: true.",
       "Trusting tool inputs blindly: passing a model-supplied path or query straight to the file system, shell or database.",
-      "Returning huge raw outputs (whole web pages, full tables) that flood the context window.",
-      "Defining overlapping tools (search_docs and find_documents) so the model has to guess which to use.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Write a tool definition (name, description, input_schema) for `convert_currency` with amount, from and to fields, using enums for currency codes." },
@@ -372,16 +368,16 @@ print(next(b.text for b in resp.content if b.type == "text"))`,
     description: "Perceive, think, act, observe - repeated: the loop at the heart of every agent, ReAct, and how and when it must stop.",
     explanation: md(
       "The **agent loop** is the small piece of code that turns tool use into an agent. It repeats four phases until done:",
-      "- **Perceive**: the model gets the goal plus everything so far (the full message history).\n- **Think**: it reasons about the next move. Current Claude models use built-in adaptive *thinking*; older systems prompted the model to write its reasoning out.\n- **Act**: it requests one or more tool calls (or decides it's finished).\n- **Observe**: your code runs the tools and appends the results; the next round starts with this new information.",
-      "**ReAct** (Reason + Act) made this popular. The model wrote alternating 'Thought:', 'Action:' and 'Observation:' lines in plain text, and the program parsed the Action lines. Modern APIs use native tool_use blocks instead of text parsing, but the rhythm is the same: reason, act, observe, repeat.",
+      "- **Perceive**: the model gets the goal plus the full message history.\n- **Think**: it reasons about the next move. Current Claude models use built-in adaptive *thinking*; older systems prompted the model to write its reasoning out.\n- **Act**: it requests one or more tool calls (or decides it's finished).\n- **Observe**: your code runs the tools and appends the results; the next round starts with this new information.",
+      "**ReAct** (Reason + Act) made this popular: the model wrote alternating 'Thought:', 'Action:' and 'Observation:' lines in plain text, and the program parsed the Action lines. Modern APIs use native tool_use blocks instead of text parsing, but the rhythm is the same.",
       "The code is short: call the model and append its reply. If it asked for tools, run them, append the results as one user message, and loop. Otherwise, stop. The interesting part is **when to stop**. The response's `stop_reason` tells you:",
-      "- `end_turn`: the model finished. Normal exit.\n- `tool_use`: the model wants tools run. Keep looping.\n- `max_tokens`: the reply was cut off at your `max_tokens` limit. It's incomplete: raise the limit or ask the model to continue. Don't treat it as final.\n- `stop_sequence`: generation hit one of your custom stop strings.\n- `refusal`: the model declined for safety reasons. Stop and surface it; don't retry the same request in a loop.\n- `pause_turn`: with server-side tools (run by the provider), the model paused a long turn. Send the conversation back, with the paused assistant content appended, so it can continue.",
+      "- `end_turn`: the model finished. Normal exit.\n- `tool_use`: the model wants tools run. Keep looping.\n- `max_tokens`: the reply was cut off at your `max_tokens` limit. It's incomplete; don't treat it as final.\n- `stop_sequence`: generation hit one of your custom stop strings.\n- `refusal`: the model declined for safety reasons. Stop and surface it; don't retry in a loop.\n- `pause_turn`: a server-side tool paused a long turn. Send the conversation back, with the paused assistant content appended, so it can continue.",
       "**You** must also add stop conditions, because a model can loop: repeating a search, retrying a broken tool, or wandering.",
-      "- **Max steps**: the most important guard. 10-30 is typical for interactive agents.\n- **Budget**: stop when tokens or cost pass a limit (sum `usage.input_tokens` and `usage.output_tokens` each step).\n- **Wall-clock timeout**: stop after N seconds.\n- **Repetition detection**: stop (or warn the model) when the same tool is called with the same input several times.\n- **Human checkpoints**: pause for approval before risky actions, or when the agent is stuck.",
-      "When a guard triggers, end gracefully: return what you have and say why it stopped, instead of crashing. Log every step (model text, each tool name and input, each result truncated, stop_reason, token usage) so you can replay and debug runs.",
+      "- **Max steps**: the most important guard. 10-30 is typical for interactive agents.\n- **Budget**: stop when tokens or cost pass a limit (sum `usage` each step).\n- **Wall-clock timeout**: stop after N seconds.\n- **Repetition detection**: stop or warn the model when the same tool is called with the same input several times.\n- **Human checkpoints**: pause for approval before risky actions.",
+      "When a guard triggers, end gracefully: return what you have and say why it stopped. Log every step (model text, tool names and inputs, truncated results, stop_reason, token usage) so you can replay and debug runs.",
     ),
     analogy:
-      "A detective looks at the evidence (perceive), forms a theory (think), interviews a witness or checks a record (act), notes what they learned (observe), and repeats. A good detective also has a boss who says 'three days and a fixed budget; report back either way'. That boss is your max-steps and budget guard.",
+      "A detective looks at the evidence (perceive), forms a theory (think), checks a record (act), notes what they learned (observe), and repeats. A good detective also has a boss who says 'three days and a fixed budget; report back either way'. That boss is your max-steps guard.",
     examples: [
       {
         title: "Classic text ReAct: parse Thought / Action / Observation (runnable)",
@@ -529,8 +525,6 @@ def agent_loop(task, tools, run_tool, system, max_steps=15, max_total_tokens=400
       "Retrying in a loop after a refusal instead of stopping and explaining.",
       "Only checking `stop_reason == 'end_turn'` and silently exiting on anything else, hiding problems.",
       "Not appending the assistant's full content before the tool results, breaking the tool_use/tool_result pairing.",
-      "Logging nothing, or only the final answer, so failed runs can't be diagnosed.",
-      "Letting tool results grow without limit so each step re-sends megabytes of text.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Compute the success rate of a 5-step, 10-step and 20-step run when each step is independently correct 90% of the time. What does this suggest about long agent runs?" },
@@ -558,25 +552,22 @@ def agent_loop(task, tools, run_tool, system, max_steps=15, max_total_tokens=400
     level: "intermediate",
     description: "Step by step: a real command-line agent with file, calculator and notes tools, a guarded loop, error handling, logging and human approval.",
     explanation: md(
-      "You'll build a complete agent twice. First, an **offline JavaScript version** you can run here in the browser, with a scripted fake model so you can watch every step. Then a **real Python command-line agent** using the Anthropic SDK. Finally, the same agent rebuilt with the SDK's **tool runner**, which writes the loop for you. No framework needed: an agent is about 150 lines of ordinary code.",
-      "**What we're building.** `mini_agent.py` answers questions about the files in a `workspace/` folder. Five tools:",
-      "- `list_files`\n- `read_file` (restricted to the workspace)\n- `calculator` (safe arithmetic)\n- `search_notes` (keyword search across workspace text files)\n- `save_note` (writes to `notes.txt`, so it needs human approval)",
-      "Example task: 'Add up the amounts in budget.txt and save the total as a note.'",
-      "**Why an agent here?** If every request were exactly 'read budget.txt, then sum it', a two-step workflow would be cheaper and more predictable. But the questions are open-ended: the model must decide which files to read, whether it needs arithmetic, and when it knows enough. Start simple and add the loop only when the task needs it.",
-      "**Step 1 - Set up.** `pip install anthropic`, set `ANTHROPIC_API_KEY`, and create a `workspace/` folder with a few text files. Keep the model id and limits as constants at the top (`MODEL`, `MAX_STEPS`).",
-      "**Step 2 - Write the system prompt.** Give the model its role, environment and rules: 'Use tools instead of guessing. Always use the calculator for arithmetic. If a tool returns an error, read it and adjust. Say which files you used.' Short, concrete rules beat long essays.",
-      "**Step 3 - Define the tools.** Each gets a name, a description (what it does, when to use it, what it returns), and a JSON Schema for its input. Most of the agent's quality comes from the descriptions.",
-      "**Step 4 - Implement the tools safely.** Ordinary code, and your security boundary:",
-      "- `read_file` resolves the path and refuses anything outside the workspace, so `../../.ssh/id_rsa` or an absolute path fails. It also caps how much text it returns.\n- `calculator` must **never** call `eval()` on model text, which would run arbitrary code. It parses the expression into a syntax tree (Python's `ast` module) and evaluates only numbers and `+ - * / ** %`, with an exponent cap so `9**9**9` can't freeze your machine.\n- `search_notes` does a case-insensitive keyword search and returns up to 20 `file:line: text` hits.\n- `save_note` appends to a file (a side effect), so it's marked **risky**.",
-      "**Step 5 - Write the dispatcher.** `run_tool(name, input)` maps names to functions and raises on bad input or unknown tools. The loop catches exceptions and turns them into `is_error` results so the model can recover.",
-      "**Step 6 - Add the human-approval gate.** Before running a tool in `RISKY_TOOLS`, show what the agent wants to do and ask `Allow? [y/N]`. On 'no', return an `is_error` result saying the user denied it, so the model carries on without it instead of retrying.",
-      "**Step 7 - Write the loop.** Call the model with system prompt, tools and history. Log stop_reason and token usage, and append the assistant content unchanged. On `end_turn`, return the text. On `max_tokens` or `refusal`, stop with a clear message. On `tool_use`, run every tool_use block and append **all** results in **one** user message (this handles parallel tool calls). Repeat up to `MAX_STEPS`, then stop with an explanation.",
-      "**Step 8 - Log every step.** One line per model call (step, stop_reason, tokens) and one per tool call (name, input, first 200 characters of output or the error). When the agent misbehaves, this log tells you why.",
-      "**Step 9 - Run it and read the trace.** Try a task that needs several tools, one that triggers an error (a missing file), one that tries to escape the workspace, and one that saves a note (answer 'n' and watch it adapt).",
-      "**Step 10 - Simplify with the tool runner.** Once you understand the loop, the SDK's beta tool runner can run it. Decorate plain Python functions with `@beta_tool` (type hints and docstrings become the schema and description) and iterate over `client.beta.messages.tool_runner(...)`. Same tools, same safety code; you stop hand-writing the loop.",
+      "You'll build a complete agent three ways: an **offline JavaScript version** with a scripted fake model so you can watch every step, a **real Python command-line agent** using the Anthropic SDK, and the same agent rebuilt with the SDK's **tool runner**. No framework needed: an agent is about 150 lines of ordinary code.",
+      "**What we're building.** `mini_agent.py` answers questions about files in a `workspace/` folder with five tools: `list_files`, `read_file` (restricted to the workspace), `calculator` (safe arithmetic), `search_notes` (keyword search), and `save_note` (writes a file, so it needs human approval). Example task: 'Add up the amounts in budget.txt and save the total as a note.' An agent fits because the model must decide which files to read, whether it needs arithmetic, and when it knows enough.",
+      "**Step 1 - Set up.** `pip install anthropic`, set `ANTHROPIC_API_KEY`, create `workspace/` with a few text files. Keep `MODEL` and `MAX_STEPS` as constants.",
+      "**Step 2 - System prompt.** Role, environment and short concrete rules: 'Use tools instead of guessing. Always use the calculator for arithmetic. If a tool errors, read it and adjust.'",
+      "**Step 3 - Define the tools.** Name, description (what, when, what it returns) and a JSON Schema per tool. Most of the agent's quality comes from the descriptions.",
+      "**Step 4 - Implement the tools safely.** This is your security boundary:",
+      "- `read_file` resolves the path and refuses anything outside the workspace (`../../.ssh/id_rsa`, absolute paths), and caps returned text.\n- `calculator` must **never** `eval()` model text. Parse with Python's `ast` module and evaluate only numbers and `+ - * / ** %`, with an exponent cap so `9**9**9` can't freeze the machine.\n- `search_notes` returns at most 20 `file:line: text` hits.\n- `save_note` has a side effect, so it's marked **risky**.",
+      "**Step 5 - Dispatcher.** `run_tool(name, input)` maps names to functions and raises on bad input; the loop turns exceptions into `is_error` results.",
+      "**Step 6 - Approval gate.** Before a tool in `RISKY_TOOLS` runs, ask `Allow? [y/N]`. On 'no', return an `is_error` result saying the user denied it, so the model carries on instead of retrying.",
+      "**Step 7 - The loop.** Call the model, log stop_reason and tokens, append the assistant content unchanged. `end_turn`: return the text. `max_tokens` or `refusal`: stop with a clear message. `tool_use`: run every block and append **all** results in **one** user message. Repeat up to `MAX_STEPS`.",
+      "**Step 8 - Log every step**: one line per model call and one per tool call (name, input, first 200 characters of output or error).",
+      "**Step 9 - Run it.** Try a multi-tool task, a missing file, a workspace escape, and a note save you deny.",
+      "**Step 10 - Tool runner.** Decorate plain functions with `@beta_tool` (type hints and docstrings become schema and description) and iterate over `client.beta.messages.tool_runner(...)`. Same safety code; you stop hand-writing the loop.",
     ),
     analogy:
-      "Setting up a new intern's desk. The system prompt is the onboarding note. The tools are the keys you hand over (filing room, calculator, but not the company credit card). The approval gate is 'ask me before you send anything outside'. The max-steps guard is 'if you're not done by 5pm, tell me where you got stuck'. The log is their notebook of everything they did.",
+      "Setting up a new intern's desk. The system prompt is the onboarding note. The tools are the keys you hand over (filing room, not the company credit card). The approval gate is 'ask me before sending anything outside'. The max-steps guard is 'if not done by 5pm, report back'.",
     examples: [
       {
         title: "Complete offline agent: watch every step (runnable)",
@@ -694,7 +685,7 @@ function runAgent(task, maxSteps) {
 
 console.log("FINAL ANSWER: " + runAgent("What do my monthly costs add up to? Anything about the release?", 8));
 console.log("With maxSteps=2: " + runAgent("Same question", 2));`,
-        explanation: "Everything a real agent has: a tool registry, a safe calculator, a workspace guard that rejects '../secrets.env', parallel tool calls answered in one message, an is_error result the model recovers from, a step log, and a max-steps guard (the second run shows it firing). Swap llm() for a real API call and you get the Python version below.",
+        explanation: "Everything a real agent has: a tool registry, a safe calculator, a workspace guard, parallel tool calls answered in one message, an is_error result the model recovers from, a step log, and a max-steps guard (the second run shows it firing).",
         walkthrough: [
           { code: "function calculate(expr) { ... }", explanation: "A recursive-descent parser: sum handles + and -, product handles * and /, factor handles numbers, parentheses and unary minus. Only arithmetic can run; no eval()." },
           { code: "if (path.startsWith(\"/\") || path.includes(\"..\")) throw ...", explanation: "The workspace guard. The model can ask for any path; your code decides what's allowed." },
@@ -962,7 +953,7 @@ for step, message in enumerate(runner, 1):      # one assistant message per loop
     if step >= 12:                              # your own max-steps guard
         print("Stopping: step limit reached.")
         break`,
-        explanation: "The decorator builds each tool's JSON Schema from type hints and its description from the docstring. The runner calls the model, runs requested tools, and feeds results back until the model stops. The safety code (workspace guard, safe calculator, approval) doesn't go away; it moves into the tool functions.",
+        explanation: "The decorator builds each tool's JSON Schema from type hints and its description from the docstring. The runner calls the model, runs tools, and feeds results back until the model stops. The safety code moves into the tool functions.",
       },
       {
         title: "A sample run log (what you should see)",
@@ -987,9 +978,9 @@ I saved this total to notes.txt.`,
       },
     ],
     howItWorks: md(
-      "The Python agent and the JavaScript demo share one skeleton: **messages** (the growing history), **TOOLS** (what the model may request), **run_tool** (what actually happens), and the **loop** (call, append, run, append, repeat). The model never runs code. It only emits tool_use blocks; the dispatcher decides what to do with them.",
-      "Parallel tool calls need no extra code. If the model returns three tool_use blocks in one turn, the inner `for block in resp.content` loop runs all three and the results go back in one user message. To speed it up, run independent tools concurrently with `concurrent.futures.ThreadPoolExecutor`, as long as each result keeps its `tool_use_id`.",
-      "The approval gate sits between the model's request and execution. A denial is reported as an `is_error` result, so the conversation stays well-formed and the model can explain what it couldn't do. In a web app this becomes a 'pending approval' state the user resolves with a button.",
+      "The Python agent and the JavaScript demo share one skeleton: **messages** (the growing history), **TOOLS** (what the model may request), **run_tool** (what actually happens), and the **loop** (call, append, run, append, repeat). The model never runs code; it only emits tool_use blocks.",
+      "Parallel tool calls need no extra code: the inner `for block in resp.content` loop runs every block and the results go back in one user message. To speed it up, run independent tools concurrently with `ThreadPoolExecutor`, keeping each result's `tool_use_id`.",
+      "The approval gate sits between the model's request and execution. A denial is an `is_error` result, so the conversation stays well-formed. In a web app this becomes a 'pending approval' state the user resolves with a button.",
       "The tool runner automates the loop and schema generation, but you still own limits, safety and logging. Write the manual loop first so you know what the runner does for you.",
     ),
     diagram: `  user task
@@ -1023,13 +1014,9 @@ I saved this total to notes.txt.`,
       "Forgetting to cap file and search output, so one large file fills the context window.",
       "Letting a tool exception crash the agent instead of returning an is_error tool_result.",
       "Treating an approval 'no' by silently skipping the tool_result, which breaks the tool_use/tool_result pairing.",
-      "Writing the loop without MAX_STEPS 'just for testing' and forgetting to add it later.",
-      "Logging full tool outputs that contain secrets or personal data to shared log files.",
-      "Using the tool runner before understanding the manual loop, then being unable to debug it.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Run the offline demo, then change the fake llm() so that at round 2 it asks for 'notes.txt' (which doesn't exist). Check the error message and confirm the loop continues." },
-      { difficulty: "Easy", prompt: "Add a `*` precedence test to the JS calculator: confirm '2 + 3 * 4' returns 14 and '(2 + 3) * 4' returns 20, and that 'alert(1)' is rejected." },
       { difficulty: "Medium", prompt: "Build mini_agent.py on your machine with three text files in workspace/. Try to make it read ../mini_agent.py and confirm the guard blocks it. Paste the log." },
       { difficulty: "Medium", prompt: "Add a `write_file` tool that can only create new .md files inside workspace/drafts/, requires approval, and refuses to overwrite existing files." },
       { difficulty: "Hard", prompt: "Add a token budget to mini_agent.py: stop when cumulative input + output tokens exceed a limit and return a summary of the steps so far. Then add a JSON-lines trace file of every step." },
@@ -1056,16 +1043,16 @@ I saved this total to notes.txt.`,
     explanation: md(
       "LLMs have no memory between API calls. Everything an agent 'remembers' is something your code put in the next request. **Agent memory** is deciding what to keep, what to compress, what to store outside the model, and what to bring back when needed.",
       "Terms borrowed from human memory:",
-      "- **Working memory (short-term)**: the current **context window**: system prompt, message history, and this run's tool calls and results. Fast and precise, but limited in size, and you pay for every token on every call.\n- **Long-term memory**: information stored *outside* the model (files, a database, a vector store). It survives across sessions and can be far larger than any context window.\n- Long-term memory is often split further: **semantic** (facts: 'the user prefers Python'), **episodic** (events: 'last Tuesday we migrated the billing DB and it failed on step 3'), and **procedural** (how to do things: instructions and learned rules, often in the system prompt or a rules file).",
-      "**Managing working memory.** A long run fills the context with old tool outputs. Trouble starts before the hard limit: cost and latency grow every step, and models track details buried in very long contexts less reliably (*context rot*). Techniques, simplest first:",
-      "- **Trim tool outputs at the source**: return 20 relevant lines, not 2,000.\n- **Sliding window**: keep only the last N turns. Simple, but the agent forgets the goal unless you always keep the first user message.\n- **Clear old tool results**: swap bulky earlier results for a short placeholder like '[result removed - re-run read_file if needed]', keeping the tool_use/tool_result structure valid.\n- **Summarization / compaction**: when history passes a threshold, have the model summarize the older part (decisions, facts learned, open questions, files touched), then continue with *summary + recent turns*. The essentials at a fraction of the tokens.\n- **Scratchpad / notes file**: a tool for the agent to write and read its own progress notes (a to-do list, findings). Its plan then survives even aggressive compaction.",
+      "- **Working memory (short-term)**: the current **context window**: system prompt, message history, this run's tool calls and results. Fast and precise, but limited, and you pay for every token on every call.\n- **Long-term memory**: information stored *outside* the model (files, a database, a vector store). It survives across sessions and can be far larger than any context window. Often split into **semantic** (facts: 'the user prefers Python'), **episodic** (events: 'the billing migration failed on step 3') and **procedural** (how to do things: rules, often in the system prompt).",
+      "**Managing working memory.** A long run fills the context with old tool outputs. Cost and latency grow every step, and models track details buried in very long contexts less reliably (*context rot*). Techniques, simplest first:",
+      "- **Trim tool outputs at the source**: return 20 relevant lines, not 2,000.\n- **Sliding window**: keep only the last N turns, but always keep the first user message or the agent forgets the goal.\n- **Clear old tool results**: replace bulky earlier results with a placeholder like '[result removed - re-run if needed]', keeping the tool_use/tool_result structure valid.\n- **Summarization / compaction**: past a threshold, have the model summarize the older part (decisions, facts learned, open questions), then continue with *summary + recent turns*.\n- **Scratchpad / notes file**: a tool for the agent to write and read its own progress notes, so its plan survives compaction.",
       "**Long-term memory** usually works through tools or automatic retrieval:",
-      "- **Explicit memory tools**: `remember(fact)` and `recall(query)`. The model decides what to save. Simple and transparent; users can see what was stored and delete it.\n- **Retrieval-based memory**: store memories as embeddings (vectors that capture meaning, see Embeddings) in a vector store. Before each turn, retrieve the few most similar to the current message and add them to the prompt. RAG over the agent's own past.\n- **Structured profiles**: for known fields (name, timezone, plan tier), a normal database row beats fuzzy retrieval.",
-      "Memory needs housekeeping. Memories go stale ('user works at Acme' after a job change), conflict, or hold sensitive data. Store a timestamp and source with each, prefer newer facts, let users view and delete what's stored, and never save secrets like passwords or API keys.",
-      "Some providers, including Anthropic, offer built-in context management (automatic compaction, clearing old tool results, a client-side memory tool). Same ideas; check the current docs before relying on a specific one.",
+      "- **Explicit memory tools**: `remember(fact)` and `recall(query)`. The model decides what to save; users can see and delete it.\n- **Retrieval-based memory**: store memories as embeddings in a vector store; before each turn, retrieve the few most similar to the current message. RAG over the agent's own past.\n- **Structured profiles**: for known fields (name, timezone, plan tier), a database row beats fuzzy retrieval.",
+      "Memory needs housekeeping: memories go stale, conflict, or hold sensitive data. Store a timestamp and source with each, prefer newer facts, let users view and delete what's stored, and never save secrets.",
+      "Some providers, including Anthropic, offer built-in context management (automatic compaction, clearing old tool results, a memory tool). Same ideas; check the current docs.",
     ),
     analogy:
-      "Working memory is your desk: only so many papers fit, but everything is in front of you. Compaction is clearing the desk after a meeting by writing a one-page summary and filing the rest. Long-term memory is the filing cabinet: huge, but only useful if you know what to pull out, and if someone throws away the outdated folders.",
+      "Working memory is your desk: only so many papers fit, but everything is in front of you. Compaction is writing a one-page summary and filing the rest. Long-term memory is the filing cabinet: huge, but only useful if you know what to pull out and outdated folders get thrown away.",
     examples: [
       {
         title: "Compaction: summarize old turns when over budget (runnable)",
@@ -1104,7 +1091,7 @@ const out = compact(system, msgs, 60, 3);
 console.log("after :", out.msgs.length, "messages,", countTokens(out.msgs), "tokens");
 console.log("system now:", out.system);
 console.log("first kept message:", out.msgs[0].role, "-", out.msgs[0].content);`,
-        explanation: "Old turns fold into a short summary in the system prompt; recent turns stay verbatim. The cut point shifts so the kept history starts with a user message, keeping roles valid. A real summarizer is an LLM call told what to preserve.",
+        explanation: "Old turns fold into a short summary in the system prompt; recent turns stay verbatim. The cut point shifts so the kept history starts with a user message. A real summarizer is an LLM call told what to preserve.",
       },
       {
         title: "Retrieval-based long-term memory with tiny vectors (runnable)",
@@ -1147,7 +1134,7 @@ for (const q of ["which language for data scripts", "how long should replies be"
 const relevant = recall("project deadline", 3).filter((m) => m.score >= 0.5);
 const newest = relevant.sort((a, b) => b.day - a.day)[0];
 console.log("prompt context: - (saved day " + newest.day + ") " + newest.text);`,
-        explanation: "Each memory is stored with a vector. At question time, the most similar memories are retrieved and added to the prompt. The conflicting deadlines show a real trap: similarity alone ranks the outdated deadline first, so you need timestamps and a recency rule (here, the newest relevant memory wins). Real systems use a real embedding model and a vector store.",
+        explanation: "Each memory is stored with a vector; the most similar are retrieved and added to the prompt. The conflicting deadlines show the trap: similarity alone ranks the outdated one first, so you need timestamps and a recency rule.",
       },
       {
         title: "Long-term memory as tools, persisted in a JSON file",
@@ -1270,10 +1257,7 @@ def compact(messages: list, keep_recent: int = 6) -> list:
       "Cutting history in the middle of a tool_use/tool_result pair, causing API errors.",
       "Using a sliding window that drops the original task, so the agent forgets what it was doing.",
       "Summaries that lose the decisive details because the summary prompt didn't say what to keep.",
-      "Storing every message as a memory, so retrieval returns noise.",
       "Never expiring or updating memories, so outdated facts override current ones.",
-      "Mixing memories across users or tenants in one unfiltered vector index.",
-      "Saving secrets or sensitive personal data into long-term memory.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "In the compaction demo, change the budget to 200 and to 30. What changes, and why?" },
@@ -1301,18 +1285,16 @@ def compact(messages: list, keep_recent: int = 6) -> list:
     level: "intermediate",
     description: "An open standard for plugging tools, data and prompts into any AI application through MCP servers.",
     explanation: md(
-      "The **Model Context Protocol (MCP)** is an open protocol for connecting AI applications to external tools and data. Instead of every app writing custom code for every service (GitHub, a database, your file system, Slack...), each service is wrapped once as an **MCP server**, and any MCP-compatible app can use it. Often compared to USB-C: one standard plug instead of a drawer of adapters.",
-      "Without MCP, connecting M apps to N services needs up to M x N custom integrations. With MCP you need M clients and N servers.",
+      "The **Model Context Protocol (MCP)** is an open protocol for connecting AI applications to external tools and data. Instead of every app writing custom code for every service (GitHub, a database, Slack...), each service is wrapped once as an **MCP server**, and any MCP-compatible app can use it. Often compared to USB-C: one standard plug. Connecting M apps to N services drops from M x N integrations to M clients and N servers.",
       "MCP has three roles:",
-      "- **Host**: the AI app the user works in: a desktop chat app, an IDE, a coding agent, or your own agent. The host owns the model and decides what it may do.\n- **Client**: a connector inside the host that keeps a connection to **one** server. A host with three servers runs three clients.\n- **Server**: a program that exposes capabilities, such as a 'notes', 'postgres' or 'github' server. Runs locally as a subprocess or remotely over the network.",
-      "Servers offer three main kinds of capabilities (**primitives**):",
-      "- **Tools**: functions the model can call, with a name, description and JSON Schema, as in Tool Use. *Model-controlled*: the model decides when to call them.\n- **Resources**: read-only data identified by a URI (a file, a database schema, a document) that the host can attach to the context. *Application-controlled*.\n- **Prompts**: reusable templates with arguments (for example 'summarize-pr' with a PR number) that the user picks, often as slash commands. *User-controlled*.",
-      "Clients can also offer capabilities to servers: **sampling** (a server asks the host's model to generate text, with the host in control) and **roots** (the host tells the server which folders it may use).",
-      "**Transports** define how messages travel. Messages are **JSON-RPC 2.0**: each request has a `method`, `params` and an `id`, and each response carries the matching `id`. The two standard transports:",
-      "- **stdio**: the host launches the server as a local subprocess and they talk over standard input and output. Simple and private; ideal for local tools.\n- **Streamable HTTP**: the server runs as a web service; the client sends HTTP POST requests and the server can stream responses. For remote, shared or hosted servers, usually with authentication (OAuth).",
-      "A session starts with an **initialize** handshake where both sides declare their protocol version and capabilities. Then the client can call `tools/list`, `tools/call`, `resources/list`, `resources/read`, `prompts/list` and `prompts/get`.",
-      "**Security matters.** An MCP server runs code with whatever permissions you give it, and its tool descriptions and outputs go straight into the model's context. So:",
-      "- Only install servers you trust, and review the tools they expose.\n- Prefer read-only or narrowly scoped servers.\n- Keep approval prompts on for actions with side effects.\n- Data a server returns (web pages, issues, emails) can contain prompt-injection attempts.",
+      "- **Host**: the AI app the user works in (chat app, IDE, your own agent). It owns the model and decides what it may do.\n- **Client**: a connector inside the host that keeps a connection to **one** server. Three servers means three clients.\n- **Server**: a program that exposes capabilities ('notes', 'postgres', 'github'). Runs locally as a subprocess or remotely over the network.",
+      "Servers offer three main **primitives**:",
+      "- **Tools**: functions with a name, description and JSON Schema, as in Tool Use. *Model-controlled*.\n- **Resources**: read-only data identified by a URI (a file, a database schema) that the host can attach to the context. *Application-controlled*.\n- **Prompts**: reusable templates with arguments that the user picks, often as slash commands. *User-controlled*.",
+      "Clients can also offer **sampling** (a server asks the host's model to generate text) and **roots** (the host tells the server which folders it may use).",
+      "Messages are **JSON-RPC 2.0**: each request has a `method`, `params` and an `id`; each response carries the matching `id`. Two standard **transports**:",
+      "- **stdio**: the host launches the server as a local subprocess and they talk over standard input and output. Simple and private.\n- **Streamable HTTP**: the server is a web service; the client sends HTTP POST requests and the server can stream responses. For remote servers, usually with OAuth.",
+      "A session starts with an **initialize** handshake declaring protocol version and capabilities. Then the client can call `tools/list`, `tools/call`, `resources/list`, `resources/read`, `prompts/list` and `prompts/get`.",
+      "**Security matters.** A server runs with whatever permissions you give it, and its tool descriptions and outputs go straight into the model's context. Only install servers you trust, prefer narrowly scoped ones, keep approval prompts on for side effects, and treat returned data (web pages, issues, emails) as possible prompt injection.",
     ),
     analogy:
       "MCP is a standard electrical socket. Appliance makers (server authors) build one plug; house builders (host apps) install standard sockets; anything plugs into anything. The host is the house, each client a socket, each server an appliance. You still shouldn't plug in a stranger's device without checking it first.",
@@ -1447,7 +1429,7 @@ send("tools/list", {});
 send("tools/call", { name: "add_note", arguments: { text: "demo on Friday" } });
 send("tools/delete_everything", {});
 console.log("server state:", server.notes);`,
-        explanation: "Simplified (the real initialize also exchanges protocol versions, and transports add framing), but the essence is right: JSON-RPC requests with method, params and id; responses with the same id and either result or error. -32601 is JSON-RPC's standard 'method not found' code.",
+        explanation: "Simplified, but the essence is right: JSON-RPC requests with method, params and id; responses with the same id and either result or error. -32601 is JSON-RPC's standard 'method not found' code.",
       },
     ],
     howItWorks: md(
@@ -1481,8 +1463,6 @@ console.log("server state:", server.notes);`,
       "Using relative paths in host configs, so the server fails to start from the host's working directory.",
       "Installing third-party servers without reading what tools they expose and what permissions they need.",
       "Connecting many servers at once, flooding the context with tool definitions and confusing tool choice.",
-      "Writing vague tool docstrings; with FastMCP the docstring is the description the model reads.",
-      "Treating server output as trusted; text from issues, pages or emails can carry prompt injection.",
       "Confusing tools with resources: tools are model-invoked actions, resources are data the application attaches.",
     ],
     exercises: [
