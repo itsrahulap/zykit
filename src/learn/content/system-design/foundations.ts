@@ -655,9 +655,9 @@ app.get("/me", async (request, response) => {
 });`,
         walkthrough: [
           { code: "const sessions = new Map<...>();", explanation: "State inside one process. A second server has its own, different Map." },
-          { code: "sessions.get(request.cookies.sid)", explanation: "Works only if the load balancer sends this user back to the same server, and the server hasn't restarted." },
-          { code: 'await redis.get("session:" + request.cookies.sid)', explanation: "State moved to an external store that every server reads, so the app server holds nothing." },
-          { code: "// any server can answer", explanation: "Now servers can be added, removed or replaced freely." },
+          { code: "sessions.get(request.cookies.sid)", explanation: "Works only if the load balancer sends this user back to the same server, and it hasn't restarted." },
+          { code: 'await redis.get("session:" + request.cookies.sid)', explanation: "State moved to an external store every server reads, so the app server holds nothing." },
+          { code: "// any server can answer", explanation: "Servers can now be added, removed or replaced freely." },
         ],
       },
       {
@@ -672,7 +672,7 @@ app.get("/me", async (request, response) => {
   response.json({ userId: payload.sub });
 });`,
         explanation:
-          "No session store at all, but you can't revoke a token before it expires without adding a denylist (which is state again). That's why such tokens are kept short-lived.",
+          "No session store at all, but you can't revoke a token before it expires without a denylist (state again). That's why such tokens are kept short-lived.",
       },
     ],
     howItWorks: `
@@ -683,26 +683,26 @@ app.get("/me", async (request, response) => {
   rate-limit counters, short-lived data that must be fast and shared.
 - **Object storage** (S3-style): uploaded files, instead of the app
   server's local disk.
-- **The client**: signed tokens (JWTs) or signed cookies that carry
+- **The client**: signed tokens (JWTs) or signed cookies carrying
   identity and small claims.
 - **Queues / streams**: in-progress background work, so a crashed worker
   doesn't lose a job.
 
 **Sticky sessions** are the halfway option: the load balancer pins each
-user to one server (via a cookie or IP hash), so in-memory sessions keep
-working. It's simple, but:
+user to one server (cookie or IP hash), so in-memory sessions keep
+working. Simple, but:
 - Load becomes uneven (one server collects heavy users).
 - When that server dies or is drained for a deploy, its users lose their
   session.
-- Autoscaling down means cutting off pinned users.
+- Scaling down cuts off pinned users.
 
-**Stateful services are still needed**, and they're scaled differently.
-Databases, caches, Kafka brokers, and WebSocket or game servers hold
-state by nature. They scale with **replication** (copies for reads and
-failover) and **partitioning/sharding** (each node owns part of the
-data), plus careful routing so requests reach the node that owns the
-data. These are harder to operate, which is exactly why you push state
-*out* of the many app servers and *into* a few specialised systems.
+**Stateful services are still needed** and scale differently. Databases,
+caches, Kafka brokers, and WebSocket or game servers hold state by
+nature. They scale with **replication** (copies for reads and failover)
+and **partitioning/sharding** (each node owns part of the data), plus
+routing so requests reach the owning node. They're harder to operate,
+which is why you push state *out* of the many app servers and *into* a
+few specialised systems.
     `.trim(),
     diagram: `
 Stateless app tier (any server, any request)
@@ -716,31 +716,31 @@ Sticky sessions (stateful app tier)
   User B ─▶ LB ─▶ always App 2
     `.trim(),
     whyItExists: `
-Horizontal scaling, autoscaling, rolling deploys and surviving server
-crashes all require that servers be interchangeable. If a server holds
-unique data, every one of those operations risks losing it. Moving state
-to dedicated stores concentrates the hard problems (durability,
-replication, consistency) in a few systems designed for them.
+Horizontal scaling, autoscaling, rolling deploys and surviving crashes
+all need interchangeable servers. If a server holds unique data, each of
+those operations risks losing it. Moving state to dedicated stores
+concentrates the hard problems (durability, replication, consistency)
+in a few systems designed for them.
     `.trim(),
     whenToUse: `
 Make web and API servers, background workers and serverless functions
 stateless by default. That's the standard for anything behind a load
-balancer that needs to scale out, autoscale or deploy without downtime.
+balancer that must scale out, autoscale or deploy without downtime.
     `.trim(),
     whenNotToUse: `
 Some workloads are inherently stateful and fighting that costs too much:
 long-lived WebSocket connections, multiplayer game rooms, collaborative
-editing sessions, and in-memory stream processing. Keep the state, but
-route users consistently (e.g. by room id with consistent hashing) and
-plan for handover when a node fails. And a single-server app with no
-scaling needs can keep in-memory state.
+editing sessions, in-memory stream processing. Keep the state, but route
+users consistently (e.g. by room id with consistent hashing) and plan
+for handover when a node fails. A single-server app with no scaling
+needs can keep in-memory state.
     `.trim(),
     commonMistakes: [
       "Writing uploaded files to the app server's local disk, then losing them (or not finding them) when the next request hits a different server.",
-      "Keeping caches or counters in process memory and expecting them to be consistent across servers (e.g. an in-memory rate limiter that lets N× the limit through with N servers).",
+      "Keeping caches or counters in process memory and expecting consistency across servers (e.g. an in-memory rate limiter lets N× the limit through with N servers).",
       "Relying on sticky sessions as the scaling strategy, then losing sessions on every deploy or crash.",
-      "Calling a service 'stateless' while it secretly depends on local scheduled jobs or local temp files.",
-      "Putting large or sensitive data into client-side tokens, making every request heavy or leaking data (JWT payloads are encoded, not encrypted).",
+      "Calling a service 'stateless' while it secretly depends on local scheduled jobs or temp files.",
+      "Putting large or sensitive data in client-side tokens, making every request heavy or leaking data (JWT payloads are encoded, not encrypted).",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "List every piece of state a typical login + shopping cart flow needs, and say where each should live in a stateless design." },
@@ -749,15 +749,15 @@ scaling needs can keep in-memory state.
     ],
     interviewQuestions: [
       { question: "What does it mean for a service to be stateless?", answer: "It keeps no client-specific data between requests. Each request contains everything needed (e.g. a token), and shared data lives in external stores, so any instance can serve any request." },
-      { question: "Why do stateless services scale horizontally more easily?", answer: "Instances are interchangeable, so a load balancer can send any request anywhere, and you can add, remove or replace instances without moving data or losing user sessions." },
-      { question: "If app servers are stateless, where does the state go?", answer: "Into the database (durable data), a distributed cache like Redis (sessions, counters), object storage (files), the client (signed tokens), and queues (pending work)." },
+      { question: "Why do stateless services scale horizontally more easily?", answer: "Instances are interchangeable: a load balancer can send any request anywhere, and you can add, remove or replace instances without moving data or losing sessions." },
+      { question: "If app servers are stateless, where does the state go?", answer: "The database (durable data), a distributed cache like Redis (sessions, counters), object storage (files), the client (signed tokens), and queues (pending work)." },
       { question: "What are sticky sessions, and what are their downsides?", answer: "The load balancer pins a user to one server so in-memory state works. Downsides: uneven load, users lose state when that server fails or is drained, and autoscaling or deploys become disruptive." },
       { question: "JWT vs server-side sessions: what's the trade-off?", answer: "JWTs need no lookup per request and scale trivially, but can't be revoked before expiry without a denylist and grow request size. Server-side sessions are easy to revoke and keep data private, but need a fast shared store." },
-      { question: "Why is an in-memory cache on each app server risky?", answer: "Each server has its own copy, so they can disagree, and invalidation must reach every server. It's fine for immutable or slightly stale data; for shared mutable data use a central cache or short TTLs." },
-      { question: "How do you scale a stateful service like a database?", answer: "Replication for read scaling and failover, and partitioning/sharding so each node owns a subset of data, with routing that sends each request to the owner. Both bring consistency and rebalancing challenges." },
+      { question: "Why is an in-memory cache on each app server risky?", answer: "Each server has its own copy, so they can disagree, and invalidation must reach every server. Fine for immutable or slightly stale data; for shared mutable data use a central cache or short TTLs." },
+      { question: "How do you scale a stateful service like a database?", answer: "Replication for read scaling and failover, and partitioning/sharding so each node owns a subset of data, with routing to the owner. Both bring consistency and rebalancing challenges." },
       { question: "How would you scale WebSocket servers, which are inherently stateful?", answer: "Keep connection state on the server but route consistently, store durable state elsewhere, and use pub/sub (e.g. Redis or Kafka) so a message published anywhere reaches the server holding the recipient's connection. Clients reconnect to another node on failure." },
-      { question: "How does statelessness affect deployments?", answer: "Rolling and blue-green deploys become safe: drain an instance, replace it, and no user data is lost. With stateful instances you must migrate or drain state first, or users lose it." },
-      { question: "Can a 'stateless' tier become a bottleneck because of state?", answer: "Yes. The state moved to the shared store, so that store's throughput and availability now cap the whole tier. You then scale it (replicas, sharding, caching) and treat it as a critical dependency." },
+      { question: "How does statelessness affect deployments?", answer: "Rolling and blue-green deploys become safe: drain an instance, replace it, no user data lost. Stateful instances must migrate or drain state first, or users lose it." },
+      { question: "Can a 'stateless' tier become a bottleneck because of state?", answer: "Yes. The state moved to the shared store, so its throughput and availability now cap the whole tier. Scale it (replicas, sharding, caching) and treat it as a critical dependency." },
     ],
     prerequisites: ["client-and-server", "load-balancing"],
     relatedTopics: ["authentication-and-sessions", "scalability", "caching", "websockets", "consistent-hashing", "object-storage", "deployment-strategies"],
@@ -769,23 +769,23 @@ scaling needs can keep in-memory state.
     level: "beginner",
     description: "S3-style storage for files and blobs: buckets, keys, presigned URLs, and how it compares to block and file storage.",
     explanation: `
-Apps need to store large, unstructured files: images, videos, PDFs,
-backups, logs. Putting them in a database bloats it, and putting them on
-an app server's disk ties them to one machine.
+Apps store large, unstructured files: images, videos, PDFs, backups,
+logs. In a database they bloat it; on an app server's disk they're tied
+to one machine.
 
 **Object storage** (Amazon S3, Google Cloud Storage, Azure Blob Storage,
-and S3-compatible systems like MinIO or Cloudflare R2) is a service built
-for this. You store an **object** (the bytes plus some metadata) under a
-**key** inside a **bucket**, and read it back by that key over HTTP. It
-scales to effectively unlimited size, is replicated for very high
-durability, and is cheap per gigabyte.
+and S3-compatible systems like MinIO or Cloudflare R2) is built for
+this. You store an **object** (bytes plus metadata) under a **key** in a
+**bucket**, and read it back by key over HTTP. It scales to effectively
+unlimited size, is replicated for very high durability, and is cheap per
+gigabyte.
 
-The usual pattern: **the file goes in object storage, and a row in your
-database stores its key and metadata** (owner, size, content type,
-created date), so you can query and authorise access.
+The usual pattern: **the file goes in object storage, and a database row
+stores its key and metadata** (owner, size, content type, created date)
+so you can query and authorise access.
     `.trim(),
     analogy:
-      "Object storage is a giant coat check. You hand over a coat (the file), get a ticket number (the key), and later hand the ticket back to get the coat. You can't alter one sleeve in place; you swap the whole coat. The venue's guest list (your database) records which ticket belongs to which guest.",
+      "A giant coat check. You hand over a coat (the file), get a ticket number (the key), and later hand the ticket back for the coat. You can't alter one sleeve in place; you swap the whole coat. The guest list (your database) records which ticket belongs to which guest.",
     examples: [
       {
         title: "Upload and download with the AWS CLI",
@@ -798,8 +798,8 @@ aws s3 presign s3://acme-user-uploads/users/42/avatar.png --expires-in 300`,
         walkthrough: [
           { code: "aws s3 mb s3://acme-user-uploads", explanation: "Creates a bucket. S3 bucket names are globally unique." },
           { code: "aws s3 cp avatar.png s3://.../users/42/avatar.png", explanation: "Stores the file under the key 'users/42/avatar.png'. The slashes are part of the key, not real folders." },
-          { code: "aws s3 ls s3://acme-user-uploads/users/42/", explanation: "Lists keys that start with a prefix, which is how 'folders' are simulated." },
-          { code: "aws s3 presign ... --expires-in 300", explanation: "Produces a temporary signed URL that lets anyone holding it download the object for 5 minutes." },
+          { code: "aws s3 ls s3://acme-user-uploads/users/42/", explanation: "Lists keys starting with a prefix, which is how 'folders' are simulated." },
+          { code: "aws s3 presign ... --expires-in 300", explanation: "A temporary signed URL that lets anyone holding it download the object for 5 minutes." },
         ],
       },
       {
@@ -822,41 +822,41 @@ export async function createUpload(userId: string, contentType: string) {
   return { key, uploadUrl }; // browser PUTs the file straight to S3
 }`,
         explanation:
-          "The file bytes never pass through your servers, so they don't spend bandwidth or memory on uploads. An event notification (or a follow-up 'complete' call) then marks the row as uploaded.",
+          "The bytes never pass through your servers, so they spend no bandwidth or memory on uploads. An event notification (or a follow-up 'complete' call) then marks the row as uploaded.",
       },
     ],
     howItWorks: `
 **The model.** A flat namespace: bucket + key → object. An object is
 immutable bytes plus metadata (content type, custom headers). You
-**replace** objects rather than editing them in place; there's no
-"append" or "seek and write" in the S3 API. Operations are HTTP verbs:
-PUT, GET (including byte-range GETs), DELETE, LIST by prefix, HEAD.
+**replace** objects rather than edit in place; the S3 API has no
+"append" or "seek and write". Operations are HTTP verbs: PUT, GET
+(including byte-range GETs), DELETE, LIST by prefix, HEAD.
 
 **Durability and consistency.** Objects are stored redundantly across
 multiple devices and facilities. S3 Standard is designed for 99.999999999%
 ("11 nines") durability and 99.99% availability. Since December 2020, S3
-provides strong read-after-write consistency for PUTs and DELETEs, and
-LIST reflects writes immediately. Other providers vary, so check.
+gives strong read-after-write consistency for PUTs and DELETEs, and LIST
+reflects writes immediately. Other providers vary, so check.
 
-**Limits worth knowing (S3).** A single object can be up to 5 TB. A
-single PUT can upload up to 5 GB; larger files use **multipart upload**
-(recommended above ~100 MB), with parts of 5 MB–5 GB and up to 10,000
-parts, uploaded in parallel and retried individually.
+**Limits (S3).** One object can be up to 5 TB. One PUT can upload up to
+5 GB; larger files use **multipart upload** (recommended above ~100 MB):
+parts of 5 MB–5 GB, up to 10,000 parts, uploaded in parallel and retried
+individually.
 
 **Block vs file vs object storage**
 - **Block storage** (EBS, local SSD): a raw disk attached to one machine.
-  Lowest latency, supports in-place writes; used for databases and OS
-  disks. Usually attached to one instance at a time.
+  Lowest latency, in-place writes; used for databases and OS disks.
+  Usually attached to one instance at a time.
 - **File storage** (NFS, EFS): a shared filesystem with directories,
   locks and in-place edits, mounted by many machines. Good for legacy
-  apps expecting a POSIX filesystem.
+  apps expecting POSIX.
 - **Object storage**: HTTP API, flat keys, whole-object writes, massive
   scale, cheapest per GB, higher per-request latency (tens of ms).
 
 **Presigned URLs.** Your server signs a URL with its credentials,
-granting one specific operation (GET or PUT) on one key until an expiry
-time (up to 7 days with SigV4). Clients upload or download directly,
-the bucket stays private, and your servers stay out of the data path.
+granting one operation (GET or PUT) on one key until an expiry (up to
+7 days with SigV4). Clients upload or download directly, the bucket
+stays private, and your servers stay out of the data path.
 
 **Typical setup.** Private bucket → CDN in front for public reads →
 lifecycle rules move old objects to cheaper tiers (infrequent access,
@@ -875,30 +875,30 @@ thumbnail generation via a queue).
     `.trim(),
     whyItExists: `
 File systems and block devices don't scale to billions of files across
-many machines, and they're expensive to make highly durable. Object
-storage gives up in-place edits and directory semantics in exchange for
+many machines, and making them highly durable is expensive. Object
+storage gives up in-place edits and directory semantics for
 near-unlimited scale, very high durability, simple HTTP access and low
-cost, which is exactly what media, backups and data lakes need.
+cost: exactly what media, backups and data lakes need.
     `.trim(),
     whenToUse: `
 User uploads (images, video, documents), static website assets, backups
 and database snapshots, logs and analytics data (data lakes queried by
-engines like Athena, Spark or Trino), ML datasets and model artifacts,
-and anything served through a CDN.
+Athena, Spark or Trino), ML datasets and model artifacts, and anything
+served through a CDN.
     `.trim(),
     whenNotToUse: `
-Not for data that needs low-latency, small, in-place updates or
+Not for data needing low-latency, small, in-place updates or
 transactions: use a database or block storage. Not for workloads needing
-a real shared filesystem with locking (use file storage). And avoid huge
-numbers of tiny objects read individually and frequently, since per-
-request latency and cost add up; batch them or use a database.
+a real shared filesystem with locking (use file storage). Avoid huge
+numbers of tiny objects read individually and often; per-request latency
+and cost add up, so batch them or use a database.
     `.trim(),
     commonMistakes: [
-      "Storing large files as blobs inside the relational database, which bloats backups, replication and the buffer cache.",
+      "Storing large files as blobs in the relational database, which bloats backups, replication and the buffer cache.",
       "Proxying every upload and download through the app servers instead of using presigned URLs, wasting bandwidth and memory.",
-      "Making a bucket public to serve files, then exposing private user data. Keep buckets private and use presigned URLs or a CDN with origin access control.",
+      "Making a bucket public to serve files, exposing private user data. Keep buckets private and use presigned URLs or a CDN with origin access control.",
       "Using guessable keys (users/42/avatar.png) for private content without access checks, and trusting client-provided content types or filenames.",
-      "Not keeping metadata in a database, then having to LIST millions of keys to answer simple questions like 'which files does this user own?'.",
+      "Not keeping metadata in a database, then having to LIST millions of keys to answer 'which files does this user own?'.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Explain the difference between block, file and object storage, and give one workload that fits each." },
@@ -906,16 +906,16 @@ request latency and cost add up; batch them or use a database.
       { difficulty: "Hard", prompt: "Design storage for a video platform receiving 2 GB uploads over unreliable mobile networks, including resumable uploads, transcoding to several resolutions, CDN delivery, and lifecycle rules for old originals." },
     ],
     interviewQuestions: [
-      { question: "What is object storage?", answer: "A service that stores immutable blobs (objects) with metadata under keys in buckets, accessed over an HTTP API. It's highly durable, effectively unlimited in scale and cheap per GB, e.g. Amazon S3 or Google Cloud Storage." },
+      { question: "What is object storage?", answer: "A service that stores immutable blobs (objects) with metadata under keys in buckets, over an HTTP API. Highly durable, effectively unlimited in scale and cheap per GB, e.g. Amazon S3 or Google Cloud Storage." },
       { question: "How does object storage differ from block and file storage?", answer: "Block storage is a raw disk for one machine with in-place writes (databases). File storage is a shared POSIX filesystem (NFS). Object storage has a flat key namespace, whole-object writes, HTTP access, and scales furthest at the lowest cost." },
-      { question: "Why store files in object storage and metadata in a database?", answer: "Object storage is great at bytes but poor at queries. The database row (key, owner, size, type, status) supports lookups, permissions and joins, while the bytes live where they're cheap and durable." },
-      { question: "What is a presigned URL, and why use one?", answer: "A URL signed with server credentials that grants one operation on one object until it expires. Clients upload or download directly, so the bucket stays private and your servers don't carry the file traffic." },
+      { question: "Why store files in object storage and metadata in a database?", answer: "Object storage is great at bytes but poor at queries. The database row (key, owner, size, type, status) supports lookups, permissions and joins; the bytes live where they're cheap and durable." },
+      { question: "What is a presigned URL, and why use one?", answer: "A URL signed with server credentials granting one operation on one object until it expires. Clients upload or download directly, so the bucket stays private and your servers don't carry file traffic." },
       { question: "Are there 'folders' in S3?", answer: "No. The namespace is flat; slashes in keys are just characters. Consoles and LIST with a prefix and delimiter make keys look like folders." },
-      { question: "How do you upload a very large file reliably?", answer: "Multipart upload: split it into parts (5 MB–5 GB each in S3, up to 10,000), upload them in parallel, retry failed parts individually, then complete the upload. Clean up abandoned uploads with a lifecycle rule." },
+      { question: "How do you upload a very large file reliably?", answer: "Multipart upload: split into parts (5 MB–5 GB each in S3, up to 10,000), upload in parallel, retry failed parts individually, then complete the upload. Clean up abandoned uploads with a lifecycle rule." },
       { question: "What durability and consistency does S3 offer?", answer: "S3 Standard is designed for 11 nines of durability by storing data redundantly across multiple facilities. Since December 2020 it gives strong read-after-write consistency for PUTs, DELETEs and LISTs." },
       { question: "How would you serve user-uploaded images globally with low latency?", answer: "Keep the bucket private, put a CDN in front with origin access control, use immutable content-addressed or versioned keys with long cache TTLs, and generate resized variants on upload or on demand." },
       { question: "How do you keep the database and object storage consistent when an upload might fail midway?", answer: "Create a 'pending' row first, upload, then mark it 'ready' on the storage event notification or a completion call. A periodic job removes stale pending rows and orphaned objects; lifecycle rules abort incomplete multipart uploads." },
-      { question: "What security risks come with user uploads to object storage?", answer: "Public buckets leaking data, guessable keys, malicious files (malware, HTML/SVG served with an executable content type), oversized uploads, and long-lived presigned URLs. Mitigate with private buckets, random keys, presigned PUT limits on type and size, scanning, safe Content-Type/Content-Disposition headers, and short expiries." },
+      { question: "What security risks come with user uploads to object storage?", answer: "Public buckets leaking data, guessable keys, malicious files (malware, HTML/SVG served with an executable content type), oversized uploads, long-lived presigned URLs. Mitigate with private buckets, random keys, presigned PUT limits on type and size, scanning, safe Content-Type/Content-Disposition headers, and short expiries." },
     ],
     prerequisites: ["databases"],
     relatedTopics: ["cdn", "databases", "stateless-vs-stateful-services", "security-in-system-design", "queues", "data-warehouses-and-olap", "storage-engines"],
@@ -928,12 +928,12 @@ request latency and cost add up; batch them or use a database.
     description: "A step-by-step approach for a 45–60 minute design interview, and the pitfalls that sink candidates.",
     explanation: `
 A system design interview asks you to design something large ("design a
-URL shortener", "design a news feed") in under an hour. There's no single
-right answer. The interviewer is judging **how you think**: do you
+URL shortener", "design a news feed") in under an hour. There's no
+single right answer. The interviewer judges **how you think**: do you
 clarify the problem, reason with numbers, make sensible trade-offs, and
 communicate clearly?
 
-A repeatable framework keeps you from freezing or wandering:
+A repeatable framework stops you freezing or wandering:
 
 1. **Requirements**: functional and non-functional, plus scope.
 2. **Estimates**: traffic, storage, bandwidth.
@@ -946,7 +946,7 @@ A repeatable framework keeps you from freezing or wandering:
    next.
     `.trim(),
     analogy:
-      "It's like an architect meeting a client. They don't start drawing a skyscraper. They ask how many people, what budget, what the building is for, then sketch the floor plan, then zoom into the tricky parts like the foundations and fire exits, and explain why they made each choice.",
+      "An architect meeting a client doesn't start drawing a skyscraper. They ask how many people, what budget, what the building is for, sketch the floor plan, zoom into the tricky parts like foundations and fire exits, and explain each choice.",
     examples: [
       {
         title: "Applying the framework to a URL shortener (condensed)",
@@ -985,7 +985,7 @@ A repeatable framework keeps you from freezing or wandering:
         walkthrough: [
           { code: "1. Requirements", explanation: "Agree what to build and what not to. Non-functional needs (latency, availability, read-heavy) drive everything after." },
           { code: "2. Estimates", explanation: "40 writes/s and 4,000 reads/s fit modest hardware, but the 100:1 ratio says caching matters most." },
-          { code: "3. API / 4. Data model", explanation: "Pinning down the interface and the main table makes the rest concrete." },
+          { code: "3. API / 4. Data model", explanation: "Pinning down the interface and main table makes the rest concrete." },
           { code: "5. High-level", explanation: "A simple end-to-end path first, before any optimisation." },
           { code: "6. Deep dive", explanation: "Spend real time on the hardest problem: here, generating short unique codes." },
           { code: "8. Trade-offs", explanation: "Name the choice and what it costs. Interviewers look for this explicitly." },
@@ -1001,12 +1001,12 @@ Write down 3–5 functional requirements and the key non-functional ones.
 Confirm with the interviewer.
 
 **2. Estimates (~3–5 min).** QPS (average and peak), storage over the
-retention period, bandwidth. Only as precise as needed to make a
-decision, and say what each number implies.
+retention period, bandwidth. Only as precise as a decision needs, and
+say what each number implies.
 
-**3. API (~3–5 min).** List the main operations with inputs and outputs:
-REST endpoints, RPCs, or events. Include pagination and idempotency where
-relevant.
+**3. API (~3–5 min).** The main operations with inputs and outputs:
+REST endpoints, RPCs, or events. Include pagination and idempotency
+where relevant.
 
 **4. Data model (~3–5 min).** Core entities, primary keys, access
 patterns, and a storage choice justified by those patterns (relational
@@ -1014,12 +1014,12 @@ for relations and transactions, key-value for simple lookups at scale,
 etc.).
 
 **5. High-level design (~10 min).** Draw clients, load balancer,
-services, databases, caches, queues, object storage, CDN. Walk through
-each main flow (write path and read path) end to end.
+services, databases, caches, queues, object storage, CDN. Walk each main
+flow (write path and read path) end to end.
 
-**6. Deep dives (~10–15 min).** Pick the parts that are hardest or that
-the interviewer steers you to: feed fan-out, ID generation, consistency,
-hot keys, search. Compare at least two options and choose one.
+**6. Deep dives (~10–15 min).** The hardest parts, or where the
+interviewer steers you: feed fan-out, ID generation, consistency, hot
+keys, search. Compare at least two options and choose one.
 
 **7. Bottlenecks and failures (~5 min).** Single points of failure,
 scaling limits, what happens when a node, zone or dependency dies;
@@ -1029,7 +1029,7 @@ monitoring and alerting.
 what you'd do with more time.
 
 Throughout: **think out loud**, check in with the interviewer, keep the
-diagram up to date, and adapt when they redirect you.
+diagram current, and adapt when they redirect you.
     `.trim(),
     diagram: `
  Requirements ─▶ Estimates ─▶ API ─▶ Data model ─▶ High-level design
@@ -1044,29 +1044,29 @@ diagram up to date, and adapt when they redirect you.
                                                              └─▶ Queue ─▶ Workers
     `.trim(),
     whyItExists: `
-Open-ended design problems are easy to get lost in: it's tempting to
-start drawing Kafka clusters before knowing what the system does. A
-framework ensures you cover what interviewers look for (scoping,
-quantitative reasoning, sound components, trade-offs) and leaves time for
-depth. It's also how real design reviews work, just compressed.
+It's easy to get lost in an open-ended design problem: tempting to draw
+Kafka clusters before knowing what the system does. A framework covers
+what interviewers look for (scoping, quantitative reasoning, sound
+components, trade-offs) and leaves time for depth. It's how real design
+reviews work, compressed.
     `.trim(),
     whenToUse: `
-In system design interviews, in design docs and architecture reviews,
-and when estimating a new project. The same order (requirements →
-numbers → interfaces → data → architecture → risks) works for real work.
+System design interviews, design docs, architecture reviews, and
+estimating a new project. The same order (requirements → numbers →
+interfaces → data → architecture → risks) works for real work.
     `.trim(),
     whenNotToUse: `
-Don't apply it rigidly. If the interviewer wants to skip estimates or go
-straight to one component, follow them. For a narrow question ("how would
-you design a rate limiter's algorithm?"), go deep immediately instead of
-drawing the whole system.
+Don't apply it rigidly. If the interviewer skips estimates or goes
+straight to one component, follow them. For a narrow question ("how
+would you design a rate limiter's algorithm?"), go deep immediately
+instead of drawing the whole system.
     `.trim(),
     commonMistakes: [
       "Jumping into components and technologies before clarifying requirements and scale.",
       "Spending too long on estimates or the high-level diagram and never reaching a real deep dive.",
-      "Name-dropping technologies (Kafka, Cassandra, Kubernetes) without explaining why they fit this problem better than simpler options.",
-      "Presenting one design as if it were the only option, without stating trade-offs or alternatives.",
-      "Designing in silence, or ignoring the interviewer's hints and questions instead of treating it as a collaboration.",
+      "Name-dropping technologies (Kafka, Cassandra, Kubernetes) without explaining why they fit better than simpler options.",
+      "Presenting one design as the only option, without trade-offs or alternatives.",
+      "Designing in silence, or ignoring the interviewer's hints and questions instead of collaborating.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "For 'design a pastebin', write 4 functional and 3 non-functional requirements, and list 2 things you'd declare out of scope." },
@@ -1074,16 +1074,16 @@ drawing the whole system.
       { difficulty: "Hard", prompt: "Do a full 45-minute mock for 'design a news feed' with a friend acting as interviewer. Afterwards, list where you lost time and which trade-offs you failed to state." },
     ],
     interviewQuestions: [
-      { question: "What's the first thing you do in a system design interview?", answer: "Clarify requirements: core features, users and scale, read/write patterns, latency and consistency needs, and what's out of scope. Then confirm the list with the interviewer before designing." },
+      { question: "What's the first thing you do in a system design interview?", answer: "Clarify requirements: core features, users and scale, read/write patterns, latency and consistency needs, and what's out of scope. Confirm the list with the interviewer before designing." },
       { question: "What's the difference between functional and non-functional requirements? Give examples.", answer: "Functional: what the system does ('users can post photos', 'users see a feed'). Non-functional: how well ('p99 feed load < 200 ms', '99.99% available', 'eventual consistency acceptable', '100M DAU')." },
       { question: "Why do estimates before the high-level design?", answer: "The numbers determine the architecture: whether one database suffices, whether a cache or CDN is needed, whether to shard, and which path (reads or writes) needs optimising." },
-      { question: "Why define the API and data model before drawing the architecture?", answer: "They make the problem concrete. The access patterns (which queries, by which keys, how often) drive the storage choice, indexes, partitioning keys and caching strategy." },
-      { question: "How do you choose what to deep dive into?", answer: "Pick the part that's hardest or most specific to the problem (fan-out for a feed, ID generation for a shortener, matching for ride-hailing), or follow the interviewer's lead. Compare options and justify a choice." },
-      { question: "How should you discuss trade-offs?", answer: "Name at least two options, what each optimises for and what it costs (latency, consistency, complexity, cost), then pick one based on the stated requirements. 'It depends' is only useful when followed by what it depends on." },
+      { question: "Why define the API and data model before drawing the architecture?", answer: "They make the problem concrete. Access patterns (which queries, by which keys, how often) drive the storage choice, indexes, partitioning keys and caching strategy." },
+      { question: "How do you choose what to deep dive into?", answer: "The part that's hardest or most specific to the problem (fan-out for a feed, ID generation for a shortener, matching for ride-hailing), or the interviewer's lead. Compare options and justify a choice." },
+      { question: "How should you discuss trade-offs?", answer: "Name at least two options, what each optimises for and what it costs (latency, consistency, complexity, cost), then pick one based on the stated requirements. 'It depends' is only useful followed by what it depends on." },
       { question: "What makes a deep dive senior-level rather than junior-level?", answer: "Covering failure modes and edge cases (retries, idempotency, hot keys, partial failures), operational concerns (monitoring, migrations, rollout), quantitative reasoning, and knowing when a simpler design is enough." },
       { question: "How do you handle a requirement you don't know how to solve?", answer: "Say so, reason from first principles out loud, propose a simple approach that works, then discuss how to improve it. Interviewers value reasoning and honesty over bluffing." },
       { question: "What are common reasons candidates fail system design interviews?", answer: "Not clarifying scope, no numbers, a vague diagram with no data flow, no depth on any component, ignoring failures, no trade-offs, poor time management, and not engaging with the interviewer's hints." },
-      { question: "How would you identify bottlenecks in your own design?", answer: "Trace each request path and check every component against the estimated load, look for single points of failure, shared resources (one DB, one hot key), synchronous chains, and ask what happens when each component is slow or down." },
+      { question: "How would you identify bottlenecks in your own design?", answer: "Trace each request path and check every component against the estimated load. Look for single points of failure, shared resources (one DB, one hot key), synchronous chains, and ask what happens when each component is slow or down." },
     ],
     prerequisites: ["what-is-system-design", "back-of-the-envelope-estimation"],
     relatedTopics: ["back-of-the-envelope-estimation", "availability-and-slas", "scalability", "rest-apis", "databases", "caching", "unique-id-generation", "hot-keys-and-thundering-herd"],

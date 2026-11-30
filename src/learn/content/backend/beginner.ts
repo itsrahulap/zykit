@@ -8,25 +8,25 @@ export const backendBeginnerTopics: Topic[] = [
     description: "The part of an app that runs on a server, not in the browser. It handles the logic, data and rules users should never see or control.",
     explanation: `
 On a shopping site, much of what you see runs in your browser: buttons
-animate, forms check your input, pages update. But some things can't
-safely happen on your device: charging your card, checking real stock,
-or checking your password. These must happen somewhere the user can't
-see or tamper with, and that can reach a shared database.
+animate, forms check input, pages update. But charging your card,
+checking real stock or checking your password can't safely happen on
+your device. They must run somewhere the user can't see or tamper with,
+with access to a shared database.
 
 That place is a **server**: another computer, usually in a data center,
 that the browser sends requests to over the internet. The code running
-there is the **backend**. The code running in the user's browser is the
+there is the **backend**. The code in the user's browser is the
 **frontend**.
 
-A backend usually does a few jobs:
+A backend's usual jobs:
 
-- Stores and reads data, usually in a database.
-- Applies business logic ("can this user cancel this order?").
-- Talks to other systems, like payment providers or email services.
-- Decides what to send back to the caller.
+- Store and read data, usually in a database.
+- Apply business logic ("can this user cancel this order?").
+- Talk to other systems, like payment providers or email services.
+- Decide what to send back to the caller.
     `.trim(),
     analogy:
-      "Think of a restaurant. The dining room (menu, table, the person taking your order) is the frontend: what you see and use. The kitchen is the backend: where the food is made, the fridge (database) is opened, and decisions about substitutions or sold-out items are made. You never walk into the kitchen; you send a request through a waiter and wait for a response.",
+      "A restaurant. The dining room (menu, table, the person taking your order) is the frontend: what you see and use. The kitchen is the backend: food is made, the fridge (database) is opened, substitutions and sold-out items are decided. You never enter the kitchen; you send a request through a waiter and wait for a response.",
     examples: [
       {
         title: "A frontend action that needs a backend",
@@ -60,32 +60,31 @@ app.post("/orders", async (req, res) => {
   const order = await db.orders.create({ itemId, quantity });
   res.status(201).json(order);
 });`,
-        explanation: "This code never runs on the user's device. It runs on the server, where it can be trusted to check real, shared, current data before deciding what happens.",
+        explanation: "This runs only on the server, where it can be trusted to check real, shared, current data before deciding what happens.",
       },
     ],
     howItWorks: `
-A backend is a program like any other, but it waits for incoming
-requests instead of being opened by a user. When a request arrives, it
-does some work (reads a database, runs a calculation, calls another
-service) and sends a reply. It runs all the time and serves many users,
-often at once.
+A backend is a program that waits for incoming requests instead of
+being opened by a user. For each request it does some work (reads a
+database, runs a calculation, calls another service) and sends a reply.
+It runs all the time and serves many users, often at once.
     `.trim(),
     whyItExists: `
-Code on a user's device can't be trusted: anyone with browser developer
+Code on a user's device can't be trusted: anyone with browser dev
 tools can inspect, change or skip it. Backends keep sensitive logic,
-shared data and trust checks on a server the business controls (owns or
-rents), not in every user's hands.
+shared data and trust checks on a server the business owns or rents,
+not in every user's hands.
     `.trim(),
     whenToUse: `
-Put logic on a backend when the app needs to store data beyond one
-visit, enforce a rule users can't bypass, keep a secret (like an API key
-or password hash), or let many users see the same shared state.
+Put logic on a backend when the app must store data beyond one visit,
+enforce a rule users can't bypass, keep a secret (an API key or password
+hash), or show many users the same shared state.
     `.trim(),
     whenNotToUse: `
-Purely visual behavior doesn't need a server round trip: animating a
-menu, checking a field isn't empty before submit, or remembering a UI
-preference for one session. Sending these to the backend when nothing
-shared or sensitive is involved just adds network delay.
+Purely visual behavior needs no server round trip: animating a menu,
+checking a field isn't empty before submit, remembering a UI preference
+for one session. Sending these to the backend when nothing shared or
+sensitive is involved only adds network delay.
     `.trim(),
     commonMistakes: [
       "Assuming a rule is enforced because the frontend JavaScript checks it. A user can bypass frontend code entirely.",
@@ -99,13 +98,13 @@ shared or sensitive is involved just adds network delay.
     ],
     interviewQuestions: [
       { question: "What is backend development?", answer: "Building the part of an app that runs on a server: business logic, data storage and talking to other systems. The frontend, by contrast, runs in the user's browser." },
-      { question: "Why can't sensitive business logic be trusted to run only in the browser?", answer: "Browser code runs on the user's own device, where dev tools can inspect, change or skip it. Anything that must be trusted, kept secret or checked against real shared data has to run on a server the business controls." },
-      { question: "Give an example of something that must happen on a backend, and explain why.", answer: "Charging a payment. It needs a secret API key for the payment provider and the real, current price and total. None of that can be safely given to, or checked by, code on the customer's device." },
+      { question: "Why can't sensitive business logic be trusted to run only in the browser?", answer: "Browser code runs on the user's device, where dev tools can inspect, change or skip it. Anything that must be trusted, kept secret or checked against shared data has to run on a server the business controls." },
+      { question: "Give an example of something that must happen on a backend, and explain why.", answer: "Charging a payment. It needs a secret API key for the payment provider and the real, current price and total. None of that can safely be given to, or checked by, code on the customer's device." },
       { question: "Why does checking whether an item is \"in stock\" need to happen on a backend rather than in the browser?", answer: "Stock is shared data that changes as other people buy. A browser only has the data it was last given, so only a backend talking to the live, shared database can give a trustworthy answer." },
       { question: "A backend trusts a `role: \"admin\"` value sent by the frontend in the request body to decide access. What's wrong with this?", answer: "Users can edit anything the frontend sends, so trusting a client-supplied role lets anyone make themselves admin. The backend must look up the user's real role from its own trusted data, like a session or database record." },
       { question: "Why does validating a form field in frontend JavaScript still have value even though it isn't a real security measure?", answer: "It gives the user instant feedback without a network round trip. But the backend must repeat the same check, because the frontend check can be bypassed." },
       { question: "What risk does hardcoding a database password directly into frontend source code create?", answer: "Frontend code runs in every user's browser, where dev tools show the full source. A secret there is visible to anyone who looks, so the password is effectively public." },
-      { question: "What's the practical consequence of a backend being the one thing every user's frontend talks to, rather than each user running their own private copy of the logic?", answer: "There's one place enforcing the rules and one shared source of truth, so all users see consistent results. A fix or rule change on the backend applies to everyone at once, without updating any user's device." },
+      { question: "What's the practical consequence of a backend being the one thing every user's frontend talks to, rather than each user running their own private copy of the logic?", answer: "One place enforces the rules and holds the source of truth, so all users see consistent results. A fix or rule change on the backend applies to everyone at once, without updating any device." },
     ],
     relatedTopics: ["servers-and-web-frameworks", "request-response-lifecycle"],
     keywords: ["backend", "server-side", "frontend vs backend", "client-server"],
@@ -116,19 +115,19 @@ shared or sensitive is involved just adds network delay.
     level: "beginner",
     description: "What a web framework like Express does for you, compared with the repetitive plumbing you'd otherwise write by hand.",
     explanation: `
-A web server has one core job: listen for connections, read each
-request, and send back a response. Node.js can do this with its built-in
-\`http\` module. But used directly, *everything* is your job: working out
-the URL and HTTP method, parsing the request body, and handling errors
-so one bad request doesn't crash the server.
+A web server listens for connections, reads each request and sends back
+a response. Node.js can do this with its built-in \`http\` module, but
+then *everything* is your job: working out the URL and HTTP method,
+parsing the body, and handling errors so one bad request doesn't crash
+the server.
 
-A **web framework** is a library that already solves this plumbing.
-Express is the most common one for Node.js. It lets you say "when a GET
-request comes in for /users, run this function" and handles the request
-parsing, so you can focus on what your app does.
+A **web framework** is a library that solves this plumbing. Express is
+the most common one for Node.js. You say "when a GET request comes in
+for /users, run this function" and it handles the parsing, so you can
+focus on what your app does.
     `.trim(),
     analogy:
-      "Writing a server with raw Node.js is like building a house by mining your own ore to forge nails. A framework like Express is a stocked hardware store: the nails, screws and pre-cut lumber already exist, so you spend your time designing the house.",
+      "Raw Node.js is like building a house by mining your own ore to forge nails. Express is a stocked hardware store: nails, screws and pre-cut lumber already exist, so you spend your time designing the house.",
     examples: [
       {
         title: "Raw Node.js — doing everything yourself",
@@ -166,16 +165,15 @@ app.listen(3000);`,
       },
     ],
     howItWorks: `
-Express is built on top of Node's \`http\` module; it doesn't replace it.
-When a request arrives, Express finds the registered route whose method
-and path match. It then calls your function with \`req\` and \`res\` objects
-that have helper methods like \`res.json()\` and \`res.status()\`.
+Express is built on Node's \`http\` module, not a replacement for it.
+When a request arrives, Express finds the route whose method and path
+match and calls your function with \`req\` and \`res\` objects that carry
+helpers like \`res.json()\` and \`res.status()\`.
     `.trim(),
     whyItExists: `
 Almost every backend needs the same scaffolding: routing, body parsing,
-consistent headers and error handling. Writing it from scratch each time
-is repetitive and error-prone. Frameworks solve it once, and make code
-across projects look familiar.
+consistent headers and error handling. Frameworks solve it once instead
+of from scratch each time, and make code across projects look familiar.
     `.trim(),
     whenToUse: `
 Use a web framework for almost any real backend, even a small one, so
@@ -198,12 +196,12 @@ module or a minimal library may be enough.
       { difficulty: "Hard", prompt: "List three things Express does automatically that you'd otherwise write by hand in raw Node.js." },
     ],
     interviewQuestions: [
-      { question: "What problem does a web framework solve?", answer: "It handles the repetitive low-level plumbing of a server (routing, parsing request data, response helpers, error handling), so developers can focus on app logic instead of rebuilding it each project." },
+      { question: "What problem does a web framework solve?", answer: "It handles a server's repetitive low-level plumbing (routing, parsing request data, response helpers, error handling), so developers focus on app logic instead of rebuilding it each project." },
       { question: "Is Express a replacement for Node.js?", answer: "No. Express is a library on top of Node's built-in `http` module. It simplifies raw requests and responses, but Node still creates the server and handles connections." },
       { question: "Name one thing you'd have to write manually with raw Node.js that a framework provides out of the box.", answer: "Routing requests by method and path. In raw Node you check `req.method` and `req.url` with if-statements; a framework lets you write `app.get(\"/path\", handler)`." },
-      { question: "Why does raw `http.createServer` funnel every request through a single callback function, and what problem does that create as an app grows?", answer: "Node's http module is low-level: it gives you one entry point and you branch on method and URL yourself. As endpoints grow, that one function fills with if-statements and gets hard to read and maintain." },
+      { question: "Why does raw `http.createServer` funnel every request through a single callback function, and what problem does that create as an app grows?", answer: "Node's http module is low-level: one entry point, and you branch on method and URL yourself. As endpoints grow, that function fills with if-statements and gets hard to read and maintain." },
       { question: "In raw Node.js, what happens to a request for a URL you never explicitly checked with an if-statement?", answer: "It falls into whatever `else` branch you wrote, if any. If you didn't handle it, the response may hang, because Node has no automatic \"not found\" behavior." },
-      { question: "Name two other Node.js web frameworks besides Express, and what does having multiple options tell you about framework choice?", answer: "Fastify and Koa (also NestJS). Having several shows there's no single \"correct\" choice: each makes different trade-offs (performance, structure, minimalism) while solving the same routing and request-handling problem." },
+      { question: "Name two other Node.js web frameworks besides Express, and what does having multiple options tell you about framework choice?", answer: "Fastify and Koa (also NestJS). Having several shows there's no single \"correct\" choice: each makes different trade-offs (performance, structure, minimalism) for the same routing and request-handling problem." },
       { question: "Why does Express automatically respond with 404 to an unmatched route, when raw `http.createServer` does not do this automatically?", answer: "\"No route matched\" is so common that Express handles it once, in its routing system, so no project has to write that catch-all by hand." },
       { question: "What does it mean that \"a framework still runs your own code\"? What decisions does it not make for you?", answer: "The framework handles structure (matching requests to handlers, formatting responses), but it doesn't know what your app should do. The business logic in each handler (what to fetch, compute, or enforce) is still yours." },
     ],
@@ -218,16 +216,15 @@ module or a minimal library may be enough.
     description: "How a server decides which code handles a given URL and HTTP method.",
     explanation: `
 A backend does many things: list users, create orders, delete comments.
-Every request arrives with a **path** (like \`/users\` or \`/orders/42\`)
-and a **method** (GET, POST, PUT, DELETE...). Together they say what the
+Every request carries a **path** (\`/users\`, \`/orders/42\`) and a
+**method** (GET, POST, PUT, DELETE...). Together they say what the
 caller wants, and the server uses them to pick which function runs.
 
-That mapping from "method + path" to a handler function is **routing**.
-Each single mapping (like "GET /users runs this function") is a
-**route**.
+That mapping from "method + path" to a handler is **routing**. Each
+mapping ("GET /users runs this function") is a **route**.
     `.trim(),
     analogy:
-      "A router is like the directory board in an office lobby: you say who you want to see and why (a delivery or a meeting), and it tells you which floor and room to go to. Without it, you'd knock on every door in the building.",
+      "A router is the directory board in an office lobby: you say who you want and why (a delivery or a meeting), and it tells you the floor and room. Without it, you'd knock on every door.",
     examples: [
       {
         title: "Basic routes by method and path",
@@ -263,17 +260,16 @@ app.get("/products/:id", (req, res) => {
       },
     ],
     howItWorks: `
-When a request arrives, the framework checks your routes in the order
-you defined them, comparing each one's method and path pattern. At the
-first match, it runs that handler and stops looking (unless the handler
-passes control on). If nothing matches, it sends a default "not found"
-response.
+The framework checks your routes in the order you defined them,
+comparing each one's method and path pattern. At the first match it runs
+that handler and stops (unless the handler passes control on). If
+nothing matches, it sends a default "not found" response.
     `.trim(),
     whyItExists: `
-Without routing, one giant function would check the method and path
-with endless if-statements. Routing lets you declare clearly which code
-handles which request, so the codebase stays easy to navigate as it
-grows to dozens or hundreds of endpoints.
+Without routing, one giant function would check method and path with
+endless if-statements. Routing declares which code handles which
+request, so the codebase stays navigable at dozens or hundreds of
+endpoints.
     `.trim(),
     whenToUse: `
 Every endpoint needs a route. Whenever a client should reach some server
@@ -313,18 +309,17 @@ or internal helper isn't called by URL.
     level: "beginner",
     description: "Small functions that run before a request reaches its route handler. Each one can inspect, change or stop the request.",
     explanation: `
-Some work must happen on *every* (or almost every) request, whatever the
-route: logging it, checking the user is logged in, parsing the raw body.
-Repeating that in every handler is tedious and error-prone.
+Some work must happen on almost every request, whatever the route:
+logging, checking the user is logged in, parsing the raw body. Repeating
+it in every handler is tedious and error-prone.
 
-**Middleware** are functions that sit between the incoming request and
-its route handler. Each one can look at the request, do some work, and
-then either pass control to the next function or stop the chain (for
-example, rejecting an unauthenticated request before it reaches the
-route).
+**Middleware** are functions that sit between the request and its route
+handler. Each can inspect the request, do some work, then pass control
+to the next function or stop the chain (say, rejecting an
+unauthenticated request before it reaches the route).
     `.trim(),
     analogy:
-      "Think of airport security between the entrance and your gate: one checkpoint checks your ticket, another scans your bag, another checks your ID. Each one waves you on or stops you if something's wrong. Your route handler is the gate; middleware is everything you pass through to get there.",
+      "Airport security between the entrance and your gate: one checkpoint checks your ticket, another scans your bag, another checks your ID. Each waves you on or stops you. The route handler is the gate; middleware is everything you pass through to reach it.",
     examples: [
       {
         title: "A simple logging middleware",
@@ -361,14 +356,14 @@ app.get("/orders", requireAuth, (req, res) => {
       },
     ],
     howItWorks: `
-Middleware runs in the order it's registered, forming a chain. Each
-function receives \`(req, res, next)\`: the same request and response as a
-route handler, plus a \`next\` function.
+Middleware runs in registration order, forming a chain. Each function
+receives \`(req, res, next)\`: the same request and response as a route
+handler, plus a \`next\` function.
 
-Calling \`next()\` moves on to the next middleware, or to the matching
-route handler at the end of the chain. *Not* calling \`next()\` (for
-example, because you called \`res.send()\`) stops the chain, so nothing
-after it runs for that request.
+\`next()\` moves on to the next middleware, or to the matching route
+handler at the end of the chain. *Not* calling it (say, because you
+called \`res.send()\`) stops the chain; nothing after it runs for that
+request.
     `.trim(),
     diagram: `
 Request
@@ -384,7 +379,7 @@ Request
     `.trim(),
     whyItExists: `
 Middleware lets you write cross-cutting behavior once (logging, auth
-checks, body parsing, response compression) and apply it to many routes,
+checks, body parsing, response compression) and apply it to many routes
 instead of copy-pasting it into every handler.
     `.trim(),
     whenToUse: `
@@ -427,12 +422,12 @@ simpler to write inside that route's handler.
     description: "The full journey of a request, from arriving at your server to the response being sent back.",
     explanation: `
 Every backend interaction has the same shape: something asks (a
-**request**) and the server answers (a **response**). In between,
-several steps happen in a predictable order.
+**request**) and the server answers (a **response**). In between, steps
+happen in a predictable order.
 
-Knowing that sequence, the **request/response lifecycle**, helps you
-decide where logging and auth checks belong, and why a response
-sometimes never arrives.
+That sequence is the **request/response lifecycle**. Knowing it tells
+you where logging and auth checks belong, and why a response sometimes
+never arrives.
     `.trim(),
     analogy:
       "A drive-through: your car pulls up (a request arrives), you pass the ordering speaker and payment window (middleware), your order reaches the kitchen (the route handler), the food is made (business logic runs), and it's handed to you at the pickup window (the response is sent). If any step fails, you never reach the end.",
@@ -449,7 +444,7 @@ app.get("/products/:id", (req, res) => {  // 3. matched route runs
   }
   res.json(product);             // 5b. response
 });`,
-        explanation: "Every request to this server goes through the same numbered stages, even though the data differs each time.",
+        explanation: "Every request to this server goes through the same numbered stages, whatever the data.",
         walkthrough: [
           { code: "app.use(express.json());", explanation: "Stage 1: the raw body arrives as bytes and is parsed into a JavaScript object before anything else uses it." },
           { code: "app.use(logger);", explanation: "Stage 2: cross-cutting middleware runs; here it just records the request." },
@@ -508,18 +503,17 @@ Client ◄──────────────── response ────
     whyItExists: `
 A fixed lifecycle gives every developer a shared picture of where each
 piece of code runs relative to the rest. That's essential for debugging
-(why did this request never get logged?) and for deciding where new
-logic belongs.
+(why was this request never logged?) and for deciding where new logic
+belongs.
     `.trim(),
     whenToUse: `
 Use it when deciding where new logic belongs (global middleware, one
 route, or inside the handler) or when debugging an unexpected request.
     `.trim(),
     whenNotToUse: `
-You don't "use" the lifecycle directly; every request already runs
-through it. It applies to any HTTP backend, though very different
-systems (like a raw TCP server with no framework) may be structured
-differently.
+You don't "use" the lifecycle; every request already runs through it.
+It applies to any HTTP backend, though a very different system (a raw
+TCP server with no framework) may be structured differently.
     `.trim(),
     commonMistakes: [
       "Sending a second response after one was already sent, which causes a runtime error.",
@@ -537,7 +531,7 @@ differently.
       { question: "What happens if code tries to send a response after one has already been sent for the same request?", answer: "It typically causes a runtime error, since a single request can only be answered with one response." },
       { question: "List, in order, the main stages a request passes through in a typical Express app, from arrival to response.", answer: "Arrival, parsing (headers and body), global middleware, route matching, route-specific middleware, the route handler running the app logic, building the response (status, headers, body), and sending it back over the network." },
       { question: "Why does body-parsing like `express.json()` need to run before any middleware or handler that reads `req.body`?", answer: "`req.body` only exists after something reads and parses the raw bytes. Anything registered before the parser sees `req.body` as undefined." },
-      { question: "Why is understanding the lifecycle useful for debugging \"why did this request never get logged\"?", answer: "If logging middleware comes after something that can short-circuit the request (like an early auth check or blocklist), rejected requests never reach the logger. Knowing the fixed order tells you exactly which stages a request passed through." },
+      { question: "Why is understanding the lifecycle useful for debugging \"why did this request never get logged\"?", answer: "If logging middleware comes after something that can short-circuit the request (an early auth check or blocklist), rejected requests never reach the logger. Knowing the fixed order tells you exactly which stages a request passed through." },
       { question: "Give an example where a request not reaching the route handler is the intended, correct behavior.", answer: "Middleware rejecting an unauthenticated request with a 401 before a protected route. Ending early is the desired outcome here, not a bug." },
       { question: "Why does the lifecycle model apply to essentially every HTTP-based backend, regardless of framework or language?", answer: "HTTP is request in, response out. Any server built on it, in any language or framework, must receive a request, process it, and send exactly one response. Middleware and routing are details layered on that shape." },
     ],
@@ -552,22 +546,22 @@ differently.
     description: "The runtime that lets JavaScript run outside a browser, and the single-threaded, event-driven model behind it.",
     explanation: `
 JavaScript was built to run in a browser, reacting to clicks and typing.
-**Node.js** is a runtime that lets it run elsewhere, such as on a server
+**Node.js** is a runtime that lets it run elsewhere, such as a server
 handling HTTP requests. It pairs Chrome's **V8** engine (which turns
 JavaScript into fast machine instructions) with features a browser
-doesn't have, like reading files and opening network connections.
+lacks, like reading files and opening network connections.
 
-What surprises people: Node runs your JavaScript on a **single thread**,
-one line at a time. It stays fast because most backend work (reading
-files, querying databases, waiting on the network) is *waiting*, not
-computing. Node hands the waiting off, does other work, and returns to
-your code when the result is ready.
+The surprise: Node runs your JavaScript on a **single thread**, one line
+at a time. It stays fast because most backend work (reading files,
+querying databases, waiting on the network) is *waiting*, not computing.
+Node hands the waiting off, does other work, and returns to your code
+when the result is ready.
 
 That loop (run code, hand off anything that waits, run whatever is ready
 next) is the **event loop**.
     `.trim(),
     analogy:
-      "Node.js is like one waiter serving a whole restaurant. Instead of standing at one table until the kitchen finishes, the waiter takes the order, moves to the next table, and comes back when each dish is ready. One waiter serves far more tables this way, as long as no single task (like arguing with a customer for twenty minutes) hogs their attention.",
+      "Node.js is one waiter serving a whole restaurant. Instead of standing at one table until the kitchen finishes, the waiter takes the order, moves to the next table, and returns when each dish is ready. One waiter serves far more tables this way, as long as no single task (arguing with a customer for twenty minutes) hogs their attention.",
     examples: [
       {
         title: "Blocking vs. non-blocking file reads",
@@ -600,24 +594,24 @@ console.log("this logs first, before the read finishes");`,
     res.json(rows);
   });
 });`,
-        explanation: "A slow database query for one user doesn't stop the server from answering other users meanwhile. The thread isn't sitting idle waiting for it.",
+        explanation: "A slow query for one user doesn't stop the server answering other users meanwhile. The thread isn't idle waiting for it.",
       },
     ],
     howItWorks: `
 Node runs your JavaScript on one main thread. When your code does
 something that waits (reading a file, querying a database, making an
-HTTP request), Node doesn't wait on the main thread. It hands the work
-to the operating system or to a background thread pool called *libuv*,
-and keeps running the next JavaScript.
+HTTP request), Node hands the work to the operating system or to a
+background thread pool called *libuv*, and keeps running the next
+JavaScript.
 
 When the background work finishes, its callback (or promise) goes into a
-queue. The **event loop** keeps checking: "is the main thread free, and
-is a finished callback waiting?" When both are true, it runs that
-callback.
+queue. The **event loop** keeps checking "is the main thread free, and
+is a finished callback waiting?" and runs the callback when both are
+true.
 
-That's how one Node process can have thousands of database queries or
-file reads "in flight" at once, while only running one line of your
-JavaScript at any instant.
+That's how one Node process can have thousands of queries or file reads
+"in flight" at once while running one line of your JavaScript at any
+instant.
     `.trim(),
     diagram: `
  Your code            Background (libuv / OS)
@@ -637,11 +631,11 @@ JavaScript at any instant.
  once the thread is free
     `.trim(),
     whyItExists: `
-Older server designs often gave each connection its own thread. That
-works but gets expensive: thousands of connections mean thousands of
-threads, each with memory and scheduling overhead. Node handles huge
-numbers of *I/O-bound* connections (network and disk work, not heavy
-computation) on one thread by never letting it sit idle.
+Older server designs gave each connection its own thread. That works
+but gets expensive: thousands of connections mean thousands of threads,
+each with memory and scheduling overhead. Node handles huge numbers of
+*I/O-bound* connections (network and disk work, not heavy computation)
+on one thread by never letting it sit idle.
     `.trim(),
     whenToUse: `
 Node fits backends that mostly wait on I/O: REST APIs, real-time apps
@@ -649,11 +643,10 @@ Node fits backends that mostly wait on I/O: REST APIs, real-time apps
 client and a database or another service.
     `.trim(),
     whenNotToUse: `
-Node struggles with CPU-heavy work (image or video processing, large
-in-memory computation, hashing huge payloads), because it occupies the
-single thread and blocks everything else. Offload that work to worker
-threads, a separate service, or a language built for multi-threaded
-computation.
+CPU-heavy work (image or video processing, large in-memory computation,
+hashing huge payloads) occupies the single thread and blocks everything
+else. Offload it to worker threads, a separate service, or a language
+built for multi-threaded computation.
     `.trim(),
     commonMistakes: [
       "Running a long, synchronous, CPU-heavy loop in a request handler, which freezes the server for every other user until it ends.",
@@ -670,22 +663,10 @@ computation.
       { question: "What is the event loop?", answer: "The mechanism that keeps checking whether the main thread is free and whether background work has finished, and runs the matching callback when both are true." },
       { question: "Why is a CPU-heavy operation bad for Node.js performance?", answer: "It occupies the single main thread, so nothing else (including other users' responses) runs until it finishes. I/O work, by contrast, is handed off while it waits." },
       { question: "What is V8, and what job does it do inside Node.js?", answer: "V8 is Chrome's JavaScript engine. In Node it parses and runs your JavaScript as fast machine instructions. Node pairs it with APIs a browser doesn't need, like filesystem and networking." },
-      { question: "What does libuv do, and why does Node need it if JavaScript runs on a single thread?", answer: "libuv provides Node's event loop and a thread pool for work the OS can't do asynchronously on its own (like some filesystem calls). It lets Node hand off waiting work without blocking the JavaScript thread, then tells that thread when the work is done." },
+      { question: "What does libuv do, and why does Node need it if JavaScript runs on a single thread?", answer: "libuv provides Node's event loop and a thread pool for work the OS can't do asynchronously on its own (like some filesystem calls). Node hands waiting work to it without blocking the JavaScript thread, and it reports back when the work is done." },
       { question: "Between `fs.readFileSync(...)` followed by a `console.log`, and `fs.readFile(..., callback)` followed by the same `console.log`, which logs first relative to the file finishing?", answer: "With `readFileSync`, the log runs only after the whole file is read, because the call blocks. With `readFile`, the log runs immediately, before the read finishes, because the call returns right away and the callback runs later." },
       { question: "Why doesn't a slow database query for one user necessarily block the server from responding to other users at the same time?", answer: "The query is handed to the database (and the background/OS layer waiting on it), not run on Node's main thread. The thread stays free for other requests while it waits." },
-      { question: "A request handler runs a synchronous loop sorting a 10-million-item array. What happens to every other concurrent request while it runs?", answer: "They all stall. The main thread is busy with the loop, so it can't process the event loop's queue or any other JavaScript until the loop ends." },
       { question: "Why is it misleading to say \"Node.js is multi-threaded because it can handle many requests concurrently\"?", answer: "The concurrency comes from handing I/O waiting elsewhere, not from running your JavaScript on several threads. Your code still runs one line at a time; only the waiting happens in parallel." },
-      { question: "What actually happens, mechanically, when your code calls an asynchronous function like `fs.readFile`?", answer: "Node starts the operation, hands it to the OS or a background thread pool (via libuv), and returns control so the next line runs. When the work finishes, its callback is queued and the event loop runs it once the main thread is free." },
-      { question: "Why does Node.js tend to perform well for REST APIs and real-time apps, but poorly for heavy image or video processing done directly in a request handler?", answer: "REST APIs and real-time apps mostly wait on network or database I/O, which Node handles without blocking the thread. Image and video processing is CPU-bound and occupies the thread, blocking everything else while it runs." },
-      { question: "What would you reach for instead of doing CPU-heavy work directly in a Node.js request handler?", answer: "Worker threads, a separate service or process for the computation, or a language built for multi-threaded computation. That keeps the main thread free for other requests." },
-      { question: "One endpoint calls `JSON.parse` on a huge synchronous payload directly in its handler, and the whole server feels sluggish. Why could one endpoint slow down unrelated requests?", answer: "`JSON.parse` on a large payload runs synchronously on the main thread. While it parses, the event loop can't do anything else, so every other request, even to different endpoints, waits." },
-      { question: "Why does the event loop need to check both \"is the main thread free\" and \"is there a finished callback waiting,\" rather than running callbacks the instant their background work completes?", answer: "The main thread runs one thing at a time, so a finished callback can't interrupt running code. It waits in a queue until the thread is free, and then the event loop picks it up." },
-      { question: "Compare a traditional thread-per-connection server design to Node's single-thread-plus-event-loop design. What cost does Node avoid at scale?", answer: "Thread-per-connection adds memory and OS scheduling overhead for every open connection, which gets expensive at thousands of connections. Node handles many connections on one thread by never leaving it idle on I/O, avoiding the cost of creating and scheduling huge numbers of threads." },
-      { question: "Why is `fs.readFileSync` considered dangerous inside a production server's request handler, but safe in a one-off setup script?", answer: "In a request handler, blocking the single thread stalls every other request the process is serving. In a one-off script nothing else depends on that thread, so a brief block costs nothing." },
-      { question: "If Node hands off waiting for I/O elsewhere, what part of the code still has to run entirely on the single main thread with no way around it?", answer: "Your own JavaScript logic: every computation, loop and synchronous call runs on the main thread. Only the waiting on external operations (disk, network, database) is handed off." },
-      { question: "Three `console.log` calls: one before `setTimeout(fn, 0)`, one inside `fn`, and one right after the `setTimeout` call. What order do they print in?", answer: "First log, then third, then the one inside the callback. `setTimeout` always defers its callback until at least the current synchronous code finishes, even with a 0ms delay." },
-      { question: "Why does Node.js pairing V8 with extra APIs matter — what could JavaScript not do inside a browser that Node needed to add?", answer: "For security, browser JavaScript is sandboxed: no direct filesystem access and no opening arbitrary server sockets. Node adds APIs like `fs` and `net`/`http` on top of V8 so the same language can do server work a browser never allows." },
-      { question: "What's the relationship between \"waiting\" and \"computing\" in explaining why Node stays responsive under many concurrent connections despite being single-threaded?", answer: "Most backend work per request is waiting (on disk, network or a database), not computing. Node never lets the thread idle during that wait, so it does other requests' computing meanwhile. Many requests seem to progress at once, though computation still happens one step at a time." },
     ],
     prerequisites: ["servers-and-web-frameworks"],
     relatedTopics: ["servers-and-web-frameworks", "request-response-lifecycle", "background-jobs"],
@@ -698,11 +679,11 @@ computation.
     description: "The folder layout that keeps routes, business logic and data access apart as a backend grows.",
     explanation: `
 A backend with two or three routes fits in one file. Add validation,
-error handling, a database and a dozen endpoints, and that file grows to
+error handling, a database and a dozen endpoints, and it grows to
 hundreds of lines mixing three concerns: parsing HTTP requests, deciding
 what should happen, and talking to the database.
 
-**Project structure** splits those concerns into folders, so each piece
+**Project structure** gives each concern its own folder, so every piece
 of code has one job and a predictable home. A common layout:
 
 - \`routes/\`: which URLs exist.
@@ -711,7 +692,7 @@ of code has one job and a predictable home. A common layout:
 - \`models/\`: talking to the database.
     `.trim(),
     analogy:
-      "Think of a restaurant: the host (routes) decides which table a guest goes to, the server (controller) takes the order and carries it back, the chef (service) cooks from the recipe, and the pantry (model) holds the ingredients. One overworked person could do it all, but splitting the roles lets the kitchen serve more than a few tables without chaos.",
+      "A restaurant: the host (routes) seats each guest, the server (controller) takes the order and carries it back, the chef (service) cooks from the recipe, and the pantry (model) holds the ingredients. One person could do it all, but split roles let the kitchen serve more than a few tables without chaos.",
     examples: [
       {
         title: "Before: everything in one file",
@@ -754,7 +735,7 @@ async function createUser(email) {
 function findByEmail(email) {
   return db.query("SELECT * FROM users WHERE email = $1", [email]);
 }`,
-        explanation: "Each file now has one job. The route maps a URL to a controller, the controller only translates HTTP in and out, the service holds the rule ('emails must be unique'), and the model is the only place that knows SQL.",
+        explanation: "Each file has one job. The route maps a URL to a controller, the controller only translates HTTP in and out, the service holds the rule ('emails must be unique'), and the model is the only place that knows SQL.",
         walkthrough: [
           { code: "routes/users.js", explanation: "Declares which URL and method trigger this behavior and hands off at once. No logic here." },
           { code: "controllers/usersController.js", explanation: "Reads what it needs from the request, calls the service, and shapes the HTTP response. No business rules or SQL." },
@@ -783,18 +764,17 @@ function findByEmail(email) {
 
 # Run it with:
 $ npm run dev`,
-        explanation: "server.js is the one file that actually runs. Everything else (app.js and the folders below) is code that server.js requires, directly or indirectly. npm run dev is a package.json shortcut for node src/server.js, so nobody has to remember the entry-file path.",
+        explanation: "server.js is the one file that runs; everything else (app.js and the folders below) is code it requires, directly or indirectly. npm run dev is a package.json shortcut for node src/server.js, so nobody has to remember the entry-file path.",
       },
     ],
     howItWorks: `
-A request flows down through the layers and the response flows back up.
-The route matches a URL to a controller. The controller takes what it
-needs from the request and calls a service. The service applies business
-rules and calls a model for data. The model is the only layer that knows
-how data is stored.
+A request flows down the layers and the response flows back up. The
+route matches a URL to a controller. The controller takes what it needs
+from the request and calls a service. The service applies business rules
+and calls a model for data. Only the model knows how data is stored.
 
-Each layer only talks to the one directly below it. That's why you can
-change one layer (like swapping databases) without rewriting the others.
+Each layer talks only to the one directly below it, so you can change
+one layer (swap databases) without rewriting the others.
     `.trim(),
     diagram: `
 Route  →  Controller  →  Service  →  Model  →  Database
@@ -816,8 +796,8 @@ in more than one place.
     `.trim(),
     whenNotToUse: `
 For a tiny prototype, quick script, or two or three endpoints, four
-folders are often pure overhead. One tidy file is easier to follow than
-five nearly empty ones. Add structure when you feel the pain, not before.
+folders are pure overhead. One tidy file is easier to follow than five
+nearly empty ones. Add structure when you feel the pain, not before.
     `.trim(),
     commonMistakes: [
       "Putting raw database queries in route handlers or controllers, defeating the point of a data-access layer.",
@@ -835,22 +815,10 @@ five nearly empty ones. Add structure when you feel the pain, not before.
       { question: "What's the difference between a controller and a service?", answer: "A controller turns an HTTP request into a plain function call and shapes the response. A service holds the business logic, independent of HTTP." },
       { question: "How does a command like `npm run dev` know which file to actually run?", answer: "It's a shortcut in the `scripts` section of `package.json` that points at the real entry file: the one that calls `app.listen()` and starts the server." },
       { question: "Which single layer should be the only one that knows actual SQL or database queries directly, and why does that matter?", answer: "The model layer. With database access in one layer, a change in storage or queries only touches that layer, instead of scattered queries across routes, controllers and services." },
-      { question: "A controller function directly runs `db.query(...)` itself instead of calling a service. What problem does this create if the team later switches databases?", answer: "Database-specific code is now spread across every controller that queries directly. Switching databases means finding and rewriting all of them, not just the model layer." },
       { question: "Why is it bad practice for the same business rule, like \"email must be unique,\" to be duplicated inside multiple controllers?", answer: "When the rule changes or gets a bug fix, every copy must be found and updated. Missing one makes endpoints that should enforce the same rule behave differently." },
-      { question: "What does it mean for each layer to \"only talk to the one directly below it,\" and why does that make swapping a layer out easier?", answer: "Routes only call controllers, controllers only call services, and services only call models; no layer skips a level. So replacing one layer (like changing databases in the model) doesn't ripple upward, because the layers above depend only on its interface, not its internals." },
+      { question: "What does it mean for each layer to \"only talk to the one directly below it,\" and why does that make swapping a layer out easier?", answer: "Routes only call controllers, controllers only call services, services only call models; no layer skips a level. So replacing one layer (changing databases in the model) doesn't ripple upward, because the layers above depend only on its interface, not its internals." },
       { question: "What's the difference between `server.js` and `app.js` in the example project structure?", answer: "`app.js` creates the Express app and wires up middleware and routes. `server.js` is the entry point that imports `app.js` and calls `app.listen()`. Keeping them apart lets you import and test the app without starting a live server." },
-      { question: "A new developer isn't sure which file is a project's real entry point. Where should they look?", answer: "In the `scripts` section of `package.json`, at the script that runs the app (usually `dev` or `start`). It names the entry file directly, so nobody has to guess." },
-      { question: "Why does testing a business rule get harder when that rule lives directly inside a route handler mixed with HTTP-specific code?", answer: "You'd have to fake a whole HTTP request and response to test a rule that has nothing to do with HTTP. Moving the rule into a plain service function lets you test it with ordinary calls and inputs." },
-      { question: "A two-endpoint prototype adopts the full routes/controllers/services/models structure from day one. What's the likely downside?", answer: "With so little logic, the structure only adds indirection (jumping between four or five nearly empty files) with no real complexity to justify it. One tidy file would be easier to follow." },
-      { question: "What signal tells a team it's time to move from a single-file backend to a layered structure?", answer: "When the same logic is needed in more than one place, or the file has grown so unrelated concerns (HTTP handling, business rules, database queries) are hard to tell apart or navigate." },
-      { question: "Why does the route layer contain no logic in the layered example, and why keep it that thin?", answer: "Its one job is mapping URLs and methods to controllers. Keeping it thin means you can scan which endpoints exist at a glance, without business logic in the way." },
-      { question: "If `usersService.createUser` throws a `ValidationError` and the controller doesn't catch it, what happens to the request?", answer: "The error propagates uncaught. Depending on the error-handling setup, that usually means an unhandled rejection or a generic 500 instead of the intended specific error. So controllers (or error-handling middleware) usually need to catch expected service errors and translate them." },
-      { question: "What can a service function do that a model function specifically should not, and vice versa?", answer: "A service applies business rules (like checking an email is taken before creating a user). A model only reads and writes data. A model making business decisions, or a service writing raw SQL, blurs the boundary the layers exist to keep." },
-      { question: "Why is `usersService.createUser` described as \"reusable from anywhere, not tied to HTTP\"? What does that buy you?", answer: "It takes plain arguments and returns plain results instead of using `req` or `res`. So a controller, background job, CLI script or test can call it wherever the same rule is needed, without any HTTP machinery." },
-      { question: "What does the model layer being \"the only file that knows how a user is actually stored\" imply about switching from PostgreSQL to MongoDB, or adding caching?", answer: "The change stays inside the model layer. Services and controllers don't change, because they rely only on the model's function signatures (like `findByEmail`), not how they're implemented." },
       { question: "A service throws an error because a requested resource doesn't exist. Whose job is it to turn that into an HTTP 404 — the service or the controller?", answer: "The controller's. The service shouldn't know about HTTP status codes, since it should be reusable outside HTTP. The controller translates a business outcome (\"not found\") into the right HTTP response." },
-      { question: "Why might a small internal tool or one-off script deliberately not adopt this layered structure at all?", answer: "With little reused logic and only a few operations, maintaining separate route, controller, service and model files costs more than it gives. One simple file is faster to write and easier to follow for something small and short-lived." },
-      { question: "What's the practical risk of not knowing your project's real entry point when debugging unexpected behavior?", answer: "You might edit or reason about a file that never runs, or start the app in a way that skips config or middleware the real entry point sets up. The results won't match what you changed." },
     ],
     prerequisites: ["routing", "middleware"],
     relatedTopics: ["routing", "middleware", "dependency-injection", "npm-and-packages"],
@@ -867,18 +835,18 @@ framework, a database driver, a validation library, and dozens of
 packages those depend on. **npm** (Node Package Manager) installs and
 manages all of it.
 
-Every Node project has a \`package.json\` file that lists:
+Every Node project has a \`package.json\` listing:
 
 - Its name.
-- **dependencies**: code needed to run in production, like a web framework.
-- **devDependencies**: tools only needed while developing, like a test runner.
+- **dependencies**: code needed in production, like a web framework.
+- **devDependencies**: tools needed only while developing, like a test runner.
 - \`scripts\`: shortcuts like \`npm run dev\`.
 
-\`npm install\` reads that file, downloads everything listed (plus what
-*those* packages depend on), and puts it in a \`node_modules\` folder.
+\`npm install\` reads that file and downloads everything listed (plus what
+*those* packages depend on) into a \`node_modules\` folder.
     `.trim(),
     analogy:
-      "package.json is your project's shopping list: 'we need this framework, this validator, and this test tool only while building.' node_modules is the stocked pantry you get from that list. The lock file is the receipt, recording the exact brand and size of everything, so the next trip buys exactly the same items.",
+      "package.json is the shopping list: 'this framework, this validator, and this test tool only while building.' node_modules is the pantry stocked from that list. The lock file is the receipt, recording the exact brand and size of everything, so the next trip buys the same items.",
     examples: [
       {
         title: "A minimal package.json",
@@ -920,7 +888,7 @@ depends on) in the public npm registry, downloads them into
 \`node_modules\`, and adds an entry to \`package.json\`.
 
 It also writes the exact resolved version of every package, direct and
-transitive, into \`package-lock.json\`. That lock file makes installs
+transitive, into \`package-lock.json\`, which makes installs
 reproducible. Without it, two developers running \`npm install\` weeks
 apart could get different versions of the same "^4.19.0" dependency as
 new compatible releases come out.
@@ -928,9 +896,8 @@ new compatible releases come out.
     whyItExists: `
 Before package managers, reusing code meant downloading and copying
 files by hand, with no easy way to track versions or get updates. npm
-standardizes declaring what a project needs, finding existing packages,
-and installing everything (transitive dependencies included)
-reproducibly.
+standardizes declaring what a project needs, finding packages, and
+installing everything (transitive dependencies included) reproducibly.
     `.trim(),
     whenToUse: `
 Every real Node.js project uses npm. Even with one dependency,
@@ -938,9 +905,9 @@ package.json documents what the project needs and scripts standardize
 how to run it.
     `.trim(),
     whenNotToUse: `
-The real question is when to skip adding a dependency. A package for
-something trivial you could write in a few lines (like checking if a
-number is even) is one more thing to update and trust, for little gain.
+The real question is when to skip a dependency. A package for something
+trivial you could write in a few lines (checking if a number is even) is
+one more thing to update and trust, for little gain.
     `.trim(),
     commonMistakes: [
       "Committing node_modules to git instead of adding it to .gitignore and letting npm install rebuild it from package.json.",
@@ -958,21 +925,9 @@ number is even) is one more thing to update and trust, for little gain.
       { question: "What is package-lock.json for?", answer: "It records the exact resolved version of every installed package, direct and transitive, so future installs are reproducible instead of drifting as new compatible versions come out." },
       { question: "Why shouldn't `node_modules` be committed to version control, given that `npm install` can regenerate it?", answer: "It can be fully rebuilt from `package.json` (and `package-lock.json`) on any machine. Committing it bloats the repo with a huge derived folder that adds no information." },
       { question: "What does the caret (`^`) in `\"express\": \"^4.19.0\"` allow npm to install, and what does it forbid?", answer: "It allows any backward-compatible version under semantic versioning: any `4.x.x` at or above `4.19.0`. It forbids a new major version like `5.0.0`, which may have breaking changes." },
-      { question: "Two developers run `npm install` weeks apart on a project with only `\"express\": \"^4.19.0\"` in package.json and no lock file. Why might they get different versions?", answer: "The caret range allows any compatible `4.x.x`, and new releases can be published between the two installs. Without a lock file pinning the version, each install takes the newest match at that moment." },
-      { question: "How does committing package-lock.json solve the problem in the previous scenario?", answer: "The lock file records the exact versions resolved at install time, including every transitive dependency. When it's committed, `npm install` reuses those pinned versions instead of re-resolving the caret ranges." },
-      { question: "Why is hand-editing package-lock.json considered a mistake, even though it's just a text file?", answer: "Its entries (exact versions, integrity hashes, the dependency tree) must stay consistent with each other and with package.json. npm manages it automatically, and manual edits can easily put it out of sync with what's installed or with package.json." },
       { question: "What does `npm install express` do differently from `npm install` with no arguments?", answer: "`npm install` alone installs everything already in package.json. `npm install express` also adds `express` as a new entry under dependencies, then installs it." },
       { question: "What does the `-D` flag do in `npm install -D jest`, and why does it matter which category a package ends up in?", answer: "`-D` installs the package as a devDependency. It matters because production-only installs (for deployment) skip devDependencies, so the wrong category changes what ships." },
-      { question: "`jest` is accidentally installed as a regular dependency instead of a devDependency. What's the practical consequence in production?", answer: "A production install meant to skip devDependencies still pulls in `jest` and everything it depends on, bloating the deployed `node_modules` with a test tool the app never uses." },
-      { question: "What does `npx some-cli-tool` let you do that installing the package first and then running it does not?", answer: "It runs the package's command directly (downloading it temporarily if needed) without adding it to the project or installing it globally. Handy for one-off or rarely used command-line tools." },
-      { question: "What's the difference between what's read from package.json's scripts section and what running `node server.js` directly does?", answer: "A script like `\"dev\": \"node server.js\"` is just a named alias. `npm run dev` runs that exact command, so it behaves the same as typing it, under a shorter, standard name." },
-      { question: "Why does npm need to resolve and download transitive dependencies, not just the ones listed directly in package.json?", answer: "Most packages depend on other packages. If npm only installed what your package.json lists, those packages would be missing code they need and would fail." },
-      { question: "If dependencies includes express and devDependencies includes jest, what command installs only what's needed to run the app in production?", answer: "`npm install --omit=dev` (or the older `npm install --production`). It skips devDependencies and installs only regular dependencies." },
-      { question: "Why does npm exist — what problem did developers have before package managers when reusing someone else's code?", answer: "Reusing code meant finding, downloading and copying files by hand, with no standard way to track versions, get updates, or include a dependency's own dependencies. npm standardizes declaring, finding and installing packages (and their transitive dependencies) reproducibly." },
-      { question: "You clone a teammate's project and run `npm install`, but there's also a `.env` file needed with a `DATABASE_URL`. Why isn't `npm install` alone enough to run the app?", answer: "`npm install` only installs the code dependencies in package.json. It knows nothing about environment config like database connection strings, which are kept out of the package and version control (often in a gitignored `.env`) and must be set up separately." },
-      { question: "What's the risk of adding a dependency for something trivial you could write yourself in a few lines, from a package-management point of view?", answer: "Every dependency must be trusted and kept updated, and it grows your install size and dependency tree. For something as small as checking if a number is even, that ongoing cost outweighs the tiny effort saved." },
-      { question: "Why is package.json's scripts section useful even for a solo developer working alone?", answer: "It records exactly how to run, test or build the project, so you don't have to remember the underlying command, even months later." },
-      { question: "What's recorded in package.json versus package-lock.json — are they redundant with each other?", answer: "package.json records the version ranges the developer chose for direct dependencies (like `^4.19.0`). package-lock.json records the exact version installed for every package in the tree, direct and transitive. They serve different purposes and aren't redundant." },
+      { question: "You clone a teammate's project and run `npm install`, but there's also a `.env` file needed with a `DATABASE_URL`. Why isn't `npm install` alone enough to run the app?", answer: "`npm install` only installs the code dependencies in package.json. Environment config like connection strings is kept out of version control (often in a gitignored `.env`) and must be set up separately." },
     ],
     prerequisites: ["servers-and-web-frameworks"],
     relatedTopics: ["servers-and-web-frameworks", "project-structure", "deployment-and-cicd"],

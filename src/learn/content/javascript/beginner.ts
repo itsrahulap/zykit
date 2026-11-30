@@ -8,15 +8,15 @@ export const javascriptBeginnerTopics: Topic[] = [
     description:
       "The programming language that makes websites interactive.",
     explanation: `
-HTML and CSS give you a page of text and images. But on their own, nothing
-on the page *reacts* to you when you click, type or scroll.
+HTML and CSS give you a page of text and images, but nothing on it
+*reacts* when you click, type or scroll.
 
-JavaScript adds that behavior. It's a programming language that runs in your
-browser and lets a page respond to you: show a menu, check a form, update a
-price, or load new content without reloading.
+JavaScript adds that behavior. It's a programming language that runs in
+your browser and lets a page respond: show a menu, check a form, update a
+price, load new content without reloading.
 
-It also runs outside the browser: on servers (with Node.js), in mobile apps
-and even on some hardware. But it's still best known as "the language of the
+It also runs outside the browser: on servers (Node.js), in mobile apps,
+even on some hardware. But it's still best known as "the language of the
 web."
     `.trim(),
     analogy:
@@ -26,7 +26,7 @@ web."
         title: "A tiny piece of JavaScript",
         code: `alert("Hello! This popped up because of JavaScript.");`,
         explanation:
-          "Put this one line in a webpage and it shows a popup box. It's just an instruction the browser understands and runs.",
+          "Put this one line in a webpage and it shows a popup box. It's an instruction the browser understands and runs.",
         walkthrough: [
           { code: "alert(...)", explanation: "Calls a built-in browser function that shows a small popup box." },
           { code: '"Hello! This popped up..."', explanation: "The text in quotes is what appears in the popup." },
@@ -41,7 +41,7 @@ button.addEventListener("click", () => {
   alert("You clicked the button!");
 });`,
         explanation:
-          "This is closer to everyday JavaScript: find a piece of the page, then tell it what to do when the user interacts with it.",
+          "Closer to everyday JavaScript: find a piece of the page, then tell it what to do when the user interacts with it.",
       },
     ],
     howItWorks: `
@@ -61,15 +61,15 @@ Engine runs the instructions
 Page updates / responds
     `.trim(),
     whyItExists: `
-Early websites were static: you could read them, but not interact with
-them. JavaScript lets pages respond to the user right in the browser,
-without asking a server and reloading the whole page for every small change.
+Early websites were static: readable, not interactive. JavaScript lets
+pages respond to the user in the browser, without a server round trip and
+full reload for every small change.
     `.trim(),
     whenToUse: `
-Use JavaScript for anything that runs in a browser and reacts to the user
-right away: checking a form as someone types, updating a page without
-reloading, or building a whole single-page app. It's also a good fit for
-the server (via Node.js) if you want one language for client and server.
+Use it for anything in a browser that reacts to the user right away:
+checking a form as someone types, updating a page without reloading,
+building a single-page app. It also fits the server (via Node.js) if you
+want one language for client and server.
     `.trim(),
     whenNotToUse: `
 For CPU-heavy work (video processing, machine learning, low-level system
@@ -101,17 +101,17 @@ or no JavaScript.
       {
         question: "Where does JavaScript code run?",
         answer:
-          "Mostly in a browser's built-in JavaScript engine, but also on servers and in tools via Node.js, and in other runtimes (Deno, Bun, some IoT devices). The language is the same everywhere. What differs is which extra APIs (DOM, file system, etc.) the environment provides.",
+          "Mostly in a browser's JavaScript engine, but also on servers and in tools via Node.js, and in other runtimes (Deno, Bun, some IoT devices). The language is the same everywhere; only the extra APIs (DOM, file system, etc.) differ.",
       },
       {
         question: "Is JavaScript compiled or interpreted?",
         answer:
-          "Neither, strictly. Modern engines like V8 use just-in-time (JIT) compilation: code first runs through an interpreter, and code that runs often (\"hot\" code) is compiled to optimized machine code on the fly. It isn't compiled ahead of time like C++, nor purely interpreted line by line.",
+          "Neither, strictly. Modern engines like V8 use just-in-time (JIT) compilation: code first runs through an interpreter, and \"hot\" code that runs often is compiled to optimized machine code on the fly. Not ahead-of-time compiled like C++, not purely interpreted line by line.",
       },
       {
         question: "What is the relationship between JavaScript and ECMAScript?",
         answer:
-          "ECMAScript is the standard (maintained by the TC39 committee) that defines the language's syntax and behavior. JavaScript is its most common implementation, and the two names are used almost interchangeably. Names like ES6/ES2015 refer to specific yearly releases of the spec.",
+          "ECMAScript is the standard (maintained by the TC39 committee) defining the language's syntax and behavior. JavaScript is its most common implementation; the names are used almost interchangeably. ES6/ES2015 and similar names are yearly releases of the spec.",
       },
       {
         question: "What is a JavaScript engine? Can you name one?",
@@ -131,7 +131,7 @@ or no JavaScript.
       {
         question: "What does it mean that JavaScript is weakly typed?",
         answer:
-          "Many operations convert values between types automatically instead of raising an error. For example, `\"5\" - 1` becomes `4` because `-` turns the string into a number first. Handy at times, but a common source of subtle bugs, which is part of why TypeScript exists.",
+          "Many operations convert between types automatically instead of raising an error: `\"5\" - 1` becomes `4` because `-` turns the string into a number first. Handy at times, but a common source of subtle bugs, and part of why TypeScript exists.",
       },
       {
         question: "What is Node.js, and how does it differ from JavaScript in a browser?",
@@ -162,7 +162,7 @@ or no JavaScript.
         question:
           "Output-prediction: what does `console.log(typeof undeclaredVar)` print if `undeclaredVar` was never declared anywhere?",
         answer:
-          "It logs `\"undefined\"` instead of throwing a `ReferenceError`. `typeof` is designed to be safe on names that don't exist, one of the few operations that doesn't throw on a missing variable.",
+          "It logs `\"undefined\"` instead of throwing a `ReferenceError`. `typeof` is safe on names that don't exist, one of the few operations that doesn't throw on a missing variable.",
       },
       {
         question: "Is JavaScript case-sensitive?",
@@ -172,7 +172,7 @@ or no JavaScript.
       {
         question: "Why do some JavaScript files use semicolons and others don't?",
         answer:
-          "Automatic Semicolon Insertion (ASI) adds missing semicolons at line breaks under certain rules, so code without them usually still works. But ASI has edge cases: a line starting with `(` or `[` can merge with the previous line and silently change meaning. That's why many style guides still write semicolons.",
+          "Automatic Semicolon Insertion (ASI) adds missing semicolons at line breaks under certain rules, so code without them usually works. But a line starting with `(` or `[` can merge with the previous line and silently change meaning, which is why many style guides still write semicolons.",
       },
       {
         question: "Who created JavaScript, and why does that history come up in interviews?",
@@ -198,7 +198,7 @@ or no JavaScript.
         question:
           "Scenario: a team is choosing between vanilla JavaScript and a framework like React. What does JavaScript itself provide, and what does the framework add?",
         answer:
-          "JavaScript gives you the core language (variables, functions, control flow) and, in the browser, DOM APIs for finding and changing elements by hand. A framework adds a structured way to build UI from reusable components and a more efficient way to update the DOM as data changes. Underneath, it's still plain JavaScript.",
+          "JavaScript gives you the core language (variables, functions, control flow) and, in the browser, DOM APIs for finding and changing elements by hand. A framework adds a structured way to build UI from reusable components and an efficient way to update the DOM as data changes. Underneath, it's still plain JavaScript.",
       },
       {
         question: "Why can the same JavaScript code sometimes behave slightly differently across browsers?",
@@ -213,7 +213,7 @@ or no JavaScript.
       {
         question: "How does JavaScript's execution model compare to a language like Python's?",
         answer:
-          "Both usually run through an interpreter/JIT rather than full ahead-of-time compilation. But JavaScript was designed to be embedded in a host (a browser or Node.js) and relies entirely on that host for I/O. The spec itself has no built-in way to read a file or make a network request.",
+          "Both usually run through an interpreter/JIT rather than ahead-of-time compilation. But JavaScript was designed to be embedded in a host (a browser or Node.js) and relies entirely on it for I/O: the spec has no built-in way to read a file or make a network request.",
       },
     ],
     relatedTopics: ["variables", "functions"],
@@ -225,20 +225,20 @@ or no JavaScript.
     level: "beginner",
     description: "A named container for storing a value your program can reuse.",
     explanation: `
-Programs need to remember things: a username, a score, a price. A variable
-is a name for a piece of information, so you can reuse it without retyping
-the value.
+Programs need to remember things: a username, a score, a price. A
+variable names a piece of information so you can reuse it without
+retyping the value.
 
-In JavaScript, you create a variable with \`let\` or \`const\`:
+You create one with \`let\` or \`const\`:
 
-- Use **let** when the value might change later.
-- Use **const** when the value should stay the same after it's set.
+- **let** when the value might change later.
+- **const** when it should stay the same after it's set.
 
-There's also an older keyword, \`var\`. Modern code mostly avoids it, because
+There's also an older keyword, \`var\`. Modern code mostly avoids it;
 \`let\` and \`const\` behave more predictably.
     `.trim(),
     analogy:
-      "A variable is like a labeled jar. You write a label on it (the variable name) and put something inside (the value). Later, you just read the label to find what's inside.",
+      "A variable is a labeled jar: the label is the name, what's inside is the value. Later, you read the label to find what's inside.",
     examples: [
       {
         title: "Declaring variables",
@@ -270,9 +270,9 @@ const total2 = price2 + price2 * taxRate;`,
       },
     ],
     howItWorks: `
-When JavaScript sees \`let score = 0\`, it sets aside a space in memory,
-labels it "score" and stores 0 there. Whenever your code later uses
-\`score\`, JavaScript looks up that space and uses its current value.
+On \`let score = 0\`, JavaScript sets aside a space in memory, labels it
+"score" and stores 0 there. Whenever code later uses \`score\`, it looks
+up that space and uses its current value.
     `.trim(),
     whyItExists: `
 Without variables, you'd repeat the same values everywhere, and you couldn't
@@ -280,10 +280,9 @@ store anything that changes while the program runs, like a running total or
 the current user's name.
     `.trim(),
     whenToUse: `
-Use a variable whenever you need to store a value to use again: a running
-total, user input, a flag that tracks whether something happened. Use
-\`const\` by default, and switch to \`let\` only when the value really needs
-to change.
+Store a value you'll use again: a running total, user input, a flag that
+tracks whether something happened. Default to \`const\`; switch to \`let\`
+only when the value really needs to change.
     `.trim(),
     whenNotToUse: `
 A value you use exactly once may be clearer written directly where it's
@@ -301,7 +300,7 @@ needed. And avoid \`var\` in new code: it's never better than
       { difficulty: "Hard", prompt: "Write a small script that stores a product's `price` and `quantity` in variables and logs the total cost." },
     ],
     interviewQuestions: [
-      { question: "What's the difference between `var`, `let`, and `const`?", answer: "`var` is function-scoped (or global) and can be redeclared and reassigned. `let` is block-scoped and can be reassigned but not redeclared in the same scope. `const` is block-scoped and can't be reassigned after it's set. They differ in scope and in what reassignment/redeclaration they allow, not in what values they can hold." },
+      { question: "What's the difference between `var`, `let`, and `const`?", answer: "`var` is function-scoped (or global) and can be redeclared and reassigned. `let` is block-scoped and can be reassigned but not redeclared in the same scope. `const` is block-scoped and can't be reassigned after it's set. They differ in scope and reassignment rules, not in what values they can hold." },
       { question: "Can you declare the same variable name twice in the same scope with `let`?", answer: "No. Redeclaring a `let` (or `const`) in the same scope throws a `SyntaxError` (\"Identifier has already been declared\"). `var` allows it with no error." },
       { question: "What happens if you try to reassign a `const` variable?", answer: "JavaScript throws `TypeError: Assignment to constant variable.` when the reassignment runs. `const` locks the binding itself." },
       { question: "What's the difference between declaring a variable and initializing it?", answer: "Declaring tells the engine a name exists in a scope (`let x`). Initializing gives it its first value (`x = 5`, or both at once: `let x = 5`). For `var` and `let` these can be on separate lines. A `var` is `undefined` until then, while a `let`/`const` is inaccessible (in the TDZ) until its declaration line runs." },
@@ -323,12 +322,12 @@ needed. And avoid \`var\` in new code: it's never better than
       { question: "What does it mean for scopes to be nested?", answer: "An inner scope (a function or block) sits inside an outer one and can read variables from every surrounding scope, out to global. The reverse isn't true: an outer scope can't see an inner scope's variables." },
       { question: "If you declare a variable with `let` inside a function, can code outside that function access it?", answer: "No. Outside the function (or block), the variable is out of scope. The only way to reach its value is for the function to return or expose it." },
       { question: "What happens if you assign to a name with no `let`, `const`, or `var` at all, like `total = 5;`?", answer: "In non-strict mode, JavaScript silently creates a global variable. No error, but it pollutes the global scope. In strict mode (`\"use strict\"`, or inside any ES module or class), the same line throws a `ReferenceError`." },
-      { question: "Why is relying on implicit globals (assigning without a declaration keyword) considered risky?", answer: "It creates a variable outside any controlled scope, easy to miss when reading the function, and it can silently collide with a same-named variable elsewhere in a large codebase. Strict mode throws a `ReferenceError` on undeclared assignment to catch exactly these bugs early." },
-      { question: "Explain the TDZ in terms of lexical environments.", answer: "On entering a scope, the engine creates a lexical environment and registers every `let`/`const` name in it, marked uninitialized. Only when execution reaches the declaration does the binding become initialized and get its value. A lookup before that finds an uninitialized binding and throws. That's the TDZ." },
+      { question: "Why is relying on implicit globals (assigning without a declaration keyword) considered risky?", answer: "It creates a variable outside any controlled scope, easy to miss when reading the function, that can silently collide with a same-named variable elsewhere. Strict mode throws a `ReferenceError` on undeclared assignment to catch these bugs early." },
+      { question: "Explain the TDZ in terms of lexical environments.", answer: "On entering a scope, the engine creates a lexical environment and registers every `let`/`const` name in it as uninitialized. The binding is initialized only when execution reaches the declaration. A lookup before that finds an uninitialized binding and throws. That's the TDZ." },
       { question: "Why does JavaScript bother having a TDZ instead of just initializing `let`/`const` to `undefined` like `var`?", answer: "It turns reading a variable before its setup line into an immediate error, instead of a silent `undefined` that causes problems later. It also keeps `const` consistent: a `const` that started as `undefined` and later got its real value would effectively be reassigned, which `const` doesn't allow." },
       { question: "What's the key hoisting difference between a function declaration and a `let`/`var` declaration?", answer: "A function declaration is hoisted with its whole body, so you can call it before the line it's on. A `var` is hoisted as `undefined`, and a `let`/`const` is hoisted but uninitialized (TDZ). Only the function works early; the others just reserve the name." },
       { question: "Why does using `let` instead of `var` fix the classic loop-and-`setTimeout` bug?", answer: "With `var`, the whole loop shares one binding, so when the callbacks run they all see its final value. With `let`, each iteration gets a new binding, so each callback closes over its own copy with that iteration's value." },
-      { question: "Can two variables with the same name coexist in nested scopes at the same moment?", answer: "Yes. Each scope has its own binding, so an inner `let x` and an outer `let x` are two separate variables with the same name. The engine looks up a name from the current scope outward and stops at the first match, so the innermost one wins." },
+      { question: "Can two variables with the same name coexist in nested scopes at the same moment?", answer: "Yes. Each scope has its own binding, so an inner `let x` and an outer `let x` are separate variables. The engine looks a name up from the current scope outward and stops at the first match, so the innermost wins." },
       { question: "Output-prediction: what does `console.log(x); var x = 5;` print, and why not a `ReferenceError`?", answer: "It logs `undefined`. `var x` is hoisted and set to `undefined` right away, and the assignment `x = 5` hasn't run yet when `console.log` reads it." },
       { question: "Output-prediction: what does `console.log(y); let y = 5;` do?", answer: "It throws `ReferenceError: Cannot access 'y' before initialization`. `y` is hoisted but stays in the Temporal Dead Zone until its declaration runs, so reading it earlier throws." },
       { question: "Output-prediction: what does `let count = 1; { let count = 2; console.log(count); } console.log(count);` log?", answer: "It logs `2`, then `1`. The `{ }` block is a new scope where `let count = 2` shadows the outer `count`. After the block, the last `console.log` sees the untouched outer `count`, still `1`." },
@@ -361,7 +360,7 @@ The ones you'll use most:
 - **Object** — a collection of related data (including arrays and functions)
     `.trim(),
     analogy:
-      "Think of a toolbox with compartments for screws, nails and tape. Data types are those compartments: they tell you what you're holding, so you know what you can do with it.",
+      "A toolbox has compartments for screws, nails and tape. Data types are those compartments: they tell you what you're holding, so you know what you can do with it.",
     examples: [
       {
         title: "Checking a value's type",
@@ -402,9 +401,9 @@ user input, debugging an odd result, or deciding whether two values can be
 safely compared or combined. \`typeof\` is the quick way to check.
     `.trim(),
     whenNotToUse: `
-Don't check the type of values you created yourself and already know.
-\`typeof\` checks everywhere just add noise. Save them for boundaries: user
-input, API responses and arguments from code you don't control.
+Don't check the type of values you created and already know; \`typeof\`
+everywhere is noise. Save it for boundaries: user input, API responses
+and arguments from code you don't control.
     `.trim(),
     commonMistakes: [
       "Mixing up a number and a string that looks like a number, e.g. `\"5\" + 1` gives `\"51\"`, not `6`.",
@@ -420,7 +419,7 @@ input, API responses and arguments from code you don't control.
       { question: "What are the basic data types built into JavaScript?", answer: "Seven primitive types (String, Number, Boolean, Undefined, Null, Symbol and BigInt) plus Object, which covers everything else: plain objects, arrays, functions, dates and more." },
       { question: "What's the difference between a primitive and an object?", answer: "A primitive holds its value directly and is compared and copied by value: two strings with the same characters are equal. An object is held by reference, so it's compared and copied by reference: two separately created objects with identical contents are not `===` equal." },
       { question: "What does `typeof` return for a string, a number, and a boolean?", answer: "`\"string\"`, `\"number\"` and `\"boolean\"`. `typeof` returns a string naming the value's type, handy for quick runtime checks." },
-      { question: "What's the difference between `null` and `undefined`?", answer: "JavaScript gives you `undefined` automatically for a declared-but-unassigned variable, a missing argument or a missing property: nothing has been set yet. `null` is assigned deliberately by a developer to mean \"intentionally empty\"." },
+      { question: "What's the difference between `null` and `undefined`?", answer: "JavaScript gives you `undefined` automatically for a declared-but-unassigned variable, a missing argument or a missing property: nothing has been set yet. A developer assigns `null` deliberately to mean \"intentionally empty\"." },
       { question: "What is `NaN`, and what does the name stand for?", answer: "\"Not a Number\": the value numeric operations return when the result isn't a valid number, like `0 / 0` or `Number(\"abc\")`. Despite the name, `typeof NaN` is `\"number\"`, since it belongs to the Number type." },
       { question: "Is an array its own separate data type in JavaScript?", answer: "No. Arrays are a special kind of object (with numeric-like indices and a `length` property). `typeof []` returns `\"object\"`; to check for an array, use `Array.isArray()`." },
       { question: "Is a function a data type in JavaScript?", answer: "Functions are callable objects. `typeof` returns `\"function\"` for them instead of `\"object\"`, the one case where it tells a callable object apart from a plain one." },
@@ -440,8 +439,8 @@ input, API responses and arguments from code you don't control.
       { question: "Is JavaScript strongly or weakly typed, and what does that mean in practice?", answer: "Weakly typed. Operators convert between types instead of throwing when types don't match: `\"5\" * 2` silently becomes `10`. That's forgiving, but a common source of subtle bugs when a conversion happens where you didn't expect it." },
       { question: "Is JavaScript statically or dynamically typed?", answer: "Dynamically typed. Types aren't fixed or checked at compile time; they belong to the current value and are only checked as the code runs. TypeScript's static types are added on top to address this." },
       { question: "Can a variable's type change after it's declared?", answer: "Yes. A variable is just a name for whatever value it currently holds, so `let x = 5; x = \"now text\";` is legal. Only the value has a type, not the variable." },
-      { question: "Why are primitives compared by value while objects are compared by reference?", answer: "Primitives are stored directly, so comparing them compares their contents: `\"cat\" === \"cat\"` is `true`. Objects are stored as references, so `===` checks whether both variables point to the same object. Two separate objects with identical properties are still `!==`." },
-      { question: "What happens when you access a property on a primitive, like `\"hello\".length`?", answer: "JavaScript briefly wraps the primitive in its object type (here a `String` object), reads the property, then throws the wrapper away. The primitive never becomes an object; this \"auto-boxing\" just lets primitives use properties and methods." },
+      { question: "Why are primitives compared by value while objects are compared by reference?", answer: "Primitives are stored directly, so comparing them compares contents: `\"cat\" === \"cat\"` is `true`. Objects are stored as references, so `===` checks whether both variables point to the same object. Two separate objects with identical properties are still `!==`." },
+      { question: "What happens when you access a property on a primitive, like `\"hello\".length`?", answer: "JavaScript briefly wraps the primitive in its object type (here `String`), reads the property, then discards the wrapper. The primitive never becomes an object; this \"auto-boxing\" lets primitives use properties and methods." },
       { question: "Output-prediction: what does `typeof typeof 1` evaluate to?", answer: "`\"string\"`. The inner `typeof 1` returns the string `\"number\"`, and the type of any string is `\"string\"`." },
       { question: "Output-prediction: what does `console.log(1 + \"1\"); console.log(1 - \"1\");` log?", answer: "It logs `\"11\"` then `0`. `+` sees a string, so it turns the number into a string and joins them. `-` can't join strings, so it turns `\"1\"` into `1`, giving `1 - 1 = 0`." },
       { question: "Output-prediction: what does `console.log([1, 2, 3] + [4, 5, 6])` log?", answer: "The string `\"1,2,34,5,6\"`. `+` converts both arrays to strings first (arrays join their elements with commas), giving `\"1,2,3\"` and `\"4,5,6\"`, which are then joined." },
@@ -458,9 +457,9 @@ input, API responses and arguments from code you don't control.
     level: "beginner",
     description: "Symbols that perform actions on values, like math or comparisons.",
     explanation: `
-You often need to do things with values: add two numbers, check which is
-bigger, or combine two conditions into one decision. **Operators** are the
-symbols that do this. Each takes one or more values and produces a result.
+You often need to add two numbers, check which is bigger, or combine two
+conditions into one decision. **Operators** are the symbols that do this.
+Each takes one or more values and produces a result.
 
 The groups you'll use daily:
 
@@ -470,7 +469,7 @@ The groups you'll use daily:
 - **Assignment**: \`= += -=\` for storing or updating a value
     `.trim(),
     analogy:
-      "Operators are like calculator buttons: each one does a specific, predictable action with the numbers you've entered.",
+      "Operators are calculator buttons: each does a specific, predictable action with the numbers you've entered.",
     examples: [
       {
         title: "Arithmetic and comparison",
@@ -527,7 +526,7 @@ logical operators to read at a glance, move it into a well-named variable.
       { difficulty: "Hard", prompt: "Write a one-line expression using `&&` and `||` that checks if a user is either an admin or (a member and over 18)." },
     ],
     interviewQuestions: [
-      { question: "What's the difference between `==` and `===`?", answer: "`==` (loose equality) converts differing types to a common type before comparing, which gives surprises like `\"5\" == 5`. `===` (strict equality) compares value and type with no conversion, so different types are never equal. It's the safer default almost always." },
+      { question: "What's the difference between `==` and `===`?", answer: "`==` (loose equality) converts differing types to a common type before comparing, which gives surprises like `\"5\" == 5`. `===` (strict equality) compares value and type with no conversion, so different types are never equal. It's almost always the safer default." },
       { question: "What does the `%` (modulo) operator do?", answer: "It returns the remainder after division: `10 % 3` is `1`, since 3 goes into 10 three times with 1 left over. It's the standard way to check divisibility (`n % 2 === 0` for even) or wrap a number into a fixed range." },
       { question: "What's the difference between `=`, `==`, and `===`?", answer: "`=` is assignment: it stores a value in a variable. `==` and `===` are comparisons that produce a boolean; `==` converts types first, `===` doesn't. Writing `=` in a condition by mistake is a classic bug: `if (x = 5)` assigns 5 to x and the condition is truthy." },
       { question: "What do `&&` and `||` do?", answer: "`&&` (AND) is truthy only if both operands are truthy; `||` (OR) needs at least one. Both combine conditions into one true/false decision." },
@@ -536,14 +535,14 @@ logical operators to read at a glance, move it into a well-named variable.
       { question: "Why does `a || b` sometimes not evaluate `b` at all?", answer: "`||` needs only one truthy operand. Once `a` is truthy, `b` can't change the answer, so it's skipped. This matters if `b` is a function call with side effects: they won't happen." },
       { question: "If both operands of `&&` are truthy, what does the expression actually evaluate to?", answer: "Not `true`. If the first operand is truthy, `&&` returns the second operand's value, so `\"a\" && \"b\"` is `\"b\"`. It only looks boolean when the operands are booleans." },
       { question: "If the first operand of `||` is truthy, what does the expression evaluate to?", answer: "That operand's own value, not `true`. `||` returns the first truthy operand, so `\"hello\" || \"fallback\"` is `\"hello\"`. Default-value patterns like `const name = input || \"Guest\";` rely on this." },
-      { question: "What is operator precedence, and how does it explain the result of `2 + 3 * 4`?", answer: "Precedence is the fixed order JavaScript evaluates mixed operators in, regardless of left-to-right order. Multiplication binds tighter than addition, so `3 * 4` (`12`) comes first, then `2 + 12` gives `14`, not `20`." },
+      { question: "What is operator precedence, and how does it explain the result of `2 + 3 * 4`?", answer: "Precedence is the fixed order JavaScript evaluates mixed operators in, regardless of left-to-right position. Multiplication binds tighter than addition, so `3 * 4` (`12`) comes first, then `2 + 12` gives `14`, not `20`." },
       { question: "What's the difference between `x += 1` and `x = x + 1`?", answer: "Nothing in practice. `+=` is shorthand: it reads `x`, adds `1` and stores the result back in `x`, exactly like the longer form." },
       { question: "What is the nullish coalescing operator (`??`), and how does it differ from `||`?", answer: "`a ?? b` gives `b` only when `a` is `null` or `undefined`. Other falsy values like `0`, `\"\"` or `false` are returned as-is. `||` falls back for any falsy `a`, which wrongly overrides valid values like `0` or an empty string." },
       { question: "What is optional chaining (`?.`), and what problem does it solve?", answer: "It returns `undefined` instead of throwing when a value partway down a chain is `null` or `undefined`. `user?.address?.city` safely gives `undefined` if `user` or `address` is missing, instead of throwing `TypeError: Cannot read properties of undefined`." },
       { question: "What's the difference between `++x` (prefix) and `x++` (postfix)?", answer: "Both add 1 to `x`, but the expression's value differs: `++x` increments first and gives the new value; `x++` gives the old value, then increments. This only matters inside a larger expression: `arr[i++]` indexes with the current `i`, then increments it." },
       { question: "Why do `&&` and `||` return one of their actual operand values instead of a plain boolean?", answer: "It's deliberate, and it enables useful patterns: default values (`input || \"default\"`), guarded property access (`user && user.name`) and conditional calls (`isReady && doThing()`). All rely on getting a real value back, not just `true`/`false`." },
       { question: "What does `NaN == NaN` evaluate to? What about `NaN === NaN`?", answer: "Both are `false`. Under the IEEE 754 spec, `NaN` never equals any value, including itself, whichever equality operator you use." },
-      { question: "Why does `0.1 + 0.2 === 0.3` evaluate to `false`?", answer: "JavaScript numbers are IEEE 754 double-precision floats, which can't store most decimal fractions exactly in binary. `0.1 + 0.2` is actually about `0.30000000000000004`, not exactly `0.3`. Exact equality on floats is unreliable in every language that uses this format, not just JavaScript." },
+      { question: "Why does `0.1 + 0.2 === 0.3` evaluate to `false`?", answer: "JavaScript numbers are IEEE 754 double-precision floats, which can't store most decimal fractions exactly in binary. `0.1 + 0.2` is about `0.30000000000000004`, not `0.3`. Exact float equality is unreliable in every language using this format, not just JavaScript." },
       { question: "Output-prediction: what does `console.log(1 < 2 < 3)` log?", answer: "`true`, but not for the obvious reason. `<` runs left to right, so it's `(1 < 2) < 3`: `1 < 2` is `true`, then `true < 3` turns `true` into `1`, and `1 < 3` is `true`. The same pattern gives a misleading `true` for `3 < 2 < 1`, since it becomes `false < 1` → `0 < 1`." },
       { question: "Output-prediction: what do `console.log(\"5\" == 5)` and `console.log(\"5\" === 5)` log?", answer: "`true` then `false`. `==` converts `\"5\"` to the number `5` first, so they match. `===` never converts types, and a string is never strictly equal to a number." },
       { question: "Output-prediction: what do `console.log(null ?? \"default\")` and `console.log(0 ?? \"default\")` log?", answer: "`\"default\"` then `0`. `??` only falls back for `null` or `undefined`. `0` isn't nullish, so it's returned even though it's falsy." },
@@ -566,7 +565,7 @@ The main tool is the \`if\` statement. It runs a block only when a test is
 true, and offers alternatives with \`else if\` and \`else\`.
     `.trim(),
     analogy:
-      "It's like a fork in the road with a sign: 'If it's raining, take the covered path. Otherwise, take the shortcut.' Your code reads the sign and picks a path.",
+      "A fork in the road with a sign: 'If it's raining, take the covered path. Otherwise, take the shortcut.' Your code reads the sign and picks a path.",
     examples: [
       {
         title: "if / else if / else",
@@ -594,7 +593,7 @@ if (hour < 12) {
 const message = age >= 18 ? "You can vote" : "You can't vote yet";
 console.log(message); // "You can vote"`,
         explanation:
-          "For a simple choice between two values, a ternary (`condition ? ifTrue : ifFalse`) is a one-line alternative to if/else.",
+          "For a simple choice between two values, a ternary (`condition ? ifTrue : ifFalse`) is a one-line if/else.",
       },
     ],
     howItWorks: `
@@ -615,7 +614,7 @@ Check condition
 check next condition (repeat)
     `.trim(),
     whyItExists: `
-A program that always does the same thing, whatever the input, isn't very
+A program that always does the same thing, whatever the input, isn't
 useful. Conditions let code adapt to the current data or situation.
     `.trim(),
     whenToUse: `
@@ -624,10 +623,9 @@ advance: user input, an API value, the current time. If you can describe
 your logic with "if," it's a condition.
     `.trim(),
     whenNotToUse: `
-If every branch does almost the same thing, a simpler solution like a
-lookup object or a default value may avoid the repetition. A \`switch\` (or
-a lookup) also reads better than five or more \`else if\` blocks checking
-the same variable.
+If every branch does almost the same thing, a lookup object or a default
+value may avoid the repetition. A \`switch\` (or a lookup) also reads
+better than five or more \`else if\` blocks checking the same variable.
     `.trim(),
     commonMistakes: [
       "Forgetting the `else` and assuming a variable is always set inside the `if` block.",
@@ -648,11 +646,11 @@ the same variable.
       { question: "Does `switch` compare its cases with `==` or `===`?", answer: "Strict equality (`===`). `switch` never converts types, so `switch (1) { case \"1\": ... }` won't match, even though `1 == \"1\"` is `true`." },
       { question: "What is 'fallthrough' in a `switch` statement, and why does `break` matter?", answer: "Without a `break`, execution doesn't stop after a matching case: it falls into the next case's code and runs it too, until a `break` or the end of the `switch`. `break` makes each case an isolated branch." },
       { question: "Can you chain multiple `else if` blocks indefinitely? What decides which one actually runs?", answer: "Yes, there's no limit. JavaScript checks conditions top to bottom, runs the first truthy one and skips the rest of the chain, even if a later condition would also match." },
-      { question: "What's the practical difference between nesting `if` statements and chaining them with `else if`?", answer: "Nested `if`s check conditions that depend on each other (the inner check only matters once the outer one passed). An `else if` chain checks mutually exclusive alternatives for one decision. Deep nesting for what are really alternatives is harder to read than a flat chain." },
-      { question: "Why might a lookup object be a better choice than a long `else if` chain?", answer: "When each branch just maps one input to one output (e.g. a status code to a message), a lookup object (`messages[code]`) replaces the chain with one property access. It's shorter, doesn't repeat the variable, and you extend it by adding a key." },
+      { question: "What's the practical difference between nesting `if` statements and chaining them with `else if`?", answer: "Nested `if`s check conditions that depend on each other (the inner check only matters once the outer one passed). An `else if` chain checks mutually exclusive alternatives for one decision. Deep nesting for what are really alternatives reads worse than a flat chain." },
+      { question: "Why might a lookup object be a better choice than a long `else if` chain?", answer: "When each branch maps one input to one output (e.g. a status code to a message), a lookup object (`messages[code]`) replaces the chain with one property access. It's shorter, doesn't repeat the variable, and extends by adding a key." },
       { question: "Why does `if (0)` skip its block, but `if (\"0\")` run it?", answer: "The number `0` is falsy. The string `\"0\"` is non-empty, and every non-empty string is truthy, whatever its characters. String truthiness depends only on length." },
       { question: "Can a `switch` statement handle range checks or complex boolean conditions directly, like `age > 18`?", answer: "Not directly; `switch` matches fixed values with strict equality. A workaround is `switch (true) { case age > 18: ... }`, which compares each `case` expression with `true`. But an `if/else if` chain is usually clearer." },
-      { question: "Beyond syntax, what's a real difference between a ternary and an `if/else` statement?", answer: "A ternary is an expression: it produces a value you can assign, pass as an argument or put in a string. An `if/else` is a statement that produces no value, so choosing a value with it means declaring a variable and assigning it in each branch." },
+      { question: "Beyond syntax, what's a real difference between a ternary and an `if/else` statement?", answer: "A ternary is an expression: it produces a value you can assign, pass as an argument or put in a string. An `if/else` is a statement with no value, so choosing a value with it means declaring a variable and assigning it in each branch." },
       { question: "Output-prediction: does `if ([]) console.log(\"truthy\"); else console.log(\"falsy\");` log \"truthy\" or \"falsy\", and why does that surprise people?", answer: "It logs `\"truthy\"`. An empty array is an object, and every object (including `[]` and `{}`) is truthy, even when empty. Only the fixed falsy values (`false`, `0`, `\"\"`, `null`, `undefined`, `NaN`) are falsy." },
       { question: "Output-prediction: what does `switch (1) { case \"1\": console.log(\"string one\"); break; case 1: console.log(\"number one\"); break; default: console.log(\"none\"); }` log?", answer: "It logs `\"number one\"`. `switch` uses strict equality, so `1` doesn't match `\"1\"` (different types) but does match `case 1`." },
       { question: "Output-prediction: what does `let result; if (false) { result = \"a\"; } console.log(result);` log?", answer: "It logs `undefined`. The `if` body never runs and there's no `else`, so `result` is never assigned and stays `undefined`." },
@@ -671,8 +669,8 @@ the same variable.
     explanation: `
 Often you need to do the same thing many times: print every item in a list,
 check every user, count from 1 to 100. Writing that out by hand is tedious
-and error-prone. A **loop** repeats a block of code for you, either a fixed
-number of times or until a condition is no longer true.
+and error-prone. A **loop** repeats a block of code, either a fixed number
+of times or until a condition stops being true.
 
 The two you'll use most:
 
@@ -680,7 +678,7 @@ The two you'll use most:
 - **while** — when you want to repeat until some condition becomes false
     `.trim(),
     analogy:
-      "A loop is like telling someone: 'Keep folding laundry until the basket is empty.' One instruction, repeated, instead of a new one for every item.",
+      "A loop is telling someone 'Keep folding laundry until the basket is empty.' One instruction, repeated, instead of a new one per item.",
     examples: [
       {
         title: "A basic for loop",
@@ -733,9 +731,8 @@ Check condition
  exit loop
     `.trim(),
     whyItExists: `
-Loops let you write one block of logic and apply it to many items or
-repetitions, instead of duplicating code that's tedious to write and hard to
-change.
+Loops apply one block of logic to many items or repetitions, instead of
+duplicated code that's tedious to write and hard to change.
     `.trim(),
     whenToUse: `
 Use a loop to repeat an action for every item in a collection, or to repeat
@@ -758,8 +755,8 @@ clearer than a loop. And to transform or filter every item in an array,
       { difficulty: "Hard", prompt: "Use a nested loop to print a 5x5 grid of `*` characters." },
     ],
     interviewQuestions: [
-      { question: "What's the difference between `for` and `while`?", answer: "A `for` loop puts the counter's setup, condition and update on one line, so it fits when you know how many times (or over what range) to repeat. A `while` loop has only a condition, checked before each pass, so it fits when repetition depends on something other than a simple counter." },
-      { question: "What causes an infinite loop?", answer: "A condition that never becomes false. Usually the code that should change the tested value (like `i++`, or updating a flag in a `while`) is missing, runs on the wrong branch, or moves the value the wrong way." },
+      { question: "What's the difference between `for` and `while`?", answer: "A `for` loop puts the counter's setup, condition and update on one line, so it fits when you know how many times (or over what range) to repeat. A `while` loop has only a condition, checked before each pass, so it fits when repetition depends on more than a simple counter." },
+      { question: "What causes an infinite loop?", answer: "A condition that never becomes false. Usually the code that should change the tested value (`i++`, or updating a flag in a `while`) is missing, runs on the wrong branch, or moves the value the wrong way." },
       { question: "What do `break` and `continue` do?", answer: "`break` exits the loop immediately; no more iterations run. `continue` skips the rest of the current iteration and jumps to the next condition check, without leaving the loop." },
       { question: "What is a `for...of` loop, and what does it iterate over?", answer: "A loop over the values of any iterable (arrays, strings, Maps, Sets) with no index variable, so there's no counter to manage and no off-by-one risk." },
       { question: "What's the difference between `for...of` and `for...in`?", answer: "`for...of` loops over an iterable's values (an array's elements, a string's characters). `for...in` loops over an object's enumerable property keys, as strings. On an array it gives indices as strings (`\"0\"`, `\"1\"`, ...), not values, so it's generally kept for plain objects." },
@@ -768,10 +765,10 @@ clearer than a loop. And to transform or filter every item in an array,
       { question: "Why does modifying an array's length while looping over it with a classic indexed `for` loop cause bugs?", answer: "Adding or removing elements shifts the indexes of everything after them, while the loop index keeps advancing. So the loop can skip an element or process one twice, with no error to warn you." },
       { question: "Inside a nested loop, does a plain `break` exit both loops or just the inner one?", answer: "Just the inner one; a bare `break` exits only the nearest loop. To exit an outer loop from inside, use a label, like `outer: for (...) { for (...) { break outer; } } `." },
       { question: "Can you use `continue` inside a `for...of` loop?", answer: "Yes. It works as in any loop: it skips the rest of the current iteration and moves to the next value." },
-      { question: "Why is `for...of` generally preferred over a classic indexed `for` loop when you just need each value?", answer: "It removes the bugs that come with managing an index by hand (off-by-one errors, wrong comparisons, forgetting to increment), and it reads directly as \"for each value in this collection.\"" },
+      { question: "Why is `for...of` generally preferred over a classic indexed `for` loop when you just need each value?", answer: "It removes the bugs of managing an index by hand (off-by-one errors, wrong comparisons, forgetting to increment), and reads directly as \"for each value in this collection.\"" },
       { question: "What's a key behavior difference between a classic `for` loop and `.forEach()`?", answer: "`.forEach()` calls a callback once per element, so each call has its own function scope, which works naturally with `let`/`const` closures. But `break`/`continue`/`return` can't control the iteration the way they do in a real loop: you can't stop a `.forEach()` early." },
       { question: "Can `break` be used inside `.forEach()`? Why or why not?", answer: "No. `break` only works inside real loops (`for`, `while`, `do...while`). `.forEach()` is a function called repeatedly, not loop syntax, so `break` in its callback is a `SyntaxError`. To stop early, use `for...of` with `break`, or a method like `.some()`/`.find()` that stops once satisfied." },
-      { question: "Why does a `let` counter in a `for` loop create a new binding on every iteration, and why does that matter for closures?", answer: "The spec defines `for (let i ...)` to create a fresh `i` for each iteration (carrying over the previous value), instead of one shared binding. That lets a closure in the loop body, like a `setTimeout` callback, capture that iteration's own `i`, instead of all callbacks sharing one final value as with `var`." },
+      { question: "Why does a `let` counter in a `for` loop create a new binding on every iteration, and why does that matter for closures?", answer: "The spec defines `for (let i ...)` to create a fresh `i` per iteration (carrying over the previous value), not one shared binding. So a closure in the loop body, like a `setTimeout` callback, captures that iteration's own `i`, instead of all callbacks sharing one final value as with `var`." },
       { question: "Output-prediction: what does `for (let i = 0; i < 3; i++) { if (i === 1) continue; console.log(i); }` log?", answer: "It logs `0` then `2`. When `i` is `1`, `continue` skips the `console.log` and the loop moves on to `i = 2`." },
       { question: "Output-prediction: what does `outer: for (let i = 0; i < 2; i++) { for (let j = 0; j < 2; j++) { if (j === 1) continue outer; console.log(i, j); } } ` log?", answer: "It logs `0 0` then `1 0`. When `j` is `1`, `continue outer` jumps to the next outer iteration before the inner `console.log` runs, so each outer pass only logs `j = 0`." },
       { question: "Trap: what's wrong with `let i = 0; while (i < 5) { console.log(i); }`, and what actually happens when it runs?", answer: "It's an infinite loop that logs `0` forever. Nothing in the body changes `i`, so `i < 5` stays true. It needs something like `i++;` inside the block." },
@@ -788,7 +785,7 @@ clearer than a loop. And to transform or filter every item in an array,
     description: "A reusable, named block of code that performs a specific task.",
     explanation: `
 As programs grow, you need the same task in several places: calculate a
-total, check an email, format a date. Instead of repeating that logic, wrap
+total, check an email, format a date. Instead of repeating the logic, wrap
 it in a **function**: a named block of code you can "call" whenever you
 need it.
 
@@ -796,7 +793,7 @@ A function can take inputs (**parameters**) and send back a result (with
 \`return\`).
     `.trim(),
     analogy:
-      "A function is like a recipe. You give it ingredients (parameters), it follows the steps, and it hands back a finished dish (the return value). You can reuse it as often as you like.",
+      "A function is a recipe: give it ingredients (parameters), it follows the steps and hands back a finished dish (the return value). Reuse it as often as you like.",
     examples: [
       {
         title: "Declaring and calling a function",
@@ -822,10 +819,9 @@ console.log(result); // 5`,
       },
     ],
     howItWorks: `
-When you call a function, JavaScript pauses the current line, runs the
-function's code with the arguments you passed, and, if there's a
-\`return\`, sends a value back to where it was called. Execution then
-continues from there.
+A call pauses the current line, runs the function's code with the
+arguments you passed, and, if there's a \`return\`, sends a value back to
+the call site. Execution then continues from there.
     `.trim(),
     whyItExists: `
 Functions let you name a piece of logic once and reuse it anywhere. Code
@@ -838,9 +834,9 @@ chunk of code does one clear, nameable thing: checking an email,
 calculating a total, formatting a date.
     `.trim(),
     whenNotToUse: `
-Don't wrap a one-off single line in a function just because you can; it
-adds indirection with no benefit. And a function doing five unrelated
-things should usually be split into smaller, focused ones.
+Don't wrap a one-off line in a function just because you can; it adds
+indirection with no benefit. And a function doing five unrelated things
+should be split into focused ones.
     `.trim(),
     commonMistakes: [
       "Forgetting to `return` a value and expecting the function to give one back automatically.",
@@ -855,7 +851,7 @@ things should usually be split into smaller, focused ones.
     interviewQuestions: [
       { question: "What's the difference between a parameter and an argument?", answer: "A parameter is the placeholder name in the function's definition (`function add(a, b)`: `a` and `b`). An argument is the actual value passed at the call (`add(2, 3)`: `2` and `3`)." },
       { question: "What happens if a function has no `return` statement?", answer: "It returns `undefined` when it reaches the end. Calling it doesn't throw, but any code using its \"result\" gets `undefined`." },
-      { question: "What's the difference between a function declaration and an arrow function?", answer: "Besides shorter syntax, arrow functions have no own `this`, `arguments` or `super`, and can't be used with `new`. They take `this` from the surrounding scope. Regular functions get their own `this` (set by how they're called) and their own `arguments` object." },
+      { question: "What's the difference between a function declaration and an arrow function?", answer: "Besides shorter syntax, arrow functions have no own `this`, `arguments` or `super`, can't be used with `new`, and take `this` from the surrounding scope. Regular functions get their own `this` (set by how they're called) and their own `arguments` object." },
       { question: "What's the difference between a function declaration and a function expression?", answer: "A declaration (`function foo() {}`) is hoisted with its full body, so you can call it before the line it's on. An expression (`const foo = function () {}`) is part of an assignment; the variable follows normal `let`/`const`/`var` hoisting, so the function isn't callable until that line runs." },
       { question: "Can a function have more than one `return` statement?", answer: "Yes, often one per `if/else` branch. The first one that runs ends the function; code after it doesn't run." },
       { question: "What happens if you call a function with fewer arguments than it has parameters?", answer: "The missing parameters are `undefined` (or their default value, if set). JavaScript doesn't complain about the count, unlike many statically typed languages." },
@@ -867,9 +863,9 @@ things should usually be split into smaller, focused ones.
       { question: "What is a higher-order function?", answer: "A function that takes a function as an argument, returns one, or both. `.map()`, `.filter()` and `.reduce()` are higher-order because each takes a callback." },
       { question: "What is a closure, in plain terms?", answer: "A function that remembers the variables of the scope it was defined in, even after that scope has finished. A function returned from another function can keep reading and updating variables from a call that already ended." },
       { question: "What is recursion, and what must a recursive function have to avoid infinite recursion?", answer: "A function that calls itself on a smaller version of the problem until it reaches a base case it can answer directly. Without a base case, it calls itself until the call stack overflows and throws `RangeError: Maximum call stack size exceeded`." },
-      { question: "What is an IIFE (Immediately Invoked Function Expression), and why would you use one?", answer: "A function expression defined and called in one statement, usually `(function () { ... })();`. It creates a private scope that runs once. Before `let`/`const`/modules, it was used to avoid leaking variables into the global scope; today it's rarer, but still used for one-off setup code." },
-      { question: "Can a function be assigned to a variable, passed as an argument, or returned from another function? What does that make functions in JavaScript?", answer: "Yes to all three. That makes functions \"first-class citizens\" (first-class values): you can store, pass and return them like any number, string or object. This is what makes callbacks, higher-order functions and closures possible." },
-      { question: "What's the practical difference between `function foo() {}` and `const foo = function () {}`?", answer: "Both create an equivalent function. The first is a hoisted declaration usable before its line; the second is bound to a `const` and unusable until that line runs. Also, a declaration always has the name `foo` in stack traces, while an anonymous expression only gets a name inferred from the variable it's first assigned to." },
+      { question: "What is an IIFE (Immediately Invoked Function Expression), and why would you use one?", answer: "A function expression defined and called in one statement, usually `(function () { ... })();`. It creates a private scope that runs once. Before `let`/`const`/modules it avoided leaking variables into the global scope; today it's rarer, but still used for one-off setup code." },
+      { question: "Can a function be assigned to a variable, passed as an argument, or returned from another function? What does that make functions in JavaScript?", answer: "Yes to all three. That makes functions \"first-class citizens\" (first-class values): you can store, pass and return them like any number, string or object. It's what makes callbacks, higher-order functions and closures possible." },
+      { question: "What's the practical difference between `function foo() {}` and `const foo = function () {}`?", answer: "Both create an equivalent function. The first is a hoisted declaration usable before its line; the second is bound to a `const` and unusable until that line runs. A declaration always has the name `foo` in stack traces; an anonymous expression only gets a name inferred from the variable it's first assigned to." },
       { question: "Why don't arrow functions have their own `this`? Where do they get it from instead?", answer: "They were designed without their own `this`. Instead they look `this` up like any variable: from the nearest enclosing non-arrow function (or the module/global scope) where the arrow was defined, not where it's called." },
       { question: "Why can't arrow functions be used as constructors with `new`?", answer: "`new` needs the function to create a fresh `this` bound to the new object. Arrow functions never create their own `this`, so JavaScript throws `TypeError: X is not a constructor`." },
       { question: "What is a pure function? Why are pure functions easier to test and reason about?", answer: "A function that always returns the same output for the same inputs and has no side effects: no mutating arguments, no global state, no I/O. You can test it in isolation (call it, check the output, no setup) and reason about it from its inputs alone." },

@@ -179,30 +179,12 @@ databases) may fit better.
     interviewQuestions: [
       { question: "What is the difference between a row and a column in a database table?", answer: "A column is one field shared by every record (like email). A row is one record, with a value for each column." },
       { question: "What is a table's schema?", answer: "The definition of a table's structure: its columns and the type each holds." },
-      { question: "Why does every row in a table need to follow the same set of columns?", answer: "So the database can read and search every row the same way. That makes queries fast and predictable." },
       { question: "What does it mean for a column to hold `NULL`, versus an empty string or the number 0?", answer: "`NULL` means 'no value, unknown, or not applicable'. It's a distinct marker, not an empty string (a real, zero-length text value) or 0 (a real number). Comparisons and calculations treat `NULL` specially." },
-      { question: "Why would you mark a column `NOT NULL`?", answer: "So the database rejects any row without a real value there, instead of relying on app code to remember to set it." },
-      { question: "If a column has no `NOT NULL` constraint, what happens if an INSERT statement omits it?", answer: "The database stores `NULL` (or the column's `DEFAULT`, if defined). No error." },
-      { question: "What's the difference between a column's `DEFAULT` value and simply allowing `NULL`?", answer: "`DEFAULT` fills in a real value when none is given. Allowing `NULL` lets 'no value' be stored. A column can have neither, either, or (less commonly) both." },
       { question: "Why is storing money as an integer number of cents safer than storing it as a floating-point number of dollars?", answer: "Binary floating point can't represent many decimal fractions exactly, so 0.10 + 0.20 may not be exactly 0.30. A whole number of cents has no fraction to round wrongly." },
-      { question: "Why does declaring `age` as `INTEGER` instead of `TEXT` matter, beyond just being 'a number'?", answer: "The database can reject non-numeric values, compare and sort numerically instead of character by character, and run math like `age + 1` without converting." },
-      { question: "What would go wrong if `age` were stored as `TEXT` instead of `INTEGER`?", answer: "Sorting goes character by character, so '9' sorts after '10' and '80' ('1' comes before '9'). Math like `age + 1` doesn't work reliably without converting." },
       { question: "What breaks if you cram multiple unrelated pieces of information into one column, like a single text value holding a name, age, and city together?", answer: "The database allows it (it's just text), but you can't filter, sort, or update one piece on its own. Any query needing just the age or city must parse the value apart first." },
-      { question: "Why is splitting 'first name' and 'last name' into two separate columns usually better than one combined column?", answer: "You can sort, search, and format by either part (alphabetize by last name) without parsing a combined string. Parsing is error-prone with multi-part names, prefixes, or suffixes." },
       { question: "Can you add a new column to a table that already has rows in it? What happens to those existing rows for the new column?", answer: "Yes, with `ALTER TABLE ... ADD COLUMN`. Existing rows get `NULL` (or the column's `DEFAULT`, if set), since nobody knows what value they should have had." },
-      { question: "Why can't two rows in the same table have a different set of columns?", answer: "The schema fixes the columns for the whole table, so the database and every query can rely on a column meaning the same thing in every row." },
-      { question: "What's a practical downside of making too many columns on a table nullable 'just in case'?", answer: "`NULL` becomes ambiguous: 'doesn't apply' or 'nobody set it'? Every query on that column must handle `NULL`, adding complexity and bugs." },
-      { question: "Give an example where `NULL` in a column is the correct design choice rather than a mistake.", answer: "`middle_name` being `NULL` for someone with no middle name; it really doesn't apply. Compare an `email` column that should be `NOT NULL` and is left empty by accident." },
-      { question: "Does `WHERE middle_name = ''` match rows where `middle_name` was never set (is `NULL`)?", answer: "No. An empty string is a real, zero-length value, not `NULL`. A `NULL` row won't match `= ''`, or even `= NULL`. You need `IS NULL`." },
-      { question: "What does it mean that a table's schema is decided 'up front,' and who typically decides it?", answer: "Before any data goes in, the table's designer chooses columns, names, and types with `CREATE TABLE`. Every row must then fit, though the schema can change later with `ALTER TABLE`." },
-      { question: "Why might a flexible, document-style structure fit better than fixed columns for some data?", answer: "When each record has a different, unpredictable set of fields, fixed columns mean lots of unused `NULL` columns or awkward workarounds. A document model lets each record carry only the fields it needs." },
-      { question: "In `CREATE TABLE users (id INTEGER, name TEXT, email TEXT, age INTEGER);`, does the order the columns are declared in matter for storing or querying data?", answer: "Not for meaning. Every clause (`SELECT`, `WHERE`, `SET`, and so on) refers to columns by name. It does matter for `INSERT ... VALUES` with no column list, which matches values by position." },
-      { question: "Are `age = NULL` and `age = 0` the same thing for a row?", answer: "No. `0` is a known value: the age really is zero. `NULL` means unknown or never recorded. Treating them as the same claims knowledge you don't have." },
-      { question: "Why does the database, rather than the raw disk layout, guarantee that every row matches the declared columns?", answer: "The engine stores rows however is efficient (variable-length encoding, compression), so rows don't need identical bytes on disk. The guarantee comes from the schema the engine enforces." },
       { question: "What's the risk of designing a `tags` column that holds a comma-separated list of values?", answer: "You can't filter for 'rows with tag X' with a simple, index-friendly condition, can't enforce uniqueness or consistent formatting inside the string, and every query must split it apart first. Use a related table (or an array/JSON type, if supported)." },
       { question: "Why does storing a date in a proper `DATE` or `TIMESTAMP` type matter, rather than storing it as `TEXT`?", answer: "A date type checks the value is a real calendar date, compares and range-filters correctly regardless of format, and supports date functions like extracting the year. With `TEXT`, correctness depends on consistent formatting, and nothing stops '13/45/2026'." },
-      { question: "Does every database have a native `BOOLEAN` type?", answer: "No. SQLite has no separate boolean storage type and stores true/false as the integers 1 and 0. It still acts like a boolean in queries, but storage differs by database." },
-      { question: "What is a `CHECK` constraint, and how does it relate to schema design?", answer: "A rule on a column or table enforced on every insert or update, beyond type and nullability. `CHECK (age >= 0)` rejects negative ages. It puts a basic business rule in the schema instead of relying on all app code to validate it." },
     ],
     prerequisites: ["what-is-a-database"],
     relatedTopics: ["what-is-a-database", "primary-and-foreign-keys", "basic-sql-queries"],
@@ -304,32 +286,10 @@ need to stay in sync.
       { question: "What is a foreign key?", answer: "A column that stores the primary key value of a row in another table, linking the two without duplicating data." },
       { question: "Why use a generated id instead of a real-world value like an email as a primary key?", answer: "Real-world values can change (an email gets updated), which breaks anything referencing them. A generated id never changes." },
       { question: "What is a composite primary key?", answer: "A primary key made of several columns. The combination must be unique, even though no single column is. `order_items` could use `(order_id, product_id)`, so a product appears only once per order." },
-      { question: "When would you reach for a composite primary key instead of a single auto-incrementing id column?", answer: "When a row is fully defined by a combination of foreign keys. The classic case is a join table like `order_items` linking `orders` and `products`, where 'this order plus this product' is the row." },
-      { question: "Must a foreign key always reference the other table's primary key specifically?", answer: "No. It can reference any column guaranteed unique (usually via a `UNIQUE` constraint). The primary key is just the most common and simplest case." },
       { question: "What is referential integrity, in plain terms?", answer: "The guarantee that every foreign key value matches a real row in the table it references. No order can point at a `user_id` that doesn't exist." },
-      { question: "If a foreign key constraint is enforced, what happens when you try to insert a row whose foreign key value doesn't exist in the referenced table?", answer: "The database rejects the insert with a constraint violation error." },
       { question: "What does `ON DELETE CASCADE` do on a foreign key?", answer: "When the referenced row (a user) is deleted, the database also deletes every row referencing it (that user's orders), instead of leaving them pointing at nothing." },
-      { question: "What does `ON DELETE SET NULL` do, and what does it require of the foreign key column?", answer: "When the referenced row is deleted, referencing rows stay but their foreign key becomes `NULL`. So the column must allow `NULL`." },
-      { question: "What does `ON DELETE RESTRICT` (or the default `NO ACTION` in many databases) do?", answer: "Blocks the delete while any row still references the target. You must deal with those references first." },
-      { question: "Running `DELETE FROM users WHERE id = 1;` fails with a foreign key constraint violation. What's the most likely cause?", answer: "A row in another table (like `orders`) still points at that user, and the foreign key uses `RESTRICT`/`NO ACTION` (a common default) rather than `CASCADE` or `SET NULL`. The database refuses to leave the reference dangling." },
-      { question: "Between `ON DELETE CASCADE` and `ON DELETE RESTRICT`, which is generally the safer default, and why?", answer: "`RESTRICT`. It forces you to decide what happens to dependent rows, instead of silently deleting a possibly large chain of related data. `CASCADE` can remove far more than expected when relationships run deep." },
-      { question: "Can a primary key column contain `NULL`?", answer: "No. A primary key is both unique and `NOT NULL`. `NULL` can't identify a row, and one `NULL` isn't even equal to another." },
-      { question: "Can a foreign key column contain `NULL`, and what does that mean?", answer: "Yes, unless also marked `NOT NULL`. A `NULL` foreign key means 'no reference right now', like an order with no assigned sales rep. An optional relationship, not a broken one." },
       { question: "What is the difference between a natural key and a surrogate key?", answer: "A natural key is a real-world value already unique to the row, like a national ID or email. A surrogate key is an artificial value the database generates just to identify the row, like an auto-incrementing id, with no meaning outside the database." },
-      { question: "What's a downside of using a natural key like an email as a primary key, beyond the fact that emails can change?", answer: "Natural keys are often longer or more complex than an integer, so they're slower to index and join on. That cost spreads to every table using them as a foreign key." },
-      { question: "Can a table have more than one column, or combination of columns, that could each serve as a unique identifier? What are those called?", answer: "Yes. Each is a candidate key. One becomes the primary key; the others can still be enforced with `UNIQUE` constraints." },
       { question: "What's the difference between a `UNIQUE` constraint and a `PRIMARY KEY` constraint?", answer: "Both enforce uniqueness, but a table has one primary key and can have many `UNIQUE` constraints. A `UNIQUE` column can usually hold `NULL`, often more than once in most databases, since `NULL` never equals another `NULL`." },
-      { question: "What happens if you try to insert a row whose primary key value already exists in the table?", answer: "The database rejects it with a uniqueness violation error. It never silently overwrites or duplicates the row." },
-      { question: "Design a `comments` table that belongs to both a `posts` table and a `users` table. What foreign key columns would it need?", answer: "`post_id INTEGER REFERENCES posts(id)` for the post and `user_id INTEGER REFERENCES users(id)` for the author, plus its own primary key, `id`." },
-      { question: "What is a self-referencing foreign key? Give an example.", answer: "A foreign key referencing the primary key of its own table. `employees` with `manager_id INTEGER REFERENCES employees(id)`, where a manager is just another employee row." },
-      { question: "Given `orders(id PK, user_id FK -> users.id ON DELETE CASCADE)`, what happens to a user's orders if that user's row is deleted?", answer: "All orders whose `user_id` points at that user are deleted too." },
-      { question: "Given `orders(id PK, assigned_rep_id FK -> employees.id ON DELETE SET NULL)`, what happens to an order if the employee assigned to it is deleted?", answer: "The order stays, but its `assigned_rep_id` becomes `NULL`: unassigned." },
-      { question: "Does adding a foreign key column automatically combine that table's data with the referenced table's data in query results?", answer: "No. A foreign key only creates (and optionally enforces) the link. To see both tables in one result, you still write a `JOIN`." },
-      { question: "Why does inserting an order with a `user_id` that doesn't correspond to any real user cause problems, even without an actively enforced foreign key constraint?", answer: "Joins from orders to users find nothing for that row, reports silently undercount it, and later nobody can tell whether it's a typo or an intentionally orphaned record. Referential integrity prevents exactly this." },
-      { question: "In a composite primary key like `(order_id, product_id)`, does the order the two columns are listed in change what's enforced?", answer: "No. The combination must be unique either way. But column order affects which queries can use the underlying index efficiently." },
-      { question: "Is it valid, from the database's point of view, to create a table with no primary key at all?", answer: "Most databases allow it, but it's rarely wise. There's no guaranteed way to target, update, or delete one specific row, and other tables can't cleanly reference it." },
-      { question: "What's the practical difference between a column that's `NOT NULL` and `UNIQUE` versus that same column being declared `PRIMARY KEY`?", answer: "`NOT NULL` plus `UNIQUE` enforces the same two rules. But a table has only one primary key, marking the main identifier other tables should reference, while it can have many `NOT NULL` `UNIQUE` columns." },
-      { question: "If `orders` has `ON DELETE CASCADE` back to `users`, and `order_items` has `ON DELETE CASCADE` back to `orders`, what happens when a single user row is deleted?", answer: "The user's orders are deleted, and each of those deletes removes that order's order_items. Chained `CASCADE` lets one delete ripple through several tables, which is why `RESTRICT` is often the preferred default." },
     ],
     prerequisites: ["tables-rows-columns"],
     relatedTopics: ["tables-rows-columns", "basic-sql-queries", "joins", "normalization"],
@@ -342,8 +302,8 @@ need to stay in sync.
     description: "The four core commands (SELECT, INSERT, UPDATE, DELETE) for reading and changing data.",
     explanation: `
 **SQL** (Structured Query Language) is the language almost every
-relational database understands. It's built around four core operations,
-known as **CRUD** (Create, Read, Update, Delete):
+relational database understands. Its four core operations are known as
+**CRUD** (Create, Read, Update, Delete):
 
 - \`SELECT\`: read existing rows
 - \`INSERT\`: add a new row
@@ -354,7 +314,7 @@ These four, plus ways to filter which rows they touch, cover most everyday
 database work.
     `.trim(),
     analogy:
-      "Think of a table as a shared notebook. SELECT is reading a page. INSERT is writing a new entry on a fresh line. UPDATE is crossing out part of an entry and writing a correction. DELETE is tearing an entry out.",
+      "A table is a shared notebook. SELECT is reading a page. INSERT is writing a new entry on a fresh line. UPDATE is crossing out part of an entry and writing a correction. DELETE is tearing an entry out.",
     examples: [
       {
         title: "All four operations on a users table",
@@ -370,11 +330,11 @@ UPDATE users SET email = 'amara@newmail.com' WHERE id = 1;
 -- Remove a user
 DELETE FROM users WHERE id = 1;`,
         language: "sql",
-        explanation: "Each statement is a complete command, usually one operation at a time, ending in a semicolon.",
+        explanation: "Each statement is a complete command, one operation at a time, ending in a semicolon.",
         walkthrough: [
-          { code: "SELECT * FROM users;", explanation: "Gets every column of every row in users. The * means 'all columns'." },
+          { code: "SELECT * FROM users;", explanation: "Every column of every row in users. * means 'all columns'." },
           { code: "INSERT INTO users (name, email) VALUES ('Amara', 'amara@example.com');", explanation: "Adds one row with the given name and email." },
-          { code: "UPDATE users SET email = 'amara@newmail.com' WHERE id = 1;", explanation: "Finds the row with id 1 and changes only its email." },
+          { code: "UPDATE users SET email = 'amara@newmail.com' WHERE id = 1;", explanation: "Changes only the email of the row with id 1." },
           { code: "DELETE FROM users WHERE id = 1;", explanation: "Removes the row with id 1." },
         ],
       },
@@ -388,25 +348,23 @@ UPDATE users SET age = age + 1 WHERE id = 3;`,
       },
     ],
     howItWorks: `
-The database parses each SQL statement into a plan: which table to touch,
-which rows match, and what to do with them.
+The database parses each statement into a plan: which table, which rows
+match, and what to do with them.
 
-\`SELECT\` only reads; it never changes data. \`INSERT\`, \`UPDATE\`, and
-\`DELETE\` change the table. Without a \`WHERE\` clause, UPDATE and DELETE
-apply to *every* row, which is why forgetting WHERE is one of the most
-dangerous mistakes in SQL.
+\`SELECT\` only reads. \`INSERT\`, \`UPDATE\`, and \`DELETE\` change the table.
+Without a \`WHERE\` clause, UPDATE and DELETE apply to *every* row, which
+makes forgetting WHERE one of the most dangerous mistakes in SQL.
     `.trim(),
     whyItExists: `
-SQL means you don't write custom code for every read or change. You
-describe *what* you want ("all users older than 30") and the database works
-out *how* to get it. The same standard language works across almost every
-relational database.
+No custom code for every read or change. You describe *what* you want
+("all users older than 30") and the database works out *how*. The same
+standard language works across almost every relational database.
     `.trim(),
     whenToUse: `
-- SELECT: whenever you need to read data.
-- INSERT: when new data is created (a signup, an order).
-- UPDATE: when existing data changes (a new address, a status change).
-- DELETE: when data should be removed for good.
+- SELECT: reading data.
+- INSERT: new data (a signup, an order).
+- UPDATE: existing data changes (a new address, a status change).
+- DELETE: data should be removed for good.
     `.trim(),
     whenNotToUse: `
 For huge one-time loads (millions of rows), many databases offer faster
@@ -415,9 +373,9 @@ recover, consider a "soft delete" (marking a row inactive) instead of a
 real DELETE.
     `.trim(),
     commonMistakes: [
-      "Running UPDATE or DELETE without a WHERE clause, which changes every row in the table.",
-      "Forgetting that SELECT * fetches every column, even unneeded ones, wasting bandwidth on large tables.",
-      "Thinking INSERT must list every column. Columns with defaults or that allow empty values can often be left out.",
+      "Running UPDATE or DELETE without a WHERE clause, which changes every row.",
+      "SELECT * fetches every column, even unneeded ones, wasting bandwidth on large tables.",
+      "Thinking INSERT must list every column. Columns with defaults or that allow NULL can be left out.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Write a SELECT that gets the name and email of every row in a users table." },
@@ -425,33 +383,14 @@ real DELETE.
       { difficulty: "Hard", prompt: "Explain step by step what happens if you run `DELETE FROM users;` with no WHERE clause, and why that's dangerous." },
     ],
     interviewQuestions: [
-      { question: "What do the four basic SQL commands SELECT, INSERT, UPDATE, and DELETE each do?", answer: "SELECT reads rows, INSERT adds a new row, UPDATE modifies values in existing rows, and DELETE removes rows." },
-      { question: "What happens if you run an UPDATE statement with no WHERE clause?", answer: "It applies the change to every row in the table, not just one — which is a common and dangerous mistake." },
-      { question: "Does SELECT ever modify the underlying data?", answer: "No — SELECT only reads and returns data; it never changes what's stored." },
-      { question: "How do you insert multiple new rows using a single INSERT statement?", answer: "List several value groups after `VALUES`, separated by commas. For example, `INSERT INTO products (name, price_cents) VALUES ('Pen', 150), ('Notebook', 300), ('Eraser', 50);` inserts three rows." },
-      { question: "Why is a single multi-row INSERT generally more efficient than the same number of single-row INSERT statements?", answer: "One statement is sent and parsed instead of many, so the database can batch the work. That means fewer round trips and often less repeated bookkeeping like index updates, which matters when inserting many rows." },
-      { question: "What does adding `RETURNING *` (or specific columns) to an INSERT statement do?", answer: "It returns the row as stored, including values the database generated (like an auto-incremented id or default timestamp), in the same round trip. No separate SELECT needed." },
-      { question: "Why is RETURNING especially useful after an INSERT that relies on an auto-generated primary key?", answer: "Your app doesn't know the generated id in advance. Without RETURNING, you'd need a second query and some other unique detail to find the new row. RETURNING gives you the id right away." },
-      { question: "Is RETURNING part of every SQL database's basic dialect?", answer: "No. Support varies by database, so check your database's documentation instead of assuming it works the same everywhere." },
-      { question: "Can RETURNING be used with UPDATE and DELETE statements too, not just INSERT?", answer: "Yes, where supported. UPDATE ... RETURNING gives the row's new values; DELETE ... RETURNING gives the row's values just before it was removed." },
-      { question: "Running `INSERT INTO users (name) VALUES ('Amara');` fails, and `email` is declared NOT NULL with no default. Why?", answer: "You can leave a column out of an INSERT only if it has a DEFAULT or allows NULL. email has neither, so the insert is rejected." },
-      { question: "If you supply an explicit column list in an INSERT, like `INSERT INTO users (email, name) VALUES ('a@x.com', 'Amara');`, does the order of those columns need to match the table's declared column order?", answer: "No. With a column list, values match columns by position in that list, so email before name is fine. Without a column list, VALUES must follow the table's declared column order." },
-      { question: "What's the difference between `UPDATE products SET price_cents = 500` and `UPDATE products SET price_cents = price_cents + 100`?", answer: "The first sets every matching row to exactly 500. The second adds 100 to each row's current price, so results differ by starting price." },
+      { question: "What do the four basic SQL commands SELECT, INSERT, UPDATE, and DELETE each do?", answer: "SELECT reads rows, INSERT adds a row, UPDATE modifies values in existing rows, DELETE removes rows." },
+      { question: "What happens if you run an UPDATE statement with no WHERE clause?", answer: "It changes every row in the table. A common and dangerous mistake." },
+      { question: "How do you insert multiple new rows using a single INSERT statement?", answer: "List several value groups after `VALUES`, separated by commas: `INSERT INTO products (name, price_cents) VALUES ('Pen', 150), ('Notebook', 300), ('Eraser', 50);` inserts three rows." },
+      { question: "What does adding `RETURNING *` (or specific columns) to an INSERT statement do?", answer: "Returns the row as stored, including database-generated values (an auto-incremented id, a default timestamp), in the same round trip. No separate SELECT needed." },
       { question: "If an UPDATE or DELETE's WHERE clause matches zero rows, is that an error?", answer: "No. The statement succeeds and changes zero rows. Most databases report a rows-affected count of 0." },
-      { question: "What's the difference between `DELETE FROM orders;` with no WHERE and `TRUNCATE TABLE orders;`?", answer: "Both remove every row. DELETE removes rows one by one and accepts a WHERE clause. TRUNCATE resets the whole table at once: often faster, but it can't take a WHERE clause and may treat things like auto-increment counters differently depending on the database." },
-      { question: "Can a SELECT return a computed value that isn't stored as an actual column?", answer: "Yes. SELECT can include expressions. `SELECT price_cents * quantity AS line_total FROM order_items;` computes a value per row and names it line_total." },
-      { question: "What does `AS` do in a statement like `SELECT price_cents * quantity AS line_total`?", answer: "It gives an expression (or column) an alias: the name used for it in the results. Handy for expressions that would otherwise have no meaningful name." },
-      { question: "What's the difference between `INSERT INTO ... VALUES (...)` and `INSERT INTO ... SELECT ...`?", answer: "VALUES inserts rows you write out literally. INSERT INTO ... SELECT inserts whatever rows a query returns, which is useful for copying or transforming data between tables without pulling it into the app." },
-      { question: "If a multi-row INSERT includes one row that violates a constraint, like a duplicate primary key, what typically happens to the other, valid rows in that statement?", answer: "In most databases the whole statement fails and no rows are inserted. The statement is atomic, so one bad row rolls back the batch instead of leaving partial results." },
-      { question: "Could `UPDATE users SET status = 'active' WHERE last_login > '2026-01-01';` ever match more than one row?", answer: "Yes, easily. WHERE only guarantees one row when filtering on a unique column like a primary key. A non-unique column like last_login can match any number of rows, and all get updated." },
-      { question: "After running an UPDATE or DELETE, how do you find out how many rows were actually affected?", answer: "Most drivers and clients report a rows-affected count with the result. Checking it confirms the statement hit the row you expected and didn't silently match zero." },
-      { question: "Why might using `SELECT *` in application code be riskier than listing exact column names?", answer: "If columns are later added, removed, or reordered, code using SELECT * can silently get different data. Naming columns keeps the query stable through schema changes and avoids fetching data you don't need." },
-      { question: "Is `WHERE id = 1` guaranteed to behave the same as `WHERE id = '1'` if id is an INTEGER column?", answer: "Many databases convert '1' to a number and still match, but don't rely on it. Some databases are stricter, and in others the conversion can silently stop an index being used. Match the literal's type to the column's type." },
-      { question: "Explain what happens, step by step, if you run `DELETE FROM users;` with no WHERE clause.", answer: "No WHERE means no filter, so the database deletes every row in users, not just the one you meant. There's no built-in way to pick out 'the one I meant' afterward, which makes this one of the most dangerous SQL mistakes." },
-      { question: "You want to update a row and immediately see its new value, like an updated_at timestamp the database sets automatically. What's the advantage of `UPDATE ... RETURNING updated_at` over a separate SELECT afterward?", answer: "RETURNING gives the post-update value in the same round trip and the same atomic operation. A follow-up SELECT is an extra query, and another process could change or delete the row in between. RETURNING avoids that race." },
-      { question: "Write a single statement that inserts three new products, each with a name and price_cents.", answer: "`INSERT INTO products (name, price_cents) VALUES ('Pen', 150), ('Notebook', 300), ('Folder', 220);`: one INSERT, three value groups, committed together." },
-      { question: "Why do INSERT, UPDATE, and DELETE each count as a single atomic operation, even when they affect many rows at once?", answer: "The database guarantees the statement either takes effect on every matching row or on none. It never fails partway with only some rows changed. That's why the rows-affected count (0 or the full expected count) is a safe way to judge the outcome." },
-      { question: "A developer runs `UPDATE orders SET status = 'shipped' WHERE order_date = '2026-01-01';` intending to update one specific order, but several rows change. What went wrong?", answer: "order_date isn't unique; many orders can share a date. So WHERE matched every order from that day. Filtering by the order's id would have hit exactly one row." },
+      { question: "What's the difference between `DELETE FROM orders;` with no WHERE and `TRUNCATE TABLE orders;`?", answer: "Both remove every row. DELETE removes rows one by one and accepts a WHERE clause. TRUNCATE resets the whole table at once: often faster, but no WHERE clause, and it may treat auto-increment counters differently depending on the database." },
+      { question: "What's the difference between `INSERT INTO ... VALUES (...)` and `INSERT INTO ... SELECT ...`?", answer: "VALUES inserts rows you write out literally. INSERT INTO ... SELECT inserts whatever rows a query returns, useful for copying or transforming data between tables without pulling it into the app." },
+      { question: "Why might using `SELECT *` in application code be riskier than listing exact column names?", answer: "If columns are later added, removed, or reordered, SELECT * silently returns different data. Naming columns keeps the query stable through schema changes and avoids fetching data you don't need." },
     ],
     prerequisites: ["tables-rows-columns"],
     relatedTopics: ["tables-rows-columns", "filtering-and-sorting", "transactions-and-acid"],
@@ -463,18 +402,17 @@ real DELETE.
     level: "beginner",
     description: "Pick the rows you want with WHERE, and set the order they come back in with ORDER BY.",
     explanation: `
-\`SELECT * FROM orders\` returns every order. Usually you want something
-narrower: orders from this month, the five most expensive, users whose name
-starts with "A."
+\`SELECT * FROM orders\` returns every order. Usually you want narrower:
+orders from this month, the five most expensive, users whose name starts
+with "A."
 
-- \`WHERE\` keeps only the rows that match a condition.
-- \`ORDER BY\` sorts the results by any column, ascending or descending.
+- \`WHERE\` keeps only rows that match a condition.
+- \`ORDER BY\` sorts results by any column, ascending or descending.
 
-They're often used together: filter to the rows you care about, then sort
-them.
+Often used together: filter to the rows you care about, then sort them.
     `.trim(),
     analogy:
-      "WHERE is sorting a laundry basket down to just the socks. ORDER BY is lining those socks up from smallest to biggest. You can do either alone, or both.",
+      "WHERE is sorting a laundry basket down to just the socks. ORDER BY is lining those socks up from smallest to biggest. Either alone, or both.",
     examples: [
       {
         title: "Filtering with WHERE",
@@ -482,11 +420,11 @@ them.
 FROM orders
 WHERE total_cents > 5000;`,
         language: "sql",
-        explanation: "Returns only orders over 5000 cents ($50). Every other row is left out.",
+        explanation: "Returns only orders over 5000 cents ($50).",
         walkthrough: [
-          { code: "SELECT name, total_cents", explanation: "Choose which columns to return." },
-          { code: "FROM orders", explanation: "Choose which table to read from." },
-          { code: "WHERE total_cents > 5000;", explanation: "Keep only rows where this condition is true." },
+          { code: "SELECT name, total_cents", explanation: "Which columns to return." },
+          { code: "FROM orders", explanation: "Which table to read from." },
+          { code: "WHERE total_cents > 5000;", explanation: "Keep only rows where this is true." },
         ],
       },
       {
@@ -497,37 +435,35 @@ WHERE total_cents > 5000
 ORDER BY total_cents DESC
 LIMIT 3;`,
         language: "sql",
-        explanation: "Finds orders over $50, sorts them from highest total to lowest (DESC means descending), then keeps the top 3.",
+        explanation: "Orders over $50, sorted highest total first (DESC means descending), then the top 3.",
       },
     ],
     howItWorks: `
 The database checks the \`WHERE\` condition against each row and keeps the
-rows where it's true. You can combine conditions with \`AND\` and \`OR\`.
-\`ORDER BY\` sorts the remaining rows by one or more columns, \`ASC\`
-(ascending, the default) or \`DESC\` (descending). \`LIMIT\` caps how many
-sorted rows come back.
+rows where it's true. Combine conditions with \`AND\` and \`OR\`. \`ORDER BY\`
+sorts the remaining rows by one or more columns, \`ASC\` (ascending, the
+default) or \`DESC\` (descending). \`LIMIT\` caps how many sorted rows come
+back.
 
-Without an index (a topic of its own), the database usually has to check
-every row against WHERE. Indexes exist to speed up exactly that lookup.
+Without an index (a topic of its own), the database usually checks every
+row against WHERE. Indexes exist to speed up exactly that lookup.
     `.trim(),
     whyItExists: `
 Apps rarely want "everything, in whatever order it's stored." Filtering and
-sorting let the database do that work, instead of your code fetching every
-row and filtering and sorting in memory, which is slower and more code.
+sorting in the database beats fetching every row and doing it in memory,
+which is slower and more code.
     `.trim(),
     whenToUse: `
-Use WHERE whenever you want only some rows. Use ORDER BY whenever order
-matters: recent-first feeds, cheapest-first product lists, alphabetical
-names.
+WHERE whenever you want only some rows. ORDER BY whenever order matters:
+recent-first feeds, cheapest-first product lists, alphabetical names.
     `.trim(),
     whenNotToUse: `
-If you need every row and order doesn't matter (say, a batch job that
-processes rows in any order), skip WHERE and ORDER BY to save the database
-work.
+When you need every row and order doesn't matter (a batch job processing
+rows in any order), skip WHERE and ORDER BY to save the database work.
     `.trim(),
     commonMistakes: [
-      "Forgetting ORDER BY defaults to ascending, which looks 'backwards' for dates when you want newest first.",
-      "Fetching all rows and filtering in app code instead of using WHERE. Much slower on large tables.",
+      "ORDER BY defaults to ascending, which looks 'backwards' for dates when you want newest first.",
+      "Fetching all rows and filtering in app code instead of WHERE. Much slower on large tables.",
       "Assuming rows come back in some order automatically. Without ORDER BY, no order is guaranteed.",
     ],
     exercises: [
@@ -536,34 +472,14 @@ work.
       { difficulty: "Hard", prompt: "Using WHERE and ORDER BY, find the 3 cheapest in-stock products in a products table with price and in_stock columns." },
     ],
     interviewQuestions: [
-      { question: "What does the WHERE clause do?", answer: "It filters which rows a query applies to, keeping only rows where the given condition evaluates to true." },
-      { question: "What does ORDER BY control, and what's the default direction?", answer: "It controls the order results are returned in, by one or more columns; the default direction is ascending (ASC) unless DESC is specified." },
-      { question: "If you don't use ORDER BY, is the order of returned rows guaranteed?", answer: "No — without an explicit ORDER BY, the database doesn't guarantee any particular row order." },
-      { question: "What does `WHERE age = NULL` actually do, and why doesn't it match rows where age is NULL?", answer: "It never matches anything. Comparing to NULL with `=` (or any comparison) gives unknown, not true or false, because you can't know whether an unknown value equals something. Use `WHERE age IS NULL` instead." },
-      { question: "What are the three possible outcomes of evaluating a WHERE condition?", answer: "True, false, and unknown. Unknown usually comes from comparisons involving NULL. WHERE keeps only true rows; false and unknown rows are excluded." },
-      { question: "Given a table where some rows have age as NULL, what does `WHERE age > 20` return for those rows, and what about `WHERE NOT (age > 20)`?", answer: "Neither returns them. `age > 20` is unknown for a NULL age, and NOT unknown is still unknown. Both queries silently drop those rows." },
-      { question: "Why is `WHERE column <> 5` on a column containing some NULL values likely to exclude more rows than expected?", answer: "A NULL compared with anything gives unknown, so NULL rows fail `<>` just as they fail `=`. They're dropped from both the equals-5 and not-equals-5 results, even though 'not equals' seems like it should include them." },
-      { question: "What's a dangerous trap with `WHERE column NOT IN (list)` if that list can contain a NULL value?", answer: "If any item in the list is NULL, NOT IN can match zero rows for the whole query. NOT IN is a chain of `<>` checks joined by AND, and the NULL comparison makes the whole chain unknown, so every row is excluded." },
-      { question: "Does AND bind more tightly than OR in a WHERE clause, and why does that matter?", answer: "Yes. Without parentheses AND runs first, so `WHERE a = 1 OR b = 2 AND c = 3` means `WHERE a = 1 OR (b = 2 AND c = 3)`, not `WHERE (a = 1 OR b = 2) AND c = 3`. Write explicit parentheses to avoid subtly wrong filters." },
-      { question: "Is the range in `WHERE price BETWEEN 10 AND 20` inclusive or exclusive of 10 and 20?", answer: "Inclusive on both ends. BETWEEN equals `price >= 10 AND price <= 20`, so prices of exactly 10 or 20 are included." },
-      { question: "What do `%` and `_` mean inside a LIKE pattern?", answer: "`%` matches zero or more characters; `_` matches exactly one. So `LIKE 'A%'` matches anything starting with A, and `LIKE 'A_'` matches exactly two characters starting with A." },
-      { question: "Is LIKE guaranteed to be case-sensitive?", answer: "No. It depends on the database and sometimes the column's collation. PostgreSQL's LIKE is case-sensitive by default (ILIKE is the case-insensitive version), while some other databases are case-insensitive by default. Don't assume it's the same everywhere." },
-      { question: "When ordering by two columns, like `ORDER BY last_name ASC, age DESC`, how does the second column affect the sort?", answer: "Rows sort by last_name ascending first. age descending only breaks ties between rows with the same last_name. The second column never overrides the first." },
-      { question: "Given the rows Kenji/34, Amara/29, and Amara/41, what order does `ORDER BY name ASC, age DESC` return them in?", answer: "Amara/41, Amara/29, Kenji/34. Names sort alphabetically first; the two Amaras tie, so age DESC puts the older one first." },
-      { question: "Can each column listed in an ORDER BY clause have its own independent ASC/DESC direction?", answer: "Yes, direction is per column. `ORDER BY total_cents DESC, created_at ASC` sorts by highest total first, then by oldest created_at to break ties." },
-      { question: "What does `LIMIT 5` do to a query's results?", answer: "It returns at most 5 rows and drops the rest." },
-      { question: "What does `OFFSET 10` do when combined with `LIMIT 5`?", answer: "It skips the first 10 sorted rows and returns up to the next 5. This is the classic way to fetch a later page." },
-      { question: "Why is it risky to use LIMIT/OFFSET for pagination without an ORDER BY clause?", answer: "Without ORDER BY, row order isn't guaranteed between queries, so pages aren't consistent. A row could show up on several pages or never, especially if rows are inserted or deleted between requests." },
-      { question: "What happens if OFFSET is larger than the total number of matching rows?", answer: "The query returns zero rows. It's not an error; there's just nothing left after skipping." },
-      { question: "In terms of logical order of evaluation, does WHERE run before or after ORDER BY?", answer: "WHERE runs first and filters rows. ORDER BY sorts what's left. Then LIMIT, if present, cuts the sorted list: filter, sort, cap." },
-      { question: "Where do NULL values end up when sorting a column with ORDER BY — always first, or always last?", answer: "Neither; it depends on the database. Some put NULLs first in ascending order, others last. If position matters, check the default or set it explicitly with NULLS FIRST or NULLS LAST, which many databases support." },
-      { question: "Write a query that finds the 3 cheapest in-stock products from a products table with price and in_stock columns.", answer: "`SELECT * FROM products WHERE in_stock = true ORDER BY price ASC LIMIT 3;`: keep in-stock products, sort cheapest first, take the first three." },
-      { question: "A query with `WHERE total_cents > 5000 ORDER BY total_cents DESC LIMIT 3` returns only 1 row. Is that a bug?", answer: "Not necessarily. LIMIT only sets a maximum. If WHERE matched just 1 row, that's all there is to return." },
-      { question: "How would you get the rows ranked 2nd and 3rd by price, skipping the single cheapest, using LIMIT and OFFSET?", answer: "`ORDER BY price ASC LIMIT 2 OFFSET 1`: sort cheapest first, skip one row, take the next two." },
-      { question: "Why does filtering with WHERE inside the database scale better than fetching every row and filtering in application code?", answer: "The database can use indexes to jump to matching rows and never sends non-matching rows over the network. Filtering in app code means fetching, sending, and discarding every non-matching row, which wastes more database and network work as the table grows." },
-      { question: "Without any index, how does the database evaluate a condition like `WHERE total_cents > 5000`?", answer: "Usually with a full table scan, checking every row one by one, since nothing tells it which rows might match. Indexes exist to avoid this." },
-      { question: "What's the difference between what WHERE excludes and what LIMIT excludes?", answer: "WHERE drops rows that fail a condition, based on each row's content. LIMIT drops rows based only on their position in the filtered, sorted results, just to cap the count." },
-      { question: "A developer expects `ORDER BY created_at DESC LIMIT 5 OFFSET 5` to always return a stable 'page 2' that never overlaps page 1, even as new orders keep being inserted. What can go wrong?", answer: "If new rows arrive between requests, existing rows shift down in the DESC order. The same row can then show up on both pages, or a row can be skipped. LIMIT/OFFSET works by position, not a stable per-row marker, so it isn't safe against concurrent inserts or deletes." },
+      { question: "What does the WHERE clause do?", answer: "Filters which rows a query applies to, keeping only rows where the condition is true." },
+      { question: "What does ORDER BY control, and what's the default direction?", answer: "The order results come back in, by one or more columns. Default is ascending (ASC) unless DESC is given." },
+      { question: "If you don't use ORDER BY, is the order of returned rows guaranteed?", answer: "No. Without ORDER BY, no particular row order is guaranteed." },
+      { question: "What does `WHERE age = NULL` actually do, and why doesn't it match rows where age is NULL?", answer: "It never matches anything. Comparing to NULL with `=` (or any comparison) gives unknown, not true or false, since you can't know whether an unknown value equals something. Use `WHERE age IS NULL`." },
+      { question: "Does AND bind more tightly than OR in a WHERE clause, and why does that matter?", answer: "Yes. Without parentheses AND runs first, so `WHERE a = 1 OR b = 2 AND c = 3` means `WHERE a = 1 OR (b = 2 AND c = 3)`, not `WHERE (a = 1 OR b = 2) AND c = 3`. Write explicit parentheses." },
+      { question: "What do `%` and `_` mean inside a LIKE pattern?", answer: "`%` matches zero or more characters; `_` matches exactly one. `LIKE 'A%'` matches anything starting with A; `LIKE 'A_'` matches exactly two characters starting with A." },
+      { question: "What does `LIMIT 5` do to a query's results?", answer: "Returns at most 5 rows and drops the rest." },
+      { question: "What does `OFFSET 10` do when combined with `LIMIT 5`?", answer: "Skips the first 10 sorted rows and returns up to the next 5. The classic way to fetch a later page." },
     ],
     prerequisites: ["basic-sql-queries"],
     relatedTopics: ["basic-sql-queries", "indexes", "aggregation"],
