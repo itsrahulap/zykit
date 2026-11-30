@@ -7,25 +7,26 @@ export const triesProblems: Problem[] = [
     difficulty: "Medium",
     category: "tries",
     description: `
-Design a data structure that stores words and quickly answers two questions:
-"is this *exact* word stored?" and "does *any* stored word start with this prefix?"
+Design a data structure that stores words and quickly answers two
+questions: "is this *exact* word stored?" and "does *any* stored word
+start with this prefix?"
 
 Build a class with three operations:
 
-- \`insert(word)\` - adds a word to the structure.
-- \`search(word)\` - returns true only if that exact word was previously inserted.
-- \`startsWith(prefix)\` - returns true if any inserted word begins with that prefix (the prefix itself doesn't need to have been inserted as a whole word).
+- \`insert(word)\` - adds a word.
+- \`search(word)\` - true only if that exact word was inserted.
+- \`startsWith(prefix)\` - true if any inserted word begins with that prefix (the prefix itself needn't be a stored word).
     `.trim(),
     examples: [
       {
         input: 'insert("apple"); search("apple"); search("app"); startsWith("app"); insert("app"); search("app")',
         output: "undefined, true, false, true, undefined, true",
-        explanation: '"apple" is inserted, so search("apple") is true. search("app") is false because "app" was never inserted on its own - but startsWith("app") is true because "apple" starts with "app". After inserting "app" directly, search("app") becomes true too.',
+        explanation: 'search("apple") is true. search("app") is false because "app" was never inserted on its own, but startsWith("app") is true because "apple" starts with "app". After inserting "app", search("app") becomes true too.',
       },
       {
         input: 'insert("cat"); search("car"); startsWith("ca")',
         output: "undefined, false, true",
-        explanation: '"car" was never inserted, so search returns false, even though "cat" shares the prefix "ca".',
+        explanation: '"car" was never inserted, so search is false, even though "cat" shares the prefix "ca".',
       },
     ],
     constraints: [
@@ -34,24 +35,24 @@ Build a class with three operations:
       "At most 3 * 10^4 calls total to insert, search, and startsWith",
     ],
     hints: [
-      "A hash set of full words can answer search() but not startsWith() efficiently - you'd have to check every stored word.",
-      "What if each node in a tree represented one letter, and a path from the root spelled out a prefix?",
-      "Each node needs a way to reach its children by letter, plus a flag marking 'a complete word ends exactly here'.",
+      "A hash set of full words answers search() but not startsWith() efficiently: you'd check every stored word.",
+      "What if each tree node represented one letter, and a path from the root spelled a prefix?",
+      "Each node needs its children by letter, plus a flag for 'a complete word ends exactly here'.",
     ],
     approachOverview: `
-Many words share prefixes ("app" and "apple" both start with "a" -> "p" -> "p").
-A **trie** (prefix tree) uses this: each letter position gets its own node,
-shared by every word that matches up to that point. Each node links to its
-next letters (its children) and has a flag for "a word ends here."
+Many words share prefixes ("app" and "apple" both start "a" -> "p" -> "p").
+A **trie** (prefix tree) uses this: each letter position gets its own
+node, shared by every word matching up to that point. Each node links to
+its next letters (children) and has a flag for "a word ends here."
 
 - \`insert\` walks the word letter by letter, creating missing nodes, and flags the last one.
 - \`search\` walks the same way, fails if a letter is missing, and needs the last node's flag set.
-- \`startsWith\` is the same as \`search\` but skips the flag check - the path just has to exist.
+- \`startsWith\` is \`search\` without the flag check: the path just has to exist.
     `.trim(),
     solutions: [
       {
         approach: "Brute Force - Array of Words",
-        explanation: "Keep every word in a plain array. search() looks for an exact match; startsWith() checks if any word begins with the prefix. Simple, but every lookup scans the whole array.",
+        explanation: "Keep every word in an array. search() looks for an exact match; startsWith() checks if any word begins with the prefix. Every lookup scans the whole array.",
         code: `class Trie {
   constructor() {
     this.words = [];
@@ -74,7 +75,7 @@ next letters (its children) and has a flag for "a word ends here."
       },
       {
         approach: "Optimal - Trie Node Tree",
-        explanation: "Build a tree of letters. Each node maps letters to child nodes and has a flag for whether a word ends there. All three operations walk down the tree one letter at a time.",
+        explanation: "A tree of letters. Each node maps letters to child nodes and flags whether a word ends there. All three operations walk down the tree one letter at a time.",
         code: `class TrieNode {
   constructor() {
     this.children = new Map();
@@ -121,11 +122,11 @@ class Trie {
         timeComplexity: "O(L) for every operation, where L is the length of the word/prefix involved",
         spaceComplexity: "O(N) total across all nodes, where N is the total number of letters inserted (shared prefixes reuse nodes)",
         walkthrough: [
-          { code: "this.children = new Map();\n  this.isWord = false;", explanation: "Each node tracks its possible next letters and whether a word ends exactly here." },
-          { code: "if (!node.children.has(ch)) {\n        node.children.set(ch, new TrieNode());\n      }", explanation: "Creates a child node for a letter only the first time it's needed - shared prefixes reuse existing nodes." },
-          { code: "node.isWord = true;", explanation: "Flags the word's last letter so search() can tell the word 'app' apart from 'app' as a prefix of 'apple'." },
-          { code: "_walk(str) { ... }", explanation: "Shared by search and startsWith: follow the letters down the tree and stop early if a child is missing." },
-          { code: "return node !== null && node.isWord;", explanation: "search() also needs the walk to end on a flagged node, not just any valid path." },
+          { code: "this.children = new Map();\n  this.isWord = false;", explanation: "Each node tracks its next letters and whether a word ends here." },
+          { code: "if (!node.children.has(ch)) {\n        node.children.set(ch, new TrieNode());\n      }", explanation: "Creates a child node only the first time a letter is needed; shared prefixes reuse existing nodes." },
+          { code: "node.isWord = true;", explanation: "Flags the last letter so search() can tell the word 'app' from 'app' as a prefix of 'apple'." },
+          { code: "_walk(str) { ... }", explanation: "Shared by search and startsWith: follow the letters down the tree, stopping early if a child is missing." },
+          { code: "return node !== null && node.isWord;", explanation: "search() needs the walk to end on a flagged node, not just a valid path." },
         ],
       },
     ],
@@ -138,19 +139,20 @@ class Trie {
     difficulty: "Medium",
     category: "tries",
     description: `
-Design a data structure that stores and searches words. The twist: a search
-query may contain \`.\` characters, and each \`.\` matches *any single letter*.
+Design a data structure that stores and searches words. The twist: a
+search query may contain \`.\` characters, each matching *any single
+letter*.
 
 Build a class with two operations:
 
-- \`addWord(word)\` - adds a word to the structure.
-- \`search(word)\` - returns true if a stored word matches the query, with each \`.\` standing in for any one letter. Only stored words of the *same length* can match.
+- \`addWord(word)\` - adds a word.
+- \`search(word)\` - true if a stored word matches the query, with each \`.\` standing in for any one letter. Only stored words of the *same length* can match.
     `.trim(),
     examples: [
       {
         input: 'addWord("bad"); addWord("dad"); addWord("mad"); search("pad"); search("bad"); search(".ad"); search("b..")',
         output: "false, true, true, true",
-        explanation: '"pad" was never added, so it fails. "bad" matches exactly. ".ad" matches "bad", "dad", or "mad" since "." covers the first letter. "b.." matches "bad" - "." covers the 2nd and 3rd letters.',
+        explanation: '"pad" was never added. "bad" matches exactly. ".ad" matches "bad", "dad", or "mad": "." covers the first letter. "b.." matches "bad": "." covers the 2nd and 3rd letters.',
       },
       {
         input: 'addWord("a"); search(".")',
@@ -165,24 +167,23 @@ Build a class with two operations:
       "At most 2 * 10^4 calls total to addWord and search",
     ],
     hints: [
-      "This is almost a plain trie - the only new part is the wildcard in search.",
-      "When you hit a '.' while walking the trie, you don't know which child to follow - so try all of them.",
+      "Almost a plain trie; the only new part is the wildcard in search.",
+      "At a '.' you don't know which child to follow, so try all of them.",
       "Trying all children is naturally recursive (backtracking): if any child's path leads to a full match, the search succeeds.",
     ],
     approachOverview: `
-Store words in a trie, just like the plain prefix-tree problem: each node
-has children keyed by letter and a word-ending flag.
+Store words in a trie, as in the plain prefix-tree problem: children
+keyed by letter plus a word-ending flag.
 
-Only \`search\` changes. A regular letter follows exactly one child, but a
-\`.\` tries every child and succeeds if *any* of them matches the rest of the
-query. This is a small backtracking search on top of the trie, so \`search\`
-becomes a recursive helper that takes the current node and the position in
-the query.
+Only \`search\` changes. A regular letter follows exactly one child; a \`.\`
+tries every child and succeeds if *any* matches the rest of the query.
+That's a small backtracking search on the trie, so \`search\` becomes a
+recursive helper taking the current node and the position in the query.
     `.trim(),
     solutions: [
       {
         approach: "Brute Force - Array of Words",
-        explanation: "Keep every word in a plain array. To search, compare the query with every stored word of the same length, treating '.' as matching any letter.",
+        explanation: "Keep every word in an array. To search, compare the query with every stored word of the same length, treating '.' as any letter.",
         code: `class WordDictionary {
   constructor() {
     this.words = [];
@@ -212,7 +213,7 @@ the query.
       },
       {
         approach: "Optimal - Trie with Wildcard Backtracking",
-        explanation: "Store words in a trie. To search, walk the query recursively: a letter follows one child; a '.' tries every child and succeeds if any of them matches the rest of the query.",
+        explanation: "Store words in a trie. Search walks the query recursively: a letter follows one child; a '.' tries every child and succeeds if any matches the rest.",
         code: `class TrieNode {
   constructor() {
     this.children = new Map();
@@ -259,9 +260,9 @@ class WordDictionary {
         timeComplexity: "O(L) for addWord. For search, O(L) in the average case, worst case O(26^L) when the query is all dots and every node is fully branching",
         spaceComplexity: "O(N) total for the trie's stored letters, plus O(L) recursion depth per search",
         walkthrough: [
-          { code: "if (i === word.length) return node.isWord;", explanation: "Base case: the whole query is used up, so it matches only if a word ends at this node." },
-          { code: "if (ch === \".\") {\n        for (const child of node.children.values()) {\n          if (dfs(child, i + 1)) return true;\n        }\n        return false;\n      }", explanation: "A wildcard tries every next letter; the search succeeds if any branch matches." },
-          { code: "return dfs(node.children.get(ch) ?? null, i + 1);", explanation: "A normal letter has only one branch to follow, as in a plain trie search." },
+          { code: "if (i === word.length) return node.isWord;", explanation: "Base case: the query is used up, so it matches only if a word ends here." },
+          { code: "if (ch === \".\") {\n        for (const child of node.children.values()) {\n          if (dfs(child, i + 1)) return true;\n        }\n        return false;\n      }", explanation: "A wildcard tries every next letter; any matching branch succeeds." },
+          { code: "return dfs(node.children.get(ch) ?? null, i + 1);", explanation: "A normal letter follows one branch, as in a plain trie search." },
         ],
       },
     ],
@@ -274,23 +275,23 @@ class WordDictionary {
     difficulty: "Hard",
     category: "tries",
     description: `
-Given a 2-D grid of letters and a list of words, find every word that can
-be spelled by tracing a path through the grid.
+Given a 2-D grid of letters and a list of words, find every word that
+can be spelled by tracing a path through the grid.
 
-A path can start at any cell and move up, down, left or right (not
-diagonally). It can't use the same cell twice in one word. Return the
-found words in any order, with no duplicates.
+A path starts at any cell and moves up, down, left or right (not
+diagonally), never using the same cell twice in one word. Return the
+found words in any order, no duplicates.
     `.trim(),
     examples: [
       {
         input: 'board = [["o","a","a","n"],["e","t","a","e"],["i","h","k","r"],["i","f","l","v"]], words = ["oath","pea","eat","rain"]',
         output: '["eat","oath"]',
-        explanation: '"oath" traces down the first column then right along row 2 (o-a-t-h). "eat" traces e-a-t using cells from rows 1-2. "pea" and "rain" can\'t be traced through any adjacent path in this grid.',
+        explanation: '"oath" traces down the first column then right along row 2 (o-a-t-h). "eat" traces e-a-t using cells from rows 1-2. "pea" and "rain" have no adjacent path in this grid.',
       },
       {
         input: 'board = [["a","b"],["c","d"]], words = ["abcb"]',
         output: "[]",
-        explanation: '"abcb" would need to revisit the "b" cell, which isn\'t allowed within a single word\'s path.',
+        explanation: '"abcb" would revisit the "b" cell, which isn\'t allowed in one word\'s path.',
       },
     ],
     constraints: [
@@ -301,30 +302,30 @@ found words in any order, with no duplicates.
       "All words are unique",
     ],
     hints: [
-      "You could run a DFS/backtracking search for each word from every cell - but with many words, that repeats a lot of work.",
-      "Many words share prefixes. What if you searched the grid once, with a structure that holds all the words at once?",
-      "Build a trie from the word list, then run one DFS over the grid, moving down the trie as you move through the grid. When you reach a trie node marked as a complete word, you've found a match.",
+      "A DFS/backtracking search per word from every cell works, but with many words it repeats a lot of work.",
+      "Many words share prefixes. What if you searched the grid once, with a structure holding all the words?",
+      "Build a trie from the word list, then run one DFS over the grid, moving down the trie as you move through the grid. A trie node marked as a complete word is a match.",
     ],
     approachOverview: `
-Searching the grid once per word repeats a lot of work, since many words
-share prefixes. Instead, first build one **trie** from the whole word list.
+Searching the grid once per word repeats work, since many words share
+prefixes. Instead, build one **trie** from the whole word list.
 
-Then run a DFS from every cell. Only step into a neighbor if the current
-trie node has a child for that cell's letter, so the search stops as soon
-as the letters so far aren't a prefix of *any* word. Reaching a node marked
-as a complete word means that word is found. Cells in the current path are
-marked so they aren't reused, then unmarked (backtracked) when that branch
-is done.
+Then DFS from every cell. Only step into a neighbor if the current trie
+node has a child for that cell's letter, so the search stops as soon as
+the letters so far aren't a prefix of *any* word. Reaching a node marked
+as a complete word finds that word. Cells in the current path are marked
+so they aren't reused, then unmarked (backtracked) when the branch is
+done.
 
-Two optimizations keep it fast:
+Two optimizations:
 
 - Once a word is found, remove it from the trie so it isn't found again.
-- Prune trie nodes that have no children left.
+- Prune trie nodes with no children left.
     `.trim(),
     solutions: [
       {
         approach: "Brute Force - DFS per Word",
-        explanation: "For each word, start a DFS/backtracking search from every cell and check whether its letters can be traced out.",
+        explanation: "For each word, DFS/backtrack from every cell to check whether its letters can be traced.",
         code: `function findWords(board, words) {
   const rows = board.length;
   const cols = board[0].length;
@@ -365,7 +366,7 @@ Two optimizations keep it fast:
       },
       {
         approach: "Optimal - Trie + Combined DFS",
-        explanation: "Build one trie from all the words. Run a single DFS over the grid that moves down the trie in step with the path, so shared prefixes are explored only once. A word is found as soon as its trie node is reached.",
+        explanation: "Build one trie from all words. A single DFS over the grid moves down the trie in step with the path, so shared prefixes are explored once. A word is found as soon as its trie node is reached.",
         code: `class TrieNode {
   constructor() {
     this.children = new Map();
@@ -430,11 +431,11 @@ function findWords(board, words) {
         timeComplexity: "O(rows * cols * 4 * 3^(L-1)) roughly - one combined DFS over the grid guided by the trie, where L is the max word length, versus a separate search per word",
         spaceComplexity: "O(N) for the trie (N = total letters across all words), plus O(L) recursion depth",
         walkthrough: [
-          { code: "node.word = word;", explanation: "Instead of a boolean flag, a node that completes a word stores the word itself, so a match can be reported directly." },
-          { code: "if (ch === \"#\" || !node.children.has(ch)) return;", explanation: "Stops if the cell is already in this path, or if no word continues with this letter." },
-          { code: "if (next.word !== null) {\n      result.push(next.word);\n      next.word = null;\n    }", explanation: "Records the word and clears it so it isn't added twice when the grid has several paths to it." },
-          { code: "board[r][c] = \"#\"; ... board[r][c] = ch;", explanation: "Marks the cell as used while this branch is explored, then restores it (backtracks) so other paths can use it." },
-          { code: "if (next.children.size === 0) {\n      node.children.delete(ch);\n    }", explanation: "Deletes a trie branch with no words left to find, so later DFS calls don't re-check it." },
+          { code: "node.word = word;", explanation: "Instead of a boolean flag, the node stores the word itself, so a match is reported directly." },
+          { code: "if (ch === \"#\" || !node.children.has(ch)) return;", explanation: "Stops if the cell is already in this path, or no word continues with this letter." },
+          { code: "if (next.word !== null) {\n      result.push(next.word);\n      next.word = null;\n    }", explanation: "Records the word and clears it so several grid paths don't add it twice." },
+          { code: "board[r][c] = \"#\"; ... board[r][c] = ch;", explanation: "Marks the cell as used while this branch is explored, then restores it (backtracks) for other paths." },
+          { code: "if (next.children.size === 0) {\n      node.children.delete(ch);\n    }", explanation: "Deletes a trie branch with no words left, so later DFS calls skip it." },
         ],
       },
     ],

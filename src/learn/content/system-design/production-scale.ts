@@ -1225,16 +1225,15 @@ endangering production.
     level: "advanced",
     description: "Moving retries, timeouts, mTLS and telemetry out of application code into proxies next to every service, and what that costs.",
     explanation: `
-With microservices, every service talks to many others over the network.
-Every call needs the same things: service discovery, load balancing,
-timeouts, retries, encryption, authentication, metrics and tracing.
-Writing that into every service, in every language, is repetitive and
-inconsistent.
+With microservices, every call needs the same things: service discovery,
+load balancing, timeouts, retries, encryption, authentication, metrics
+and tracing. Writing that into every service, in every language, is
+repetitive and inconsistent.
 
-A **service mesh** moves this networking logic out of the application
-into a **proxy** next to each service instance, usually a **sidecar**
-container. The app talks plain HTTP to localhost; the proxy handles the
-hard parts and talks to other proxies.
+A **service mesh** moves this networking logic into a **proxy** next to
+each service instance, usually a **sidecar** container. The app talks
+plain HTTP to localhost; the proxy handles the hard parts and talks to
+other proxies.
 
 A mesh has two halves:
 - **Data plane**: the proxies (often **Envoy**) every request flows
@@ -1246,8 +1245,8 @@ A mesh has two halves:
 with its dependencies into an isolated process. **Kubernetes** runs
 containers across a cluster. Its smallest unit is a **pod**: one or more
 containers sharing a network namespace (same IP and localhost). That
-shared localhost makes the sidecar pattern work: a proxy container in the
-same pod can intercept all of the app container's traffic.
+shared localhost is what lets a proxy container in the same pod intercept
+all of the app container's traffic.
     `.trim(),
     analogy:
       "Every office worker gets an assistant who handles all their calls: looks up numbers, redials if busy, verifies who's on the other end, logs every call. Workers just say who they want to talk to. Head office (the control plane) sends all assistants the same rulebook.",
@@ -1359,7 +1358,7 @@ their last config, but changes and certificate rotation stop.
 - **Resources**: a proxy per pod uses CPU and memory; across thousands of
   pods this is significant.
 - **Operational complexity**: another critical system to upgrade, debug
-  and understand. Misconfigured retries or timeouts are invisible from the
+  and understand. Misconfigured retries or timeouts are invisible in the
   application code.
 - **Startup ordering**: the app may start before its proxy is ready, or
   the proxy may exit before the app finishes a job. Kubernetes added
@@ -1388,10 +1387,10 @@ lightweight Rust proxy instead of Envoy.
             data plane: every request passes through two proxies
     `.trim(),
     whyItExists: `
-In a large microservice estate, consistent security and reliability can't
-depend on every team implementing them correctly in every language.
-Libraries (Netflix's Hystrix/Ribbon era) solved it per language and needed
-every service upgraded for each change. A mesh makes these cross-cutting
+In a large microservice estate, security and reliability can't depend on
+every team implementing them correctly in every language. Libraries
+(Netflix's Hystrix/Ribbon era) solved it per language and needed every
+service upgraded for each change. A mesh makes these cross-cutting
 concerns a platform feature: configured centrally, applied uniformly,
 changed without redeploying applications.
     `.trim(),

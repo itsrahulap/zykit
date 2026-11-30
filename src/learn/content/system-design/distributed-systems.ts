@@ -1459,9 +1459,9 @@ Modern systems need the same events in many places: databases, caches,
 search indexes, warehouses, ML features, notifications. A durable,
 ordered, replayable log decouples producers from any number of
 consumers, absorbs bursts, lets new consumers backfill from history, and
-turns "what happened" into a source of truth that derived data can be
-rebuilt from. Partitioning makes it scale horizontally to millions of
-events per second.
+makes "what happened" a source of truth derived data can be rebuilt
+from. Partitioning scales it horizontally to millions of events per
+second.
     `.trim(),
     whenToUse: `
 - Event-driven architectures where several services react to the same
@@ -1470,7 +1470,7 @@ events per second.
   caches, warehouse) in sync.
 - High-throughput ingest: clickstreams, logs, metrics, IoT.
 - Stream processing (Kafka Streams, Flink) and event sourcing, where
-  replay and ordering per entity matter.
+  replay and per-entity ordering matter.
     `.trim(),
     whenNotToUse: `
 - Simple background job queues with per-message retries, delays,
@@ -1479,32 +1479,32 @@ events per second.
 - Request/response interactions that need an immediate answer.
 - Small systems where running and tuning a Kafka cluster outweighs the
   benefit; a managed queue or pub/sub service may be enough.
-- When you need global ordering across all events at high throughput;
-  a single partition gives order but no parallelism.
+- Global ordering across all events at high throughput; a single
+  partition gives order but no parallelism.
     `.trim(),
     commonMistakes: [
       "Expecting ordering across a whole topic. Kafka orders only within a partition, so related events must share a key.",
       "Adding more consumers than partitions and expecting more throughput; the extras sit idle. Plan partition counts for future parallelism.",
       "Committing offsets before processing (or with auto-commit), so a crash silently skips messages; or committing after but processing non-idempotently, so redeliveries double-apply.",
-      "Increasing a topic's partition count later without realizing it changes which partition each key maps to, breaking per-key ordering for in-flight data.",
-      "Using a skewed key (e.g. one huge tenant) so one partition becomes a hot spot while others are idle.",
+      "Increasing a topic's partition count later, which changes which partition each key maps to and breaks per-key ordering for in-flight data.",
+      "A skewed key (e.g. one huge tenant), so one partition is a hot spot while others idle.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Explain the difference between a topic, a partition and an offset, using a 'payments' topic as an example." },
       { difficulty: "Medium", prompt: "A topic has 6 partitions and a consumer group has 4 consumers. How are partitions assigned? What happens when one consumer crashes, and when you scale to 8 consumers?" },
-      { difficulty: "Hard", prompt: "Design a pipeline that keeps a search index in sync with a PostgreSQL orders table using CDC and Kafka. Address ordering per order, schema changes, reprocessing after an indexing bug, and how you'd handle duplicates." },
+      { difficulty: "Hard", prompt: "Design a pipeline that keeps a search index in sync with a PostgreSQL orders table using CDC and Kafka. Address ordering per order, schema changes, reprocessing after an indexing bug, and duplicates." },
     ],
     interviewQuestions: [
       { question: "How does a log-based broker differ from a traditional queue?", answer: "A log appends records and retains them for a configured period regardless of consumption; consumers track their own offsets and can replay. A traditional queue deletes each message once a consumer acknowledges it." },
-      { question: "What is a partition and why does it matter?", answer: "An ordered, append-only shard of a topic. It's the unit of ordering (order is guaranteed only within a partition), of parallelism (one consumer per partition per group) and of distribution across brokers." },
-      { question: "How do keys affect partitioning?", answer: "The producer hashes the key to pick a partition, so all records with the same key go to the same partition and stay in order. Records without keys are spread across partitions." },
-      { question: "What is a consumer group?", answer: "A set of consumers sharing a group id that divide a topic's partitions among themselves, each partition read by exactly one member. Different groups consume independently, each receiving every record." },
+      { question: "What is a partition and why does it matter?", answer: "An ordered, append-only shard of a topic. It's the unit of ordering (guaranteed only within a partition), of parallelism (one consumer per partition per group) and of distribution across brokers." },
+      { question: "How do keys affect partitioning?", answer: "The producer hashes the key to pick a partition, so all records with the same key go to the same partition and stay in order. Records without keys spread across partitions." },
+      { question: "What is a consumer group?", answer: "Consumers sharing a group id that divide a topic's partitions among themselves, each partition read by exactly one member. Different groups consume independently, each receiving every record." },
       { question: "What happens during a consumer group rebalance?", answer: "Partitions are reassigned among the current members after a join, leave or failure. Consumers must commit progress before losing partitions; otherwise the new owner reprocesses from the last committed offset." },
-      { question: "What is a compacted topic?", answer: "A topic whose cleanup keeps at least the latest record for each key and discards superseded ones. It acts as a durable changelog from which you can rebuild current state; a null-valued record is a tombstone that deletes the key." },
+      { question: "What is a compacted topic?", answer: "A topic whose cleanup keeps at least the latest record per key and discards superseded ones. It's a durable changelog you can rebuild current state from; a null-valued record is a tombstone that deletes the key." },
       { question: "How does Kafka avoid losing acknowledged writes?", answer: "Each partition is replicated; with acks=all the leader acknowledges only once all in-sync replicas have the record, and min.insync.replicas sets how many must be in sync for writes to be accepted at all." },
-      { question: "Can Kafka provide exactly-once processing?", answer: "Within Kafka, yes: the idempotent producer removes retry duplicates and transactions atomically commit output records together with consumer offsets. Effects on external systems still need idempotency or transactional sinks." },
-      { question: "When would you choose SQS or RabbitMQ over Kafka?", answer: "For job or task distribution where each message is handled independently and needs per-message ack, retries, delays, priorities or dead-letter queues, and where you don't need replay or strict per-key ordering. A slow message doesn't block others." },
-      { question: "One partition's consumer lag keeps growing while others are fine. What could cause it and how do you fix it?", answer: "A hot key funnelling disproportionate traffic to one partition, or a 'poison' record that the consumer keeps failing on. Fix skew by salting or re-keying (if per-key ordering allows) or giving the hot entity a dedicated topic; for poison records, route failures to a dead-letter topic after bounded retries so the partition keeps moving." },
+      { question: "Can Kafka provide exactly-once processing?", answer: "Within Kafka, yes: the idempotent producer removes retry duplicates and transactions atomically commit output records with consumer offsets. Effects on external systems still need idempotency or transactional sinks." },
+      { question: "When would you choose SQS or RabbitMQ over Kafka?", answer: "Job or task distribution where each message is handled independently and needs per-message ack, retries, delays, priorities or dead-letter queues, with no need for replay or strict per-key ordering. A slow message doesn't block others." },
+      { question: "One partition's consumer lag keeps growing while others are fine. What could cause it and how do you fix it?", answer: "A hot key funnelling disproportionate traffic to one partition, or a 'poison' record the consumer keeps failing on. Fix skew by salting or re-keying (if per-key ordering allows) or giving the hot entity a dedicated topic; for poison records, route failures to a dead-letter topic after bounded retries so the partition keeps moving." },
     ],
     prerequisites: ["queues", "pub-sub", "sharding"],
     relatedTopics: ["stream-and-batch-processing", "distributed-transactions", "message-delivery-semantics", "pub-sub", "queues", "backpressure-and-load-shedding", "storage-engines"],
@@ -1520,27 +1520,26 @@ Two ways to compute over large amounts of data:
 
 - **Batch processing** takes a **bounded** input (yesterday's logs, a
   full table snapshot), runs a job over all of it, and produces output.
-  It has high latency (minutes to hours) but is simple to reason about:
-  if the job fails, rerun it on the same input.
+  High latency (minutes to hours) but simple: if the job fails, rerun it
+  on the same input.
 - **Stream processing** handles an **unbounded** input that never ends
   (clicks, payments, sensor readings) and produces results continuously,
   often within seconds.
 
-Streams raise questions batch never had to answer. "Count clicks per
-minute" needs **windows** to cut an endless stream into finite chunks.
-Events arrive **late and out of order** (a phone was offline), so you
-must decide whether a "minute" means when the event **happened**
-(**event time**) or when you **saw** it (**processing time**), and how
-long to wait for stragglers (**watermarks**). And if a processor crashes
-mid-stream, you need to recover without double-counting (**exactly-once**
-state).
+Streams raise questions batch never had. "Count clicks per minute" needs
+**windows** to cut an endless stream into finite chunks. Events arrive
+**late and out of order** (a phone was offline), so you must decide
+whether a "minute" means when the event **happened** (**event time**) or
+when you **saw** it (**processing time**), and how long to wait for
+stragglers (**watermarks**). And if a processor crashes mid-stream, you
+must recover without double-counting (**exactly-once** state).
 
 Architecturally, teams have combined the two (**Lambda architecture**)
-or used streaming for everything, with replay instead of batch
-(**Kappa architecture**).
+or used streaming for everything, with replay instead of batch (**Kappa
+architecture**).
     `.trim(),
     analogy:
-      "Batch is counting all the votes after the polls close: slow, but you see every ballot. Streaming is a live tally on election night: fast, but some ballots arrive late by mail, so you announce provisional results and say 'we'll treat this district as complete once mail-in ballots stop arriving'. That cut-off is a watermark.",
+      "Batch is counting all the votes after the polls close: slow, but you see every ballot. Streaming is a live tally on election night: fast, but some ballots arrive late by mail, so you announce provisional results and say 'this district is complete once mail-in ballots stop arriving'. That cut-off is a watermark.",
     examples: [
       {
         title: "Word count as MapReduce",
@@ -1564,10 +1563,10 @@ function reduce(word: string, counts: number[], emit: (word: string, total: numb
 // shuffle → to:[1,1] be:[1,1] or:[1] not:[1]
 // reduce  → to:2 be:2 or:1 not:1`,
         explanation:
-          "Map and reduce are pure functions over partitions of data, so the framework can run thousands in parallel and simply rerun any that fail.",
+          "Map and reduce are pure functions over partitions of data, so the framework runs thousands in parallel and reruns any that fail.",
         walkthrough: [
           { code: "function map(line, emit)", explanation: "Runs independently on each chunk of input, in parallel across machines." },
-          { code: "emit(word, 1);", explanation: "Outputs a key-value pair for every word seen." },
+          { code: "emit(word, 1);", explanation: "Outputs a key-value pair for every word." },
           { code: "// The framework shuffles", explanation: "Pairs are routed by key over the network so each reducer sees all values for its keys." },
           { code: "function reduce(word, counts, emit)", explanation: "Combines all values for one key into a final result." },
         ],
@@ -1602,11 +1601,10 @@ function reduce(word: string, counts: number[], emit: (word: string, total: numb
    values to one reducer.
 3. **Reduce**: combine each key's values into output.
 
-Fault tolerance comes from determinism: a failed task is just rerun on
-the same input. Intermediate results go to disk between stages, which
-made multi-step jobs slow. **Spark** generalised this into a DAG of
-operators with in-memory intermediate data, and is now the common batch
-engine.
+Fault tolerance comes from determinism: a failed task is rerun on the
+same input. Intermediate results go to disk between stages, which made
+multi-step jobs slow. **Spark** generalised this into a DAG of operators
+with in-memory intermediate data, and is now the common batch engine.
 
 **Stream processing** engines (Flink, Kafka Streams, Spark Structured
 Streaming, Google Dataflow / Apache Beam) run long-lived operators that
@@ -1621,19 +1619,18 @@ results continuously.
 - **Session**: per key, closed after a **gap** of inactivity (a user's
   visit ends after 30 minutes without clicks). Sizes vary.
 
-**Event time vs processing time.** Event time is when something
-happened (a timestamp in the event); processing time is when the
-operator sees it. They diverge because of network delays, offline
-devices, backlogs and replays. Windows by processing time are simple
-but give different results when you replay data; event-time windows are
-reproducible but must cope with out-of-order events.
+**Event time vs processing time.** Event time is when something happened
+(a timestamp in the event); processing time is when the operator sees
+it. They diverge through network delays, offline devices, backlogs and
+replays. Processing-time windows are simple but give different results
+on replay; event-time windows are reproducible but must cope with
+out-of-order events.
 
-**Watermarks.** A watermark with time T is the system's assertion that
-"no more events with event time < T are expected". When the watermark
-passes a window's end, the window can fire. Watermarks are heuristic:
-too aggressive and late events are missed; too conservative and results
-are delayed. Late events can update already-emitted results within an
-**allowed lateness**, or be sent to a side output.
+**Watermarks.** A watermark with time T asserts "no more events with
+event time < T are expected". When it passes a window's end, the window
+can fire. Watermarks are heuristic: too aggressive misses late events;
+too conservative delays results. Late events can update already-emitted
+results within an **allowed lateness**, or go to a side output.
 
 **Lambda architecture** (Nathan Marz) runs a **batch layer** that
 periodically recomputes accurate results from all raw data, a **speed
@@ -1642,10 +1639,9 @@ that merges them. Downside: the same logic is written and maintained
 twice in two systems.
 
 **Kappa architecture** (Jay Kreps, 2014) keeps only the streaming path.
-The raw events live in a replayable log (e.g. Kafka with long
-retention). To fix a bug or change logic, start a new version of the
-job reading from the beginning of the log, let it catch up, then switch
-readers to its output.
+Raw events live in a replayable log (e.g. Kafka with long retention). To
+fix a bug or change logic, start a new job version reading from the
+beginning of the log, let it catch up, then switch readers to its output.
 
 **Exactly-once in stream processors** really means **effectively-once
 effects on state and output**: events may be *processed* more than once
@@ -1693,51 +1689,50 @@ fault-tolerant computation over unbounded data, with explicit models of
 time to keep results correct despite late and out-of-order events.
     `.trim(),
     whenToUse: `
-- **Batch**: periodic reports, training data, backfills, large joins
-  and reprocessing where hours of latency are acceptable and
-  simplicity and cost matter.
+- **Batch**: periodic reports, training data, backfills, large joins and
+  reprocessing where hours of latency are fine and simplicity and cost
+  matter.
 - **Stream**: fraud and anomaly detection, real-time metrics and
   dashboards, alerting, keeping materialized views and search indexes
   fresh, sessionization, enriching events in flight.
-- **Kappa** when your raw events are already in a replayable log and
-  you can afford to replay for corrections; **Lambda** mostly in legacy
-  systems or when batch recomputation is the only practical way to get
-  exact results.
+- **Kappa** when raw events are already in a replayable log and you can
+  afford to replay for corrections; **Lambda** mostly in legacy systems
+  or when batch recomputation is the only practical way to get exact
+  results.
     `.trim(),
     whenNotToUse: `
-- Don't build a streaming pipeline when a nightly batch meets the
-  requirement; streaming adds state management, watermark tuning and
-  24/7 operations.
-- Don't rely on processing-time windows when results must be
-  reproducible or correct per real-world time (billing, compliance).
-- Avoid Lambda architecture for new systems unless necessary; keeping
-  two codebases producing identical results is a known pain point.
-- For small data that fits on one machine, a single SQL query or script
-  beats any cluster framework.
+- A streaming pipeline when a nightly batch meets the requirement;
+  streaming adds state management, watermark tuning and 24/7 operations.
+- Processing-time windows when results must be reproducible or correct
+  per real-world time (billing, compliance).
+- Lambda architecture for new systems unless necessary; keeping two
+  codebases producing identical results is a known pain point.
+- Small data that fits on one machine: a single SQL query or script beats
+  any cluster framework.
     `.trim(),
     commonMistakes: [
-      "Windowing by processing time and then being surprised that replays or backlogs produce different numbers than the original run.",
-      "Setting watermarks too tight and silently dropping late events, or too loose and delaying every result. Measure real lateness distributions and send late data to a side output.",
+      "Windowing by processing time, then being surprised that replays or backlogs produce different numbers than the original run.",
+      "Watermarks too tight, silently dropping late events, or too loose, delaying every result. Measure real lateness distributions and send late data to a side output.",
       "Claiming end-to-end exactly-once while writing to a non-idempotent external sink (sending emails, calling APIs) from inside the stream job.",
-      "Letting state grow without bound (per-user state with no TTL, session windows with no expiry), eventually exhausting memory or checkpoint storage.",
+      "Unbounded state (per-user state with no TTL, session windows with no expiry), eventually exhausting memory or checkpoint storage.",
       "Ignoring data skew in batch jobs: one hot key makes a single reducer run for hours while the rest finish in minutes.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Classify each as batch or stream and justify: monthly invoices, credit-card fraud detection, nightly ML training data, a live 'users online' counter." },
-      { difficulty: "Medium", prompt: "Events: user A clicks at 10:00, 10:10, 10:50 and 11:05. Group them into tumbling 30-minute windows and into session windows with a 30-minute gap. Explain how the results differ." },
-      { difficulty: "Hard", prompt: "Design a pipeline computing per-merchant revenue per minute from a Kafka payments topic, with exactly-once results written to a database. Cover event time, watermarks, late events, checkpointing and the sink, and explain what happens if a worker crashes mid-window." },
+      { difficulty: "Medium", prompt: "Events: user A clicks at 10:00, 10:10, 10:50 and 11:05. Group them into tumbling 30-minute windows and into session windows with a 30-minute gap. How do the results differ?" },
+      { difficulty: "Hard", prompt: "Design a pipeline computing per-merchant revenue per minute from a Kafka payments topic, with exactly-once results written to a database. Cover event time, watermarks, late events, checkpointing and the sink, and what happens if a worker crashes mid-window." },
     ],
     interviewQuestions: [
       { question: "What's the difference between batch and stream processing?", answer: "Batch processes a bounded dataset in one job and produces output when it finishes, with high latency. Stream processing handles an unbounded, continuously arriving dataset and emits results incrementally with low latency." },
       { question: "Explain the phases of MapReduce.", answer: "Map runs in parallel over input splits, emitting key-value pairs. Shuffle partitions, sorts and moves the pairs so each key's values reach one reducer. Reduce aggregates each key's values into output." },
       { question: "How does MapReduce tolerate failures?", answer: "Tasks are deterministic functions of their input, and inputs and intermediate outputs are stored durably, so the framework reruns failed tasks on another machine without affecting the result." },
-      { question: "Tumbling vs sliding vs session windows?", answer: "Tumbling: fixed-size, non-overlapping. Sliding (hopping): fixed size, overlapping, advancing by a step, so an event can belong to several windows. Session: per key, bounded by gaps of inactivity, with variable length." },
-      { question: "Event time vs processing time?", answer: "Event time is when the event actually occurred, carried in the event. Processing time is when the system processes it. Event-time results are correct and reproducible despite delays and replays; processing-time results are simpler but depend on when data happened to arrive." },
-      { question: "What is a watermark?", answer: "A marker asserting that events with event time earlier than T are not expected anymore. It lets the system decide when an event-time window is complete enough to emit, trading latency against completeness." },
-      { question: "How do you handle late events?", answer: "Allow a lateness period during which late events update already-emitted results (emitting corrections), and send events later than that to a side output or dead-letter store for reconciliation instead of dropping them silently." },
-      { question: "Lambda vs Kappa architecture?", answer: "Lambda runs a batch layer for accurate recomputation and a speed layer for recent results, merged in a serving layer, which means maintaining logic twice. Kappa uses only a streaming pipeline over a replayable log and reprocesses by replaying the log into a new job version." },
+      { question: "Tumbling vs sliding vs session windows?", answer: "Tumbling: fixed-size, non-overlapping. Sliding (hopping): fixed size, overlapping, advancing by a step, so an event can belong to several windows. Session: per key, bounded by gaps of inactivity, variable length." },
+      { question: "Event time vs processing time?", answer: "Event time is when the event occurred, carried in the event. Processing time is when the system processes it. Event-time results are correct and reproducible despite delays and replays; processing-time results are simpler but depend on when data happened to arrive." },
+      { question: "What is a watermark?", answer: "A marker asserting that events with event time earlier than T are no longer expected. It lets the system decide when an event-time window is complete enough to emit, trading latency against completeness." },
+      { question: "How do you handle late events?", answer: "Allow a lateness period during which late events update already-emitted results (emitting corrections), and send later ones to a side output or dead-letter store for reconciliation instead of dropping them silently." },
+      { question: "Lambda vs Kappa architecture?", answer: "Lambda runs a batch layer for accurate recomputation and a speed layer for recent results, merged in a serving layer, so logic is maintained twice. Kappa uses only a streaming pipeline over a replayable log and reprocesses by replaying the log into a new job version." },
       { question: "How does Flink achieve exactly-once state?", answer: "It periodically injects checkpoint barriers into the streams; each operator snapshots its state when barriers align, along with source offsets. On failure it restores the last complete checkpoint and replays from those offsets, so state reflects each event once." },
-      { question: "Is exactly-once end-to-end possible when writing to an external database?", answer: "Yes, if the sink participates: either a transactional sink whose commits are tied to checkpoints (two-phase commit, pre-commit on checkpoint and commit when it completes), or an idempotent sink keyed by deterministic ids so replays overwrite rather than duplicate. Non-idempotent side effects like emails can't be made exactly-once by the processor." },
+      { question: "Is exactly-once end-to-end possible when writing to an external database?", answer: "Yes, if the sink participates: a transactional sink whose commits are tied to checkpoints (two-phase commit, pre-commit on checkpoint and commit when it completes), or an idempotent sink keyed by deterministic ids so replays overwrite rather than duplicate. Non-idempotent side effects like emails can't be made exactly-once by the processor." },
     ],
     prerequisites: ["queues", "pub-sub", "scalability"],
     relatedTopics: ["event-streaming", "distributed-transactions", "data-warehouses-and-olap", "message-delivery-semantics", "backpressure-and-load-shedding", "storage-engines"],

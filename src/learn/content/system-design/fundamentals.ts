@@ -8,12 +8,12 @@ export const systemDesignFundamentalsTopics: Topic[] = [
     description: "Planning how the parts of a software system fit together and work at scale.",
     explanation: `
 Writing a small app is one skill. Deciding how dozens of services,
-databases, and servers work *together*, so millions of people can use a
-product reliably and quickly, is another. That's **system design**.
+databases, and servers work *together* so millions of people can use a
+product reliably and quickly is another. That's **system design**.
 
-It's more about decisions than code: Where should data live? How do the
-parts talk to each other? What happens when one part fails, or when ten
-times more people show up?
+It's about decisions more than code: Where should data live? How do the
+parts talk? What happens when one fails, or when ten times more people
+show up?
     `.trim(),
     analogy:
       "If writing code is building a single room, system design is planning a whole city: where the roads, pipes, and power lines go so everything keeps working as the population grows.",
@@ -34,25 +34,24 @@ fast it must respond. Then break the problem into components (servers,
 databases, caches, queues) and decide how they connect and what happens
 when one fails.
 
-It's a repeated process of trade-offs, not a single right answer.
+It's a loop of trade-offs, not a single right answer.
     `.trim(),
     whyItExists: `
 A system that works for 10 users can fall apart at 10 million: slow
-responses, crashes, lost data. System design lets you think through those
-problems *before* they happen and make trade-offs on purpose, not by
+responses, crashes, lost data. System design thinks those problems
+through *before* they happen, so trade-offs are made on purpose, not by
 accident.
     `.trim(),
     whenToUse: `
-Use it whenever you plan something bigger than a single script: deciding
-how services, data, and traffic are organized before or while you build.
-It matters most once more than one person, or more than a handful of
-users, depend on it.
+Whenever you plan something bigger than a single script: how services,
+data, and traffic are organized, before or while you build. It matters
+most once more than a handful of users depend on it.
     `.trim(),
     whenNotToUse: `
 For a small script, a personal tool, or a prototype nobody depends on
-yet, heavy design is overkill. You'd spend more time planning for scale
-you don't have than building. Start simple and add design as real needs
-(more users, more data, more reliability) show up.
+yet, heavy design is overkill: you'd plan for scale you don't have
+instead of building. Start simple and add design as real needs (more
+users, more data, more reliability) show up.
     `.trim(),
     commonMistakes: [
       "Picking technologies before understanding the requirements and constraints.",
@@ -85,13 +84,13 @@ you don't have than building. Start simple and add design as real needs
     level: "beginner",
     description: "How the app you use relates to the machine that does the work behind it.",
     explanation: `
-The app or website you see, with its screen and buttons, is the
-**client**. It usually doesn't hold the data or logic itself. It sends a
-request over the internet to a **server**, a computer elsewhere that has
-the data, does the processing, and sends a response back.
+The app or website you see is the **client**. It usually doesn't hold
+the data or logic itself. It sends a request over the internet to a
+**server**, a computer elsewhere that has the data, does the processing,
+and sends a response back.
 
-Client asks, server answers. Almost all software on the internet is built
-on this split.
+Client asks, server answers. Almost all internet software is built on
+this split.
     `.trim(),
     analogy:
       "It's like ordering at a restaurant. You (the client) don't cook. You tell the waiter what you want, the kitchen (the server) makes it, and the waiter brings it to your table.",
@@ -115,9 +114,9 @@ fetch("https://api.example.com/users/1")
       },
     ],
     howItWorks: `
-The client sends a request over the network saying what it wants. The
-server does the work (looking up data, running logic) and sends a
-response. The client then updates the screen based on that response.
+The client sends a request saying what it wants. The server does the
+work (looking up data, running logic) and sends a response. The client
+updates the screen from it.
     `.trim(),
     diagram: `
 Client (app/browser)
@@ -129,19 +128,18 @@ Client (app/browser)
 Client (app/browser) — updates the screen
     `.trim(),
     whyItExists: `
-Many clients (phones, browsers, smart TVs) can share one server and its
-data, so no device has to store and manage everything itself. The server
-can also be updated or scaled separately from the apps that use it.
+Many clients (phones, browsers, smart TVs) share one server and its
+data, so no device stores and manages everything itself. The server can
+be updated or scaled separately from the apps that use it.
     `.trim(),
     whenToUse: `
-It applies to almost any networked app (web apps, mobile apps, online
-games): any time one program needs data or processing that lives
-somewhere else.
+Almost any networked app (web, mobile, online games): any time one
+program needs data or processing that lives somewhere else.
     `.trim(),
     whenNotToUse: `
 A fully offline tool that never talks to another machine doesn't need
-it. For something tiny and local, a separate server just adds
-operational work with no real benefit.
+it. For something tiny and local, a separate server is operational work
+with no benefit.
     `.trim(),
     commonMistakes: [
       "Trusting the client. Users can modify clients, so the server should always re-check anything important.",
@@ -177,8 +175,8 @@ operational work with no real benefit.
     explanation: `
 A client and server must agree on a format for requests and responses,
 or neither understands the other. **HTTP** (HyperText Transfer Protocol)
-is that shared language. It sets how a request is structured, what kinds
-of requests exist, and how a server should respond.
+is that shared language: how a request is structured, what kinds of
+requests exist, and how a server should respond.
     `.trim(),
     analogy:
       "HTTP is like the standard format for a letter: return address, recipient, subject, body. Because everyone agrees on it, any recipient (server) can read a well-formed letter (request) and is expected to reply in the same format (a response).",
@@ -212,18 +210,18 @@ Every response has a **status code** (like 200 for success or 404 for not
 found) plus its own headers and body.
     `.trim(),
     whyItExists: `
-Without a shared protocol, every client and server pair would need its
-own custom way to talk, and nothing on the web would work together. HTTP
-gives every browser, app, and server a common language.
+Without a shared protocol, every client-server pair would need its own
+way to talk, and nothing on the web would work together. HTTP gives
+every browser, app, and server a common language.
     `.trim(),
     whenToUse: `
-You use HTTP any time a browser, app, or script talks to a web server,
-which covers most client-server communication.
+Any time a browser, app, or script talks to a web server, which is most
+client-server communication.
     `.trim(),
     whenNotToUse: `
 For very frequent, low-latency messages (real-time games, some trading
 systems), HTTP's overhead can be too much. WebSockets or dedicated binary
-protocols fit better there.
+protocols fit better.
     `.trim(),
     commonMistakes: [
       "Mixing up status code groups, e.g. thinking 4xx means 'server error'. 4xx is a client error; 5xx is a server error.",
@@ -258,14 +256,13 @@ protocols fit better there.
     description: "A common, predictable way to design APIs so any app can talk to a server the same way.",
     explanation: `
 An API (Application Programming Interface) is how one piece of software
-lets another ask it to do things. APIs can be organized in endless
-inconsistent ways, which makes them hard to learn. **REST**
-(Representational State Transfer) is a widely used style that keeps APIs
-consistent and predictable.
+lets another ask it to do things. APIs organized in endless inconsistent
+ways are hard to learn. **REST** (Representational State Transfer) is a
+widely used style that keeps them consistent and predictable.
 
 The core idea: everything is a "resource" (a user, a post, a product)
-with its own URL. You act on it with standard HTTP methods: GET to read,
-POST to create, PUT/PATCH to update, DELETE to remove.
+with its own URL, acted on with standard HTTP methods: GET to read, POST
+to create, PUT/PATCH to update, DELETE to remove.
     `.trim(),
     analogy:
       "REST is like a filing cabinet where every drawer has the same layout and supports the same actions: look inside, add a paper, replace the contents, or remove it. Learn one drawer and you know how to use any drawer in any cabinet built the same way.",
@@ -291,23 +288,22 @@ DELETE /posts/42    // delete post 42`,
     ],
     howItWorks: `
 A REST API exposes resources as URLs and uses standard HTTP methods and
-status codes instead of custom verbs for every action. If you've used one
-REST API, you can usually guess how another works without much reading.
+status codes instead of custom verbs for every action. Once you've used
+one REST API, you can usually guess how another works.
     `.trim(),
     whyItExists: `
-Before conventions like REST, every API had its own rules, so integrating
-was slow and error-prone. REST gives everyone shared conventions, which
-speeds up building and using APIs across companies and codebases.
+Before REST, every API had its own rules, so integrating was slow and
+error-prone. Shared conventions speed up building and using APIs across
+companies and codebases.
     `.trim(),
     whenToUse: `
-Use REST for a general-purpose API around resources (users, posts,
-products) that other developers, possibly outside your team, need to
-learn and use.
+A general-purpose API around resources (users, posts, products) that
+other developers, possibly outside your team, need to learn and use.
     `.trim(),
     whenNotToUse: `
-For action-style operations that don't map to a resource (like "run this
-report" or "send this batch job"), a REST shape can feel forced. An
-RPC-style or GraphQL API sometimes fits better.
+Action-style operations that don't map to a resource ("run this
+report", "send this batch job") feel forced in REST. RPC-style or
+GraphQL sometimes fits better.
     `.trim(),
     commonMistakes: [
       "Using verbs in URLs (`/getUser`) instead of nouns with proper HTTP methods (`GET /user`).",
@@ -342,7 +338,7 @@ RPC-style or GraphQL API sometimes fits better.
     description: "A middle server between a client and the real destination, working for one side or the other.",
     explanation: `
 Sometimes a request passes through a middle server before reaching the
-server that handles it.
+one that handles it.
 
 - A **forward proxy** sits in front of clients and sends their requests out for them, often hiding who the client is or filtering what they can reach.
 - A **reverse proxy** sits in front of servers and passes incoming requests to the right backend, often hiding how many servers there are or what they look like.
@@ -372,34 +368,30 @@ routes: {
       },
     ],
     howItWorks: `
-A reverse proxy receives every incoming request first and looks at it
-(usually just the path or domain). It forwards the request to the backend
-responsible for it, then relays the response back as if it came from the
-proxy.
+A reverse proxy receives every incoming request first, looks at it
+(usually just the path or domain), forwards it to the responsible
+backend, and relays the response back as if it came from the proxy.
 
-A forward proxy is the mirror image. It sits in front of clients, takes
-their outgoing requests, and sends them on, often changing or hiding
-details of the original request.
+A forward proxy is the mirror image: it takes clients' outgoing requests
+and sends them on, often changing or hiding details of the original.
     `.trim(),
     whyItExists: `
-Without a reverse proxy, clients would need the exact address of every
-backend service, and each service would be exposed to the internet. A
-reverse proxy gives clients one stable address, while the number and
-role of servers behind it stay hidden and free to change.
+Without one, clients would need the exact address of every backend
+service, and each service would be exposed to the internet. A reverse
+proxy gives clients one stable address; the servers behind it stay
+hidden and free to change.
     `.trim(),
     whenToUse: `
-Use a reverse proxy when you have more than one backend service (or more
-than one instance of a service) and want one stable entry point. A load
-balancer is exactly this: a reverse proxy that spreads traffic across
-identical servers.
+A reverse proxy when you have more than one backend service (or
+instance) and want one stable entry point. A load balancer is exactly
+this: a reverse proxy spreading traffic across identical servers.
 
-Use a forward proxy when clients' outgoing requests need filtering,
-caching, or their identity hidden.
+A forward proxy when clients' outgoing requests need filtering, caching,
+or their identity hidden.
     `.trim(),
     whenNotToUse: `
-For a single simple server with nothing to route between, a reverse
-proxy adds an extra network hop with no real benefit yet. You can add
-one later as the system grows.
+A single server with nothing to route between gains only an extra
+network hop. Add one later as the system grows.
     `.trim(),
     commonMistakes: [
       "Confusing a forward proxy (works for clients) with a reverse proxy (works for servers). They solve different problems.",
@@ -433,8 +425,8 @@ one later as the system grows.
     description: "How a server remembers who you are across requests, even though HTTP doesn't.",
     explanation: `
 HTTP is stateless: the server doesn't remember you between requests. Yet
-apps do remember you. You log in once and stay logged in. That memory is
-built on top of HTTP, usually in one of two ways:
+you log in once and stay logged in. That memory is built on top of HTTP,
+in one of two ways:
 
 - **Sessions**: the server tracks who's logged in and gives your browser a small id that points to your session.
 - **Tokens**: the server gives your browser a self-contained piece of data that proves who you are, so the server stores nothing.
@@ -470,27 +462,26 @@ id to the browser as a cookie. Each later request sends the cookie, and
 the server looks up the session.
 
 With tokens (commonly JWTs), the server signs a small piece of data
-holding the user's identity. It can be verified without a lookup: the
-token is the proof, as long as its signature checks out.
+holding the user's identity. No lookup is needed: the token is the
+proof, as long as its signature checks out.
     `.trim(),
     whyItExists: `
-Without it, a server couldn't tell visitors apart or remember that you
+Without it, a server couldn't tell visitors apart or remember you
 already proved who you are. Every request would need your full
-credentials again, which is impractical and insecure.
+credentials again: impractical and insecure.
     `.trim(),
     whenToUse: `
-Use sessions when you want the server in full control, able to revoke
+Sessions when you want the server in full control, able to revoke
 access instantly by deleting a session record.
 
-Use tokens to avoid a central lookup on every request, especially across
-several independent services. The cost: tokens are harder to revoke
-early.
+Tokens to avoid a central lookup on every request, especially across
+several independent services. The cost: they're harder to revoke early.
     `.trim(),
     whenNotToUse: `
 Don't build authentication from scratch outside a learning exercise.
-Subtle mistakes (weak session ids, wrong token signature checks) are a
-common cause of serious security holes. Use well-established, audited
-libraries and frameworks instead.
+Subtle mistakes (weak session ids, wrong signature checks) are a common
+cause of serious security holes. Use established, audited libraries and
+frameworks.
     `.trim(),
     commonMistakes: [
       "Storing session ids or tokens where JavaScript can read them (open to theft via XSS) instead of in an HttpOnly cookie.",

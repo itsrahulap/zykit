@@ -1693,34 +1693,33 @@ favouring composition, in concrete, teachable form.
     level: "advanced",
     description: "The major styles of organizing programs, what each is good at, and how modern languages mix them.",
     explanation: `
-A **paradigm** is a style of thinking about and structuring a program. It
-shapes what you consider the basic building blocks and how they fit together.
+A **paradigm** is a style of thinking about and structuring a program: what
+the basic building blocks are and how they fit together.
 
 - **Imperative**: tell the computer *how*, step by step, by changing state.
   Loops, assignments, mutable variables.
 - **Procedural**: imperative code organized into procedures (functions) that
   operate on data. C, Pascal, much of Go.
-- **Object-oriented**: bundle data with the methods that operate on it into
-  objects; use encapsulation, polymorphism and (sometimes) inheritance. Java,
-  C#, Smalltalk.
-- **Functional**: build programs from pure functions and immutable data; avoid
-  side effects; treat functions as values. Haskell, Clojure, Elm, F#.
+- **Object-oriented**: bundle data with the methods that operate on it; use
+  encapsulation, polymorphism and (sometimes) inheritance. Java, C#, Smalltalk.
+- **Functional**: pure functions and immutable data; no side effects;
+  functions as values. Haskell, Clojure, Elm, F#.
 - **Declarative**: describe *what* you want, not how to compute it. SQL, HTML,
   CSS, regular expressions, Terraform. Functional and logic programming are
   declarative styles.
 - **Logic**: state facts and rules, then ask questions; the engine searches for
   answers. Prolog, Datalog.
-- **Reactive**: model programs as streams of values over time and declare how
-  outputs depend on inputs; changes propagate automatically. RxJS, spreadsheets,
-  signals in UI frameworks.
+- **Reactive**: streams of values over time, with outputs declared in terms of
+  inputs; changes propagate automatically. RxJS, spreadsheets, signals in UI
+  frameworks.
 
 Most popular languages are **multi-paradigm**. Python, JavaScript, Kotlin,
-Scala, Rust and C# all let you mix procedural code, objects and functional
-techniques. The useful skill is not picking a camp but recognizing which style
-fits each part of a problem.
+Scala, Rust and C# all mix procedural code, objects and functional techniques.
+The skill is not picking a camp but recognizing which style fits each part of
+a problem.
     `.trim(),
     analogy:
-      "Getting someone to your house: imperative is turn-by-turn directions. Object-oriented is giving them a car that knows how to drive itself to addresses. Functional is a set of transformations on a map that output a route. Declarative is just giving the address and letting the GPS work it out.",
+      "Getting someone to your house: imperative is turn-by-turn directions. Object-oriented is a car that knows how to drive itself to addresses. Functional is a set of transformations on a map that output a route. Declarative is giving the address and letting the GPS work it out.",
     examples: [
       {
         title: "Same task, three styles: total of squares of even numbers (Python)",
@@ -1741,7 +1740,7 @@ total = sum(n * n for n in numbers if n % 2 == 0)   # 56 in every case`,
         walkthrough: [
           { code: "total = 0 / for number in numbers:", explanation: "Imperative: you manage the loop and update state yourself." },
           { code: "filter(...) then map(...) then sum(...)", explanation: "Functional: a pipeline of pure transformations; nothing is mutated." },
-          { code: "sum(n * n for n in numbers if n % 2 == 0)", explanation: "Reads close to the mathematical description of the result; Python decides how to iterate." },
+          { code: "sum(n * n for n in numbers if n % 2 == 0)", explanation: "Reads like the mathematical description of the result; Python decides how to iterate." },
         ],
       },
       {
@@ -1773,13 +1772,13 @@ Paradigms differ mainly in how they handle **state** and **control flow**:
 - **Reactive:** structured as streams or signals; state is values over time; control flow is propagation of changes.
 
 **Trade-offs.**
-- Imperative code maps closely to the hardware and is easy to follow step by
-  step, but shared mutable state grows hard to reason about.
-- OOP is good at modelling entities with identity and lifecycle and at hiding
-  implementation details, but deep inheritance hierarchies become rigid.
-- Functional code is easy to test and parallelize because pure functions have no
-  hidden inputs or outputs, but real programs still need effects (I/O, time),
-  which have to be pushed to the edges.
+- Imperative code maps closely to hardware and is easy to follow step by step,
+  but shared mutable state grows hard to reason about.
+- OOP models entities with identity and lifecycle well and hides implementation
+  details, but deep inheritance hierarchies become rigid.
+- Functional code is easy to test and parallelize because pure functions have
+  no hidden inputs or outputs, but real programs still need effects (I/O,
+  time), which must be pushed to the edges.
 - Declarative code is concise and lets an engine optimize, but you give up
   control and must understand the engine when performance matters.
 
@@ -1798,55 +1797,55 @@ business logic, with a thin outer layer doing I/O and mutation.
     whyItExists: `
 Different problems have different natural shapes. Simulations and UIs have
 long-lived entities (OOP). Data transformations are pipelines (functional).
-Querying data is best described, not programmed (declarative). Rules engines and
-type checkers are search problems (logic). Each paradigm grew from a field where
-it made a class of problems much simpler, and languages borrowed from each other
-once those ideas proved themselves.
+Querying data is best described, not programmed (declarative). Rules engines
+and type checkers are search problems (logic). Each paradigm grew from a field
+where it made a class of problems much simpler, and languages borrowed from
+each other once the ideas proved themselves.
     `.trim(),
     whenToUse: `
-- **Procedural** for scripts, straightforward algorithms, and performance-critical
-  loops.
-- **OOP** for domains with stateful entities, plug-in architectures, and
-  long-lived systems where encapsulation protects invariants.
-- **Functional** for data transformation, concurrency (immutable data is safe to
-  share), and business rules you want to unit test easily.
+- **Procedural** for scripts, straightforward algorithms, and
+  performance-critical loops.
+- **OOP** for stateful entities, plug-in architectures, and long-lived systems
+  where encapsulation protects invariants.
+- **Functional** for data transformation, concurrency (immutable data is safe
+  to share), and business rules you want to unit test easily.
 - **Declarative** for querying (SQL), layout and styling (HTML/CSS),
   infrastructure (Terraform), and configuration.
 - **Reactive** for UIs and event streams where many outputs depend on changing
   inputs.
     `.trim(),
     whenNotToUse: `
-- Don't force one paradigm everywhere: an "everything is a class" design for a
-  data pipeline, or pure functional gymnastics for a simple stateful script.
+- Don't force one paradigm everywhere: "everything is a class" for a data
+  pipeline, or pure functional gymnastics for a simple stateful script.
 - Avoid heavy reactive stream code for simple one-off async calls; a plain
   async function is easier to read.
 - Avoid deep recursion as a loop replacement in languages without tail-call
   optimization (Python, Java, most JavaScript engines); use iteration.
-- Don't fight a team's or language's idioms; idiomatic code in a mixed style
-  usually beats "pure" code in a style the language barely supports.
+- Don't fight a team's or language's idioms; idiomatic mixed-style code usually
+  beats "pure" code in a style the language barely supports.
     `.trim(),
     commonMistakes: [
       "Treating paradigms as rival religions instead of tools; most real codebases benefit from a mix.",
       "Equating OOP with inheritance. Encapsulation and polymorphism matter more; composition often beats inheritance.",
       "Calling code 'functional' because it uses `map` and `filter` while the callbacks still mutate shared state.",
-      "Assuming declarative means 'no need to understand execution'. Slow SQL queries are fixed by understanding the planner and indexes.",
+      "Assuming declarative means 'no need to understand execution'. Slow SQL is fixed by understanding the planner and indexes.",
       "Mixing paradigms inconsistently inside one module so readers can't predict where state lives.",
     ],
     exercises: [
-      { difficulty: "Easy", prompt: "Given a list of orders, compute the total revenue per customer three ways: an imperative loop, a functional pipeline, and an SQL query over an equivalent table." },
-      { difficulty: "Medium", prompt: "Model a bank account first in OOP style (class with deposit/withdraw that mutates balance) and then in functional style (pure functions returning new account values). Compare how you'd test each and how each behaves when two threads use it." },
-      { difficulty: "Hard", prompt: "Take a small program that mixes I/O and logic (e.g. reading a CSV, computing statistics, writing a report) and restructure it as a 'functional core, imperative shell'. Write unit tests for the core that need no files or mocks." },
+      { difficulty: "Easy", prompt: "Given a list of orders, compute total revenue per customer three ways: an imperative loop, a functional pipeline, and an SQL query over an equivalent table." },
+      { difficulty: "Medium", prompt: "Model a bank account in OOP style (class with deposit/withdraw mutating balance), then in functional style (pure functions returning new account values). Compare how you'd test each and how each behaves when two threads use it." },
+      { difficulty: "Hard", prompt: "Take a small program that mixes I/O and logic (e.g. read a CSV, compute statistics, write a report) and restructure it as a 'functional core, imperative shell'. Write unit tests for the core that need no files or mocks." },
     ],
     interviewQuestions: [
-      { question: "What is the difference between imperative and declarative programming?", answer: "Imperative code specifies how to compute a result through a sequence of state-changing steps. Declarative code specifies what result you want and leaves the how to an engine or runtime. Loops are imperative; SQL queries and CSS rules are declarative." },
-      { question: "What are the core ideas of object-oriented programming?", answer: "Encapsulation (bundling data with behaviour and hiding internals), abstraction (exposing a simple interface), polymorphism (one interface, many implementations), and inheritance as one, often overused, way to share behaviour. Composition is frequently preferred to inheritance." },
+      { question: "What is the difference between imperative and declarative programming?", answer: "Imperative code says how to compute a result through a sequence of state-changing steps. Declarative code says what result you want and leaves the how to an engine or runtime. Loops are imperative; SQL queries and CSS rules are declarative." },
+      { question: "What are the core ideas of object-oriented programming?", answer: "Encapsulation (bundling data with behaviour and hiding internals), abstraction (a simple interface), polymorphism (one interface, many implementations), and inheritance as one, often overused, way to share behaviour. Composition is frequently preferred to inheritance." },
       { question: "What makes a programming style functional?", answer: "Pure functions without side effects, immutable data, functions as first-class values (passed and returned), composition of small functions, and expressions rather than statements. The payoff is referential transparency: a call can be replaced by its result." },
-      { question: "What is a multi-paradigm language? Give examples.", answer: "A language that supports several paradigms well, letting you choose per problem. Python, JavaScript/TypeScript, Kotlin, Scala, C#, Swift and Rust all mix procedural, object-oriented and functional features." },
+      { question: "What is a multi-paradigm language? Give examples.", answer: "One that supports several paradigms well, letting you choose per problem. Python, JavaScript/TypeScript, Kotlin, Scala, C#, Swift and Rust all mix procedural, object-oriented and functional features." },
       { question: "What is logic programming?", answer: "Programs are sets of facts and rules; you ask queries and the engine finds bindings that satisfy them through unification and backtracking search. Prolog and Datalog are examples; it's used in rule engines, type inference, program analysis, and some query languages." },
       { question: "What is reactive programming?", answer: "Programming with data streams and automatic propagation of change: you declare how values depend on others, and when an input changes, dependents update. Spreadsheets, RxJS observables, and signals in UI frameworks are examples." },
-      { question: "Why is functional programming considered good for concurrency?", answer: "Immutable data can be shared between threads without locks because nobody can change it, and pure functions have no hidden shared state, so they can run in parallel safely. Effects are isolated, so the remaining synchronization points are few and explicit." },
-      { question: "What does 'functional core, imperative shell' mean?", answer: "Put decisions and business logic in pure functions that take values and return values, and keep I/O, mutation and time in a thin outer layer that calls them. The core is trivially unit-testable; the shell is small enough to cover with a few integration tests." },
-      { question: "Is SQL a programming language, and which paradigm is it?", answer: "Yes. Standard SQL with recursive CTEs is Turing complete. It's primarily declarative: you describe the desired result set, and the query planner chooses access paths, join algorithms and order." },
+      { question: "Why is functional programming considered good for concurrency?", answer: "Immutable data can be shared between threads without locks because nobody can change it, and pure functions have no hidden shared state, so they run in parallel safely. Effects are isolated, so the remaining synchronization points are few and explicit." },
+      { question: "What does 'functional core, imperative shell' mean?", answer: "Decisions and business logic go in pure functions that take values and return values; I/O, mutation and time stay in a thin outer layer that calls them. The core is trivially unit-testable; the shell is small enough for a few integration tests." },
+      { question: "Is SQL a programming language, and which paradigm is it?", answer: "Yes. Standard SQL with recursive CTEs is Turing complete. It's primarily declarative: you describe the result set, and the query planner chooses access paths, join algorithms and order." },
       { question: "How do you choose a paradigm for a new component?", answer: "Look at the problem's shape: stateful entities with invariants suit objects; transformations and rules suit pure functions; queries and configuration suit declarative tools; event-driven UIs suit reactive. Then weigh language idioms and team familiarity, and keep the choice consistent within a module." },
     ],
     prerequisites: ["object-oriented-programming", "functional-programming", "mutability-and-immutability"],
@@ -1859,31 +1858,30 @@ once those ideas proved themselves.
     level: "advanced",
     description: "Writing code other people can read and change safely, and improving existing code without breaking it.",
     explanation: `
-Code is read far more often than it's written. **Clean code** is code a
-teammate (or you, six months later) can understand quickly and change without
-fear. It's less about rules and more about lowering the cost of the next change.
+Code is read far more often than written. **Clean code** is code a teammate
+(or you, six months later) can understand quickly and change without fear.
+It's less about rules than lowering the cost of the next change.
 
 Key habits:
 
 - **Names that explain intent.** \`elapsedSeconds\` beats \`t\`;
   \`isEligibleForRefund\` beats \`check\`.
 - **Small, focused functions** that do one thing at one level of detail.
-- **Single responsibility**: a module or class should have one reason to change.
-- **DRY** ("Don't Repeat Yourself") for *knowledge*, not for every similar-looking
-  line. Sometimes a little duplication (**WET**, "Write Everything Twice") is
-  better than the wrong abstraction.
+- **Single responsibility**: a module or class has one reason to change.
+- **DRY** ("Don't Repeat Yourself") for *knowledge*, not every similar-looking
+  line. A little duplication (**WET**, "Write Everything Twice") can beat the
+  wrong abstraction.
 - **Readability over cleverness.** A clear loop beats a one-liner nobody can
   debug.
 
-**Refactoring** is changing the structure of code without changing what it
-does. It's done in small steps (rename, extract function, inline, move), each
-verified by tests, so the program works after every step. **Code smells** are
-surface signs that a refactoring may be due: long functions, duplicated logic,
-long parameter lists, deep nesting, and classes that know too much about each
-other.
+**Refactoring** changes the structure of code without changing what it does,
+in small steps (rename, extract function, inline, move), each verified by
+tests, so the program works after every step. **Code smells** are surface
+signs a refactoring may be due: long functions, duplicated logic, long
+parameter lists, deep nesting, classes that know too much about each other.
     `.trim(),
     analogy:
-      "Clean code is a well-organised kitchen: labelled jars, tools where you expect them, one drawer per purpose. Anyone can cook there. Refactoring is reorganising that kitchen while the restaurant stays open: you move one shelf at a time and check nothing is missing before moving the next.",
+      "Clean code is a well-organised kitchen: labelled jars, tools where you expect them, one drawer per purpose. Anyone can cook there. Refactoring is reorganising that kitchen while the restaurant stays open: move one shelf at a time and check nothing is missing before the next.",
     examples: [
       {
         title: "Before and after: names, extraction, guard clauses (JavaScript)",
@@ -1919,7 +1917,7 @@ function sumOfActiveOrders(orders) {
         walkthrough: [
           { code: "function proc(u, o)", explanation: "Short names force the reader to reverse-engineer meaning from usage." },
           { code: "if (!user || !user.active) return 0;", explanation: "A guard clause handles the edge case first and removes two levels of nesting." },
-          { code: "const subtotal = sumOfActiveOrders(orders);", explanation: "Extracting a well-named function lets the top-level code read like a summary." },
+          { code: "const subtotal = sumOfActiveOrders(orders);", explanation: "A well-named extracted function lets the top level read like a summary." },
           { code: "const VIP_DISCOUNT = 0.9;", explanation: "A named constant replaces a magic number and gives one place to change it." },
         ],
       },
@@ -1934,7 +1932,7 @@ def format_record(record, for_invoice=False, for_report=False, include_tax=True)
 def format_invoice_line(item): ...
 def format_report_row(row): ...`,
         explanation:
-          "Duplication of *knowledge* (one business rule in two places) should be removed. Code that merely looks similar but represents different concepts is better left separate. The 'rule of three' says wait for the third occurrence before abstracting.",
+          "Remove duplication of *knowledge* (one business rule in two places). Code that merely looks similar but represents different concepts is better left separate. The 'rule of three' says wait for the third occurrence before abstracting.",
       },
     ],
     howItWorks: `
@@ -1951,19 +1949,19 @@ def format_report_row(row): ...`,
 - **Large class with many responsibilities:** Extract Class
 
 **The safe refactoring loop**
-1. Make sure the behaviour is covered by tests. If it isn't, write
-   **characterization tests** that pin down what the code currently does.
+1. Make sure tests cover the behaviour. If not, write **characterization
+   tests** that pin down what the code currently does.
 2. Make one small structural change, ideally with an IDE's automated refactoring.
 3. Run the tests. Green: commit or continue. Red: undo and take a smaller step.
 4. Keep refactoring commits separate from behaviour changes so review is easy
    ("make the change easy, then make the easy change").
 
 **Single responsibility, concretely.** Ask "who would ask for this to change?"
-If tax rules, PDF layout and email delivery all live in one class, three teams'
+If tax rules, PDF layout and email delivery live in one class, three teams'
 requests collide in it. Splitting along those lines keeps changes local.
 
-**Readability over cleverness.** Prefer explicit over implicit, one idea per
-line, consistent conventions, and comments that explain *why* (a constraint or
+**Readability over cleverness.** Explicit over implicit, one idea per line,
+consistent conventions, and comments that explain *why* (a constraint or
 trade-off), not *what* the code already says.
     `.trim(),
     diagram: `
@@ -1985,11 +1983,11 @@ trade-off), not *what* the code already says.
  Then, separately: make the behaviour change.
     `.trim(),
     whyItExists: `
-Most of a program's cost comes after it's first written: fixing bugs, adding
-features, onboarding new people. Messy code makes every one of those slower and
-riskier, and the slowdown compounds (technical debt). Refactoring exists because
-nobody gets the design right the first time; requirements change, and the code
-must be reshaped continuously to stay easy to change.
+Most of a program's cost comes after it's written: fixing bugs, adding
+features, onboarding people. Messy code makes each slower and riskier, and the
+slowdown compounds (technical debt). Refactoring exists because nobody gets the
+design right first time; requirements change, and code must be reshaped
+continuously to stay easy to change.
     `.trim(),
     whenToUse: `
 - **Before** adding a feature to code that's hard to change: refactor first,
@@ -2001,40 +1999,40 @@ must be reshaped continuously to stay easy to change.
   than you found it), as long as the change stays small and related.
     `.trim(),
     whenNotToUse: `
-- Don't refactor code without tests unless you add characterization tests
-  first or the change is a purely mechanical, tool-assisted rename.
+- Don't refactor untested code unless you add characterization tests first or
+  the change is a purely mechanical, tool-assisted rename.
 - Don't mix large refactors with behaviour changes in one commit or PR; it
   hides bugs and makes review nearly impossible.
-- Don't rewrite stable, rarely touched code just because it's ugly; the value of
-  clean code is in code that changes.
-- Don't extract abstractions after seeing a pattern only once or twice; wait
-  until the shape is clear.
-- Close to a deadline or release freeze, prefer the minimal fix and schedule the
-  cleanup.
+- Don't rewrite stable, rarely touched code because it's ugly; clean code's
+  value is in code that changes.
+- Don't extract abstractions after seeing a pattern once or twice; wait until
+  the shape is clear.
+- Close to a deadline or release freeze, prefer the minimal fix and schedule
+  the cleanup.
     `.trim(),
     commonMistakes: [
       "Over-applying DRY: merging code that only looks alike into one function full of flags, coupling unrelated features.",
       "Splitting code into so many tiny functions and files that following one behaviour means jumping across ten places.",
       "Refactoring and changing behaviour in the same step, so when a test fails you can't tell which change caused it.",
-      "Writing comments that restate the code (`i++ // increment i`) instead of explaining why a non-obvious choice was made.",
+      "Comments that restate the code (`i++ // increment i`) instead of explaining why a non-obvious choice was made.",
       "Optimizing for cleverness (dense one-liners, obscure language features) over clarity for the next reader.",
     ],
     exercises: [
-      { difficulty: "Easy", prompt: "Take a 40+ line function from a project you know and list every code smell you can find. For each, name the refactoring you'd apply." },
-      { difficulty: "Medium", prompt: "Write characterization tests for an untested function with messy logic (for example a price calculator full of nested ifs), then refactor it with guard clauses, extracted functions and named constants, keeping all tests green after each step." },
-      { difficulty: "Hard", prompt: "Find a class in an open-source project with several responsibilities. Plan a sequence of small, independently mergeable refactoring commits that splits it, describing what tests protect each step. Then carry out the first three steps." },
+      { difficulty: "Easy", prompt: "Take a 40+ line function from a project you know and list every code smell. For each, name the refactoring you'd apply." },
+      { difficulty: "Medium", prompt: "Write characterization tests for an untested function with messy logic (a price calculator full of nested ifs, say), then refactor it with guard clauses, extracted functions and named constants, keeping all tests green after each step." },
+      { difficulty: "Hard", prompt: "Find a class in an open-source project with several responsibilities. Plan a sequence of small, independently mergeable refactoring commits that splits it, describing what tests protect each step. Carry out the first three." },
     ],
     interviewQuestions: [
       { question: "What is refactoring?", answer: "Changing the internal structure of code without changing its observable behaviour, in small, verifiable steps, to make it easier to understand and modify. If behaviour changes, it's not a refactoring." },
-      { question: "Why are tests important for refactoring?", answer: "They're the evidence that behaviour hasn't changed. With fast tests you can take small steps and know immediately if one broke something. Without them, refactoring is just editing and hoping." },
+      { question: "Why are tests important for refactoring?", answer: "They're the evidence that behaviour hasn't changed. With fast tests you can take small steps and know at once if one broke something. Without them, refactoring is editing and hoping." },
       { question: "What is a code smell? Give examples.", answer: "A surface symptom that often indicates a deeper design problem, not a bug in itself. Examples: long functions, duplicated logic, long parameter lists, deep nesting, magic numbers, feature envy, shotgun surgery (one change touches many files), and god classes." },
-      { question: "Explain DRY vs WET, and when duplication is acceptable.", answer: "DRY means every piece of knowledge has one authoritative representation; it's about rules and decisions, not similar-looking code. Duplication is acceptable when similar code represents different concepts that will change for different reasons; merging them creates coupling. The 'rule of three' suggests abstracting on the third occurrence." },
+      { question: "Explain DRY vs WET, and when duplication is acceptable.", answer: "DRY means every piece of knowledge has one authoritative representation; it's about rules and decisions, not similar-looking code. Duplication is acceptable when similar code represents different concepts that change for different reasons; merging them creates coupling. The 'rule of three' suggests abstracting on the third occurrence." },
       { question: "What is the Single Responsibility Principle?", answer: "A module should have one reason to change, meaning it serves one actor or concern. Mixing concerns (business rules, persistence, formatting) means unrelated changes collide in the same code and break each other." },
       { question: "What makes a good name?", answer: "It reveals intent and is specific: what the thing is or does and, for booleans, the question it answers (`isExpired`). It uses domain vocabulary, avoids abbreviations and noise words (`data`, `manager`, `info`), and its length scales with scope." },
-      { question: "What are characterization tests?", answer: "Tests written against existing, often legacy, code to record what it currently does, right or wrong, so you can refactor safely. You call the code with representative inputs and assert on the actual outputs." },
+      { question: "What are characterization tests?", answer: "Tests written against existing, often legacy, code to record what it currently does, right or wrong, so you can refactor safely. Call the code with representative inputs and assert on the actual outputs." },
       { question: "How do you refactor a large legacy codebase with no tests?", answer: "Pick the area you need to change, add characterization tests around it (finding or creating seams to isolate dependencies), use automated IDE refactorings for the riskiest mechanical steps, and improve incrementally alongside feature work. Avoid big-bang rewrites; consider the strangler-fig approach for replacing whole subsystems." },
-      { question: "When should you not refactor?", answer: "When code is stable and rarely touched, when there are no tests and adding them isn't feasible right now, close to a release when risk must be minimal, or when a rewrite is genuinely planned. Refactor where change is happening." },
-      { question: "How do you balance clean code against delivery speed?", answer: "Treat cleanliness as a means to faster future changes, not an end. Keep refactors small and tied to the work at hand, separate them into their own commits, take on deliberate technical debt with a note and a plan, and avoid gold-plating code that may be thrown away." },
+      { question: "When should you not refactor?", answer: "When code is stable and rarely touched, when there are no tests and adding them isn't feasible now, close to a release when risk must be minimal, or when a rewrite is genuinely planned. Refactor where change is happening." },
+      { question: "How do you balance clean code against delivery speed?", answer: "Treat cleanliness as a means to faster future changes, not an end. Keep refactors small and tied to the work at hand, in their own commits; take on deliberate technical debt with a note and a plan; don't gold-plate code that may be thrown away." },
     ],
     prerequisites: ["functions-and-parameters", "testing-fundamentals"],
     relatedTopics: ["testing-fundamentals", "design-patterns-overview", "solid-principles", "coupling-and-cohesion", "technical-debt", "clean-architecture"],
