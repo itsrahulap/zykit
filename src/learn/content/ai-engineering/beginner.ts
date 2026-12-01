@@ -184,22 +184,17 @@ for block in resp.content:
     description: "Next-token prediction, training data, the transformer and attention, pretraining vs instruction tuning vs RLHF, and why models can be wrong.",
     explanation: md(
       "A **Large Language Model** does one thing: given some text, it predicts **what comes next**. Everything else (answering questions, writing code, following instructions) is built on that one skill.",
-      "Text is first split into **tokens**: small chunks like whole words, parts of words or punctuation (`un`, `believ`, `able`). Each token has an id number.",
-      "The model reads a sequence of token ids and outputs a **probability distribution** over its whole vocabulary for the next token: every possible next token with a likelihood, adding up to 1 (100%). For 'The cat sat on the', it might output `mat` 0.41, `floor` 0.18, `sofa` 0.09, ... and thousands more with tiny probabilities.",
+      "Text is first split into **tokens**: small chunks like whole words, parts of words or punctuation (`un`, `believ`, `able`), each with an id number. The model reads a sequence of token ids and outputs a **probability distribution** over its whole vocabulary for the next token. For 'The cat sat on the', it might output `mat` 0.41, `floor` 0.18, `sofa` 0.09, and thousands more with tiny probabilities.",
       "To **generate** text, the system picks one token from that distribution, adds it to the input, and asks again, one token at a time. This is **autoregressive** generation. When a chatbot seems to 'type', you are watching this loop.",
-      "**Where does the knowledge come from?** In **pretraining**, the model reads a huge amount of text (web pages, books, code, articles). At every position it guesses the next token, compares with the real one, and adjusts its parameters slightly using gradient descent (see what-is-ai).",
-      "After trillions of guesses, the parameters encode grammar, facts, reasoning patterns and styles, because predicting text well *requires* them. To finish 'The capital of France is', it helps to have learned that the answer is Paris.",
-      "**The transformer.** Modern LLMs use a neural network design called the **transformer**. Its key idea is **attention**: for each token, the model looks back at all earlier tokens and decides how much each matters. In 'The animal didn't cross the street because *it* was too tired', attention links *it* to *animal*.",
-      "Each token is a list of numbers (a *vector*). Attention scores how well each pair of tokens 'matches' and blends in information from the best matches. A transformer stacks dozens of attention layers, each refining the representation.",
-      "**From text predictor to assistant.** A model that is only pretrained (a **base model**) just continues text. Ask it 'What is the capital of France?' and it may reply with more quiz questions, because that is what such text looks like on the web. Two more training stages make it a helpful assistant:",
-      "- **Instruction tuning** (supervised fine-tuning): more training on many instructions paired with good responses, written or curated by people. The model learns the *format* of being an assistant: read the request, answer it.\n- **Reinforcement learning from human feedback (RLHF)** and related methods: the model writes several answers, people (or a model trained on their preferences) rank them, and the model is trained to produce more of the preferred kind: more helpful, more honest, safer. Some labs also use AI feedback guided by a written set of principles.",
-      "**Why models can be wrong.** An LLM is trained to produce *plausible* text, not *verified true* text. It has no built-in fact database and no automatic self-check. If the training data on a topic was thin, outdated or contradictory, the most plausible answer may be false: a **hallucination**.",
-      "Its knowledge also stops at a **training cutoff** date. It knows nothing of later events unless you put them in the prompt.",
-      "**What the model does NOT do:**",
-      "- Search the internet by itself (unless you give it a tool).\n- Remember your previous conversations (unless you send them again).\n- Learn from your chats in real time. Its parameters are fixed during inference.",
+      "**Where does the knowledge come from?** In **pretraining**, the model reads a huge amount of text (web pages, books, code). At every position it guesses the next token, compares with the real one, and adjusts its parameters slightly using gradient descent. After trillions of guesses, the parameters encode grammar, facts, reasoning patterns and styles, because predicting text well *requires* them.",
+      "**The transformer.** Modern LLMs use a neural network design called the **transformer**. Its key idea is **attention**: for each token, the model looks back at all earlier tokens and decides how much each matters. In 'The animal didn't cross the street because *it* was too tired', attention links *it* to *animal*. A transformer stacks dozens of attention layers, each refining the representation.",
+      "**From text predictor to assistant.** A model that is only pretrained (a **base model**) just continues text. Ask it 'What is the capital of France?' and it may reply with more quiz questions, because that is what such text looks like on the web. Two more training stages make it an assistant:",
+      "- **Instruction tuning** (supervised fine-tuning): training on many instructions paired with good responses. The model learns the *format* of being an assistant.\n- **Reinforcement learning from human feedback (RLHF)**: the model writes several answers, people (or a model trained on their preferences) rank them, and the model is trained to produce more of the preferred kind: more helpful, more honest, safer.",
+      "**Why models can be wrong.** An LLM is trained to produce *plausible* text, not *verified true* text. It has no built-in fact database and no self-check. If the training data on a topic was thin, outdated or contradictory, the most plausible answer may be false: a **hallucination**. Its knowledge also stops at a **training cutoff** date.",
+      "**What the model does NOT do:** search the internet by itself (unless you give it a tool), remember your previous conversations (unless you send them again), or learn from your chats in real time. Its parameters are fixed during inference.",
     ),
     analogy:
-      "Picture the world's keenest reader playing a game: you read them the start of a sentence and they guess the next word. After reading a library bigger than any human could, they get so good that 'guessing the next word' after a question produces a correct, well-written answer. Instruction tuning is finishing school: it teaches them to answer requests instead of rambling. But they are still guessing. If they never read about something, they may confidently guess wrong instead of saying 'I don't know'.",
+      "Picture the world's keenest reader playing a game: you read them the start of a sentence and they guess the next word. After reading a whole library, 'guessing the next word' after a question produces a correct answer. But they are still guessing: if they never read about something, they may confidently guess wrong.",
     examples: [
       {
         title: "A toy next-word predictor from bigram counts",
@@ -284,7 +279,7 @@ tokens.forEach((t, i) => {
   const bar = "#".repeat(Math.round(weights[i] * 60));
   console.log(t.padEnd(8), weights[i].toFixed(3), bar);
 });`,
-        explanation: "The vectors are hand-picked to show the idea. In a real transformer, learned parameters compute the query and key vectors from the tokens. Many attention 'heads' run in parallel, each tracking a different relationship (who did what, which noun a pronoun refers to, matching brackets in code...).",
+        explanation: "The vectors are hand-picked to show the idea. In a real transformer, learned parameters compute the query and key vectors from the tokens, and many attention 'heads' run in parallel, each tracking a different relationship.",
       },
       {
         title: "Watching autoregressive generation happen (Python, streaming)",
@@ -311,14 +306,10 @@ print("output tokens generated:", final.usage.output_tokens)`,
     howItWorks: md(
       "**Step 1 - Tokenise.** The input text becomes a list of token ids, e.g. `[464, 3797, 3332, 319, 262]`.",
       "**Step 2 - Embed.** A learned table maps each token id to a vector (a list of numbers). Each token's *position* is added too; otherwise the model couldn't tell 'dog bites man' from 'man bites dog'.",
-      "**Step 3 - Transformer layers.** The vectors pass through many layers. In each, an **attention** step lets every token gather information from relevant earlier tokens, then a **feed-forward** step transforms each token's vector on its own; much of the learned knowledge is thought to live here.",
-      "In a language model, attention is *causal*: a token can only look at tokens before it, because at generation time the future doesn't exist yet.",
+      "**Step 3 - Transformer layers.** In each layer, an **attention** step lets every token gather information from relevant earlier tokens (*causal*: never from later ones), then a **feed-forward** step transforms each token's vector on its own; much of the learned knowledge is thought to live here.",
       "**Step 4 - Predict.** The final vector at the last position becomes one score per vocabulary token (*logits*). **Softmax** turns those scores into probabilities.",
-      "**Step 5 - Sample.** One token is picked from the distribution (see sampling-and-model-settings) and added to the input. Steps 1-5 repeat until the model outputs a special end-of-turn token or hits the maximum length you set.",
-      "**Training stages, in short:**",
-      "- Pretraining: predict the next token on a huge text corpus. Learns language and knowledge.\n- Instruction tuning: learn to follow instructions from example conversations.\n- Preference training such as RLHF: learn which of several answers people prefer.",
-      "The later stages are much smaller than pretraining but change the model's *behaviour* a lot.",
-      "**Why it can be wrong:** the model outputs the most *plausible* text, and plausible is not the same as true. Gaps or errors in training data, the training cutoff, vague prompts and random sampling all lead to fluent but wrong answers. Good AI engineering puts the right facts in the prompt (RAG), lets the model use tools, and checks outputs.",
+      "**Step 5 - Sample.** One token is picked from the distribution and added to the input. Steps 1-5 repeat until the model outputs an end-of-turn token or hits the maximum length you set.",
+      "**Training stages:** pretraining (predict the next token on a huge corpus; learns language and knowledge), instruction tuning (follow instructions from example conversations), preference training such as RLHF (learn which answers people prefer). The later stages are much smaller than pretraining but change the model's *behaviour* a lot.",
     ),
     diagram: `"The cat sat on the"
         |  tokenise
@@ -340,9 +331,8 @@ print("output tokens generated:", final.usage.output_tokens)`,
         v
  "mat"  --> append, repeat`,
     whyItExists: md(
-      "Next-token prediction is *self-supervised*: the 'right answer' at every position is just the next token in existing text. No human labelling is needed, so you can train on almost unlimited data. Predicting text well forces the model to learn language, facts and reasoning patterns along the way.",
-      "The transformer exists because earlier sequence models read text one word at a time and struggled to connect distant words. Attention links any two positions directly and runs in parallel on GPUs, which made training on huge datasets practical.",
-      "Instruction tuning and RLHF exist because a raw text predictor is not a helpful assistant. These stages align the model's behaviour with what users want.",
+      "Next-token prediction is *self-supervised*: the 'right answer' at every position is just the next token in existing text, so no human labelling is needed and you can train on almost unlimited data.",
+      "The transformer exists because earlier sequence models read one word at a time and struggled to connect distant words. Attention links any two positions directly and runs in parallel on GPUs. Instruction tuning and RLHF exist because a raw text predictor is not a helpful assistant.",
     ),
     whenToUse: md(
       "This mechanism explains much of daily AI engineering: why the prompt matters so much (it is the context for prediction), why you pay per token, why long outputs take longer (one token at a time), why the model may be outdated (training cutoff), and why you must supply facts and check outputs.",
@@ -355,10 +345,8 @@ print("output tokens generated:", final.usage.output_tokens)`,
       "Believing the model retrieves sentences from a stored copy of its training data; it generates from learned parameters.",
       "Expecting the model to know events after its training cutoff without being told.",
       "Assuming the model learns from your conversation permanently; parameters don't change during inference.",
-      "Thinking the model plans the whole answer before writing it. It produces one token at a time, so asking it to reason before answering can help.",
       "Treating fluent, confident text as evidence of correctness.",
       "Confusing a base model (continues text) with an instruction-tuned chat model (follows requests).",
-      "Assuming the model sees characters; it sees tokens, which is why letter-counting and spelling tasks can trip it up.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "In the bigram demo, add two sentences to the corpus and print the new distribution after 'the'. Which probabilities changed and why?" },
@@ -388,18 +376,16 @@ print("output tokens generated:", final.usage.output_tokens)`,
     description: "What tokens are, how tokenizers split text, why everything is counted in tokens, and how the context window limits what a model can see.",
     explanation: md(
       "Models don't read letters or words; they read **tokens**. A token is a chunk of text from a fixed **vocabulary** the model's **tokenizer** knows. Common words are often one token (`the`, `cat`), rarer words are split (`tokenization` might become `token` + `ization`), and spaces and punctuation are part of tokens too. Each token maps to an integer **token id**.",
-      "Why not characters or whole words? Characters make sequences very long (more work per sentence). Whole words make the vocabulary huge and can't handle new words, typos or code. **Subword** tokenizers are the compromise: frequent chunks get their own token; anything else is spelled out from smaller pieces.",
-      "The most common family is **Byte Pair Encoding (BPE)**: start from single bytes/characters and repeatedly merge the most frequent adjacent pair into a new token.",
-      "Rule of thumb for English prose: a token is about three-quarters of a word, or around four characters. Only a quick estimate: code, numbers, non-English languages and unusual formatting usually use more tokens per character, and different model families use different tokenizers. When the number matters, count with the provider's tokenizer or token-counting endpoint.",
+      "Why not characters or whole words? Characters make sequences very long; whole words make the vocabulary huge and can't handle new words, typos or code. **Subword** tokenizers are the compromise. The most common family is **Byte Pair Encoding (BPE)**: start from single bytes and repeatedly merge the most frequent adjacent pair into a new token.",
+      "Rule of thumb for English prose: a token is about three-quarters of a word, or around four characters. Code, numbers, non-English languages and unusual formatting use more tokens per character, and different model families use different tokenizers. When the number matters, count with the provider's tokenizer or token-counting endpoint.",
       "Tokens matter for three practical reasons:",
       "- **Cost**: APIs bill by input tokens (what you send) and output tokens (what the model writes), usually at different rates.\n- **Speed**: output is produced one token at a time, so longer answers take proportionally longer.\n- **Limits**: every model has a maximum context window and you set a maximum output length.",
-      "The **context window** is the maximum number of tokens the model can consider in one request. Your system prompt, the whole conversation history, pasted documents, tool definitions *and* the reply it generates all share it. Anything outside the window doesn't exist for the model.",
-      "Modern context windows are large (whole books fit), but finite. Filling them costs more money and latency, and the model often pays less attention to details buried in the middle of a huge prompt.",
-      "The API is **stateless** (it doesn't remember previous requests), so a chat app resends the whole conversation each turn. Long conversations grow until they near the window and must be trimmed or summarised. This drives many design choices in RAG and agents: you can't paste everything, so you must *choose* what goes into the context.",
-      "Tokenization also explains some odd behaviours. Counting the letters in a word, reversing strings or exact character-level arithmetic can be harder than expected, because the model sees `straw` + `berry` as chunks, not letters.",
+      "The **context window** is the maximum number of tokens the model can consider in one request. Your system prompt, the whole conversation history, pasted documents, tool definitions *and* the reply it generates all share it. Anything outside the window doesn't exist for the model. Modern windows are large (whole books fit) but finite; filling them costs money and latency, and the model often pays less attention to details buried in the middle of a huge prompt.",
+      "The API is **stateless**, so a chat app resends the whole conversation each turn. Long conversations grow until they near the window and must be trimmed or summarised. This drives many design choices in RAG and agents: you can't paste everything, so you must *choose* what goes into the context.",
+      "Tokenization also explains some odd behaviours: counting the letters in a word or reversing strings can be harder than expected, because the model sees `straw` + `berry` as chunks, not letters.",
     ),
     analogy:
-      "Tokens are like Scrabble tiles that can hold several letters: common chunks get their own tile ('ing', 'the'), and rare words are built from several smaller tiles. The context window is the size of the table. The model can only see the tiles on the table right now, and your instructions, the chat so far, any documents and the reply being written must all fit on it together.",
+      "Tokens are Scrabble tiles that can hold several letters: common chunks get their own tile ('ing', 'the'), rare words are built from smaller tiles. The context window is the table: your instructions, the chat so far, any documents and the reply being written must all fit on it together.",
     examples: [
       {
         title: "A toy tokenizer: greedy longest-match against a vocabulary",
@@ -541,9 +527,9 @@ print("stop reason:", resp.stop_reason)   # "max_tokens" means the reply was cut
     howItWorks: md(
       "**Tokenizer training** happens once, before the model is trained: an algorithm such as BPE scans a large corpus and builds a vocabulary of frequent chunks. That vocabulary stays fixed for the model's lifetime, which is why different model families count tokens differently.",
       "**At request time**, your text becomes token ids, the model processes them, and the generated ids are converted back to text (*detokenised*). The API reports how many input and output tokens were used.",
-      "**The context window** is a hard limit of the model and its serving setup: input tokens plus generated output tokens must fit. `max_tokens` caps the output part. If the model reaches it, generation stops mid-thought and the stop reason says so (`max_tokens`).",
-      "**Cost of long context**: attention compares tokens with each other, so very long inputs take more compute and time. Providers price by token. Some offer *prompt caching*, which makes a large unchanging prefix (a long document or system prompt) cheaper and faster on repeat requests (see cost-and-latency).",
-      "**Quality in long context**: models can usually find information anywhere in their window, but detailed reasoning works best when the context is focused and relevant. Put long documents first, the question at the end, and label sections clearly.",
+      "**The context window** is a hard limit: input tokens plus generated output tokens must fit. `max_tokens` caps the output part. If the model reaches it, generation stops mid-thought and the stop reason says so (`max_tokens`).",
+      "**Cost of long context**: attention compares tokens with each other, so very long inputs take more compute and time. *Prompt caching* makes a large unchanging prefix (a long document or system prompt) cheaper and faster on repeat requests.",
+      "**Quality in long context**: put long documents first, the question at the end, and label sections clearly; detailed reasoning works best when the context is focused and relevant.",
     ),
     diagram: `             CONTEXT WINDOW (fixed size)
 +-------------------------------------------------+
@@ -569,9 +555,7 @@ print("stop reason:", resp.stop_reason)   # "max_tokens" means the reply was cut
       "Forgetting the reply's tokens also count toward the context window, then getting truncated answers.",
       "Setting `max_tokens` too low and not checking `stop_reason == \"max_tokens\"`.",
       "Letting chat history grow forever until requests fail or get slow and expensive.",
-      "Pasting whole knowledge bases into the prompt instead of retrieving relevant parts.",
       "Using a character-based estimate for billing or hard limits instead of the provider's token counter.",
-      "Expecting reliable character-level operations (counting letters, exact reversals) without giving the model a tool or code to do it.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Using the toy tokenizer, add two vocabulary entries that reduce the token count of 'the tokens' and show the before/after counts." },
@@ -599,17 +583,16 @@ print("stop reason:", resp.stop_reason)   # "max_tokens" means the reply was cut
     level: "beginner",
     description: "Write prompts that work: system vs user messages, clear instructions, context, few-shot examples, XML tags and step-by-step reasoning.",
     explanation: md(
-      "A **prompt** is everything you send the model: instructions, context, examples and the question. An LLM predicts the most plausible continuation of its input (see how-llms-work), so the prompt *is* the program. **Prompt engineering** is writing that input so the model reliably does what you want.",
+      "A **prompt** is everything you send the model: instructions, context, examples and the question. An LLM predicts the most plausible continuation of its input, so the prompt *is* the program. **Prompt engineering** is writing that input so the model reliably does what you want.",
       "Chat APIs split the prompt into roles:",
-      "- **System prompt**: standing instructions for the whole conversation: the model's role, rules, tone, output format, and what to do when unsure. You, the developer, set it, not the end user.\n- **User messages**: the requests (from your end user or your code).\n- **Assistant messages**: the model's earlier replies, sent back as conversation history.",
+      "- **System prompt**: standing instructions for the whole conversation: the model's role, rules, tone, output format, and what to do when unsure. You, the developer, set it.\n- **User messages**: the requests (from your end user or your code).\n- **Assistant messages**: the model's earlier replies, sent back as conversation history.",
       "The most useful rule: **be clear and specific, as if briefing a smart new colleague who knows nothing about your project.** A vague prompt ('summarise this') gets a generic result. A specific prompt says who the output is for, what to include, how long, what format, and what to do in edge cases.",
       "Techniques that consistently help:",
-      "- **Give context and the reason**: 'Summarise this incident report for the on-call engineer who must decide whether to page the database team' beats 'summarise'. Knowing *why* helps the model make good judgement calls.\n- **Say what to do, not only what not to do**: 'Write in plain prose paragraphs' works better than 'don't use bullet points'.\n- **Show examples (few-shot prompting)**: 2-5 examples of input and ideal output teach format and style far better than description. Vary them so the model doesn't copy one too literally.\n- **Structure with XML tags**: wrap parts in labelled tags such as `<document>`, `<instructions>`, `<example>`. This stops the model confusing your instructions with the data to process, and lets you refer to parts by name ('using the report in the <report> tags').\n- **Put long documents first, the question last**: documents at the top, instructions and question at the end.\n- **Ask for reasoning before the answer** when the task needs thinking: 'First work through the problem step by step, then give the final answer.' This is *chain-of-thought*. Many current models also have built-in thinking, controlled with an effort setting (see sampling-and-model-settings).\n- **Define the output format precisely**: give a template or schema. For machine-readable output, use structured outputs (see structured-output).\n- **Allow uncertainty**: tell the model it may say it doesn't know, or that information is missing, instead of guessing.",
-      "Prompting is **iterative engineering**, not magic words. Write a prompt, run it on realistic test inputs (including awkward ones), study the failures, adjust, run again. Keep prompts and test inputs in version control: a change that fixes one case can break another.",
-      "A common trap is the 'prompt that only works on the demo'. Real users paste messy text, ask off-topic questions and write in other languages. Test with those.",
+      "- **Give context and the reason**: 'Summarise this incident report for the on-call engineer who must decide whether to page the database team' beats 'summarise'.\n- **Say what to do, not only what not to do**: 'Write in plain prose paragraphs' beats 'don't use bullet points'.\n- **Show examples (few-shot prompting)**: 2-5 varied examples of input and ideal output teach format and style better than description.\n- **Structure with XML tags** such as `<document>`, `<instructions>`, `<example>`, so the model doesn't confuse your instructions with the data to process.\n- **Put long documents first, the question last.**\n- **Ask for reasoning before the answer** on tasks that need thinking (*chain-of-thought*). Many current models also have built-in thinking, controlled with an effort setting.\n- **Define the output format precisely**; for machine-readable output, use structured outputs.\n- **Allow uncertainty**: tell the model it may say it doesn't know instead of guessing.",
+      "Prompting is **iterative engineering**, not magic words. Write a prompt, run it on realistic test inputs (messy text, off-topic questions, other languages), study the failures, adjust, run again. Keep prompts and test inputs in version control: a change that fixes one case can break another.",
     ),
     analogy:
-      "Prompting is delegating to a brilliant contractor who has never visited your company. Say 'fix the website' and you get something, but probably not what you wanted. Say 'the checkout button on mobile overlaps the price; customers are abandoning carts; keep the brand colours; here are two pages that look right', and you get exactly what you need. The system prompt is the contractor's standing brief, examples show what good looks like, and XML tags are labelled folders so nothing gets mixed up.",
+      "Prompting is delegating to a brilliant contractor who has never visited your company. 'Fix the website' gets you something, probably not what you wanted. 'The checkout button on mobile overlaps the price; keep the brand colours; here are two pages that look right' gets exactly what you need.",
     examples: [
       {
         title: "Assembling a well-structured prompt (offline)",
@@ -687,7 +670,7 @@ resp = client.messages.create(
 )
 label = next(b.text for b in resp.content if b.type == "text").strip()
 print(label)   # most likely "account"`,
-        explanation: "The system prompt explains the task AND why the format matters (it feeds a routing system), lists the allowed labels, and settles the ambiguous case. The examples show the exact output shape. In production, also validate the label in code (see structured-output).",
+        explanation: "The system prompt explains the task AND why the format matters, lists the allowed labels, and settles the ambiguous case. The examples show the exact output shape. In production, also validate the label in code.",
       },
       {
         title: "Asking for reasoning before the answer (Python)",
@@ -721,12 +704,10 @@ print(text[start + len("<answer>"):end].strip() if start != -1 else text)`,
       },
     ],
     howItWorks: md(
-      "The model bases every generated token on the entire prompt. Clear instructions and examples shift the probabilities toward the outputs you want. Ambiguity spreads probability over many reasonable but different outputs, which you see as inconsistency.",
-      "Why the techniques work:",
-      "- **System prompts** get special weight because instruction tuning taught chat models that the system role holds the developer's rules.\n- **Examples** work because the model is extremely good at continuing patterns (few-shot learning emerged from pretraining on text full of patterns).\n- **XML tags** work because models were trained on lots of structured text and treat tagged sections as distinct units.",
+      "The model bases every generated token on the entire prompt. Clear instructions and examples shift the probabilities toward the outputs you want; ambiguity spreads probability over many reasonable but different outputs, which you see as inconsistency.",
+      "Why the techniques work: **system prompts** get special weight because instruction tuning taught chat models that the system role holds the developer's rules; **examples** work because the model is extremely good at continuing patterns; **XML tags** work because models were trained on lots of structured text and treat tagged sections as distinct units.",
       "**Step-by-step reasoning** helps because each generated token gets a fixed amount of computation. Intermediate steps spread a hard problem across many tokens, and the final answer builds on the worked steps.",
-      "A practical workflow:",
-      "- Write the task as if briefing a colleague.\n- Collect 10-30 realistic test inputs, including edge cases.\n- Run them and read the outputs.\n- Fix the prompt where it failed. Prefer explanations over shouting ('IMPORTANT!!!' tends to make the model over-apply a rule).\n- Re-run everything to catch regressions.",
+      "A practical workflow: write the task as if briefing a colleague; collect 10-30 realistic test inputs including edge cases; run them and read the outputs; fix the prompt where it failed (prefer explanations over shouting: 'IMPORTANT!!!' makes the model over-apply a rule); re-run everything to catch regressions.",
     ),
     diagram: `+-------------------- prompt --------------------+
 | SYSTEM: role, rules, format, why, fallbacks    |
@@ -755,11 +736,8 @@ print(text[start + len("<answer>"):end].strip() if start != -1 else text)`,
       "Vague instructions ('make it better'), then blaming the model for generic results.",
       "Mixing instructions and user-supplied data without separating them, so text inside the data gets treated as instructions.",
       "A single example, which the model copies too literally; use several varied ones.",
-      "Shouting with CAPITALS and 'NEVER' everywhere, which can make the model over-cautious or rigid; explain the reason instead.",
       "Testing a prompt on one or two happy-path inputs only.",
-      "Putting the question before a long document instead of after it.",
       "Not saying what to do when information is missing, so the model guesses.",
-      "Changing prompts in production without re-running a test set.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Rewrite 'Summarise this email' into a specific prompt that names the audience, length, format and what to do if the email contains no action items." },
@@ -787,21 +765,18 @@ print(text[start + len("<answer>"):end].strip() if start != -1 else text)`,
     level: "beginner",
     description: "How applications talk to a model: API keys, the messages format, roles, statelessness, streaming, usage and stop reasons, errors and retries.",
     explanation: md(
-      "An **API** (application programming interface) is a defined way for one program to ask another to do something. LLM providers run the models on their servers; your code sends an HTTP request with the prompt and gets back the generated text. An **SDK** (software development kit) is a library, such as the `anthropic` Python package, that wraps those HTTP calls in handy functions.",
-      "**API keys.** Every request is authenticated with a secret key tied to your account and billing. Keep it out of source code: use an environment variable (`ANTHROPIC_API_KEY`) or a secrets manager. Never ship it inside a browser or mobile app, where anyone can extract it. Browser apps call *your* backend, which holds the key and calls the model.",
+      "An **API** (application programming interface) is a defined way for one program to ask another to do something. LLM providers run the models on their servers; your code sends an HTTP request with the prompt and gets back the generated text. An **SDK** is a library, such as the `anthropic` Python package, that wraps those HTTP calls in handy functions.",
+      "**API keys.** Every request is authenticated with a secret key tied to your account and billing. Keep it in an environment variable (`ANTHROPIC_API_KEY`) or a secrets manager, never in source code or inside a browser or mobile app, where anyone can extract it. Browser apps call *your* backend, which holds the key.",
       "**The Messages format.** A request contains:",
       "- `model` - which model to use.\n- `max_tokens` - the maximum number of tokens the model may generate in this reply.\n- `system` (optional) - the system prompt.\n- `messages` - the conversation so far: a list of `{\"role\": ..., \"content\": ...}` objects. Roles are `user` and `assistant`; the first message is from the user and roles alternate.",
-      "**The API is stateless.** The server doesn't remember your previous request. For a multi-turn conversation, *your application* stores the history and sends all of it each turn: user, assistant, user, assistant, ..., new user message. That's why long chats cost more per turn, and why memory is an application concern (agent-memory).",
+      "**The API is stateless.** The server doesn't remember your previous request. For a multi-turn conversation, *your application* stores the history and sends all of it each turn. That's why long chats cost more per turn, and why memory is an application concern.",
       "**The response** contains:",
       "- `content`: a list of *content blocks*. For plain chat these are text blocks with `.type == \"text\"` and `.text`.\n- `stop_reason`: why generation stopped. `end_turn` = finished naturally, `max_tokens` = hit your limit, `stop_sequence` = hit a stop string you set, `tool_use` = wants to call a tool, `refusal` = declined for safety reasons, `pause_turn` = a long server-side operation paused and you should continue it.\n- `usage`: `input_tokens` and `output_tokens`, for cost tracking.",
-      "**Streaming.** By default you wait for the whole answer. With streaming, the server sends tokens as they are generated, so users see text right away. Use it for any user-facing chat, and for long outputs where waiting could hit request timeouts.",
-      "**Errors and retries.** Network calls fail. Expect:",
-      "- Invalid requests (400): fix your code, don't retry.\n- Authentication problems (401/403): check the key.\n- Rate limits (429): you sent too much too fast; slow down.\n- Server errors and overload (500s, including 529 'overloaded' on Anthropic's API): retry later.",
-      "For temporary errors, **retry with exponential backoff and jitter**: wait 1s, 2s, 4s, 8s ... plus a little randomness so many clients don't retry in lockstep. The official SDKs already retry some temporary errors (configurable with `max_retries`) and raise typed exceptions you can catch.",
-      "**Timeouts.** Long outputs take a while. Set sensible timeouts, prefer streaming for long responses, and show progress to users.",
+      "**Streaming.** By default you wait for the whole answer. With streaming, the server sends tokens as they are generated. Use it for any user-facing chat and for long outputs where waiting could hit request timeouts.",
+      "**Errors and retries.** Invalid requests (400): fix your code, don't retry. Authentication problems (401/403): check the key. Rate limits (429): you sent too much too fast; slow down. Server errors and overload (500s, including 529 'overloaded'): retry later. For temporary errors, **retry with exponential backoff and jitter**: wait 1s, 2s, 4s, 8s plus a little randomness so many clients don't retry in lockstep. The official SDKs already retry some temporary errors (configurable with `max_retries`) and raise typed exceptions you can catch. Set sensible timeouts.",
     ),
     analogy:
-      "Calling an LLM API is ordering through the hatch of a restaurant kitchen with no memory. Each time, you hand over a complete order slip: who you are (API key), which chef (model), the house rules (system prompt), the whole conversation so far (messages), and the most food you want (max_tokens). The kitchen sends back the dish, a note saying why they stopped cooking (stop_reason), and the bill (usage). If the hatch is busy, you wait a bit longer each time before trying again.",
+      "Calling an LLM API is ordering through the hatch of a kitchen with no memory. Each time you hand over a complete slip: who you are (API key), which chef (model), the house rules (system prompt), the whole conversation so far (messages). Back comes the dish, why they stopped cooking (stop_reason) and the bill (usage).",
     examples: [
       {
         title: "Statelessness: the app must resend history (offline fake model)",
@@ -942,9 +917,8 @@ except anthropic.APIConnectionError:
     howItWorks: md(
       "Under the SDK, a call is an HTTPS POST to the provider's messages endpoint. The JSON body holds model, max_tokens, system and messages; headers carry your API key and an API version. The provider tokenises the input, runs the model, and returns JSON with the content blocks, stop reason and usage.",
       "With streaming, the response arrives as **server-sent events**: small events (message start, content block start, text deltas, message stop) over one long-lived HTTP connection. The SDK's `text_stream` yields just the text deltas; `get_final_message()` assembles the full message.",
-      "Rate limits apply per organisation, usually on requests per minute and tokens per minute. Going over returns 429, with headers saying when to retry. Backoff with jitter spreads retries out, so a temporary overload can clear instead of being hammered by synchronised retries.",
-      "Production checklist:",
-      "- Key in an environment variable or secret store.\n- Calls from the backend only.\n- Timeouts set.\n- Retries for transient errors only.\n- Log model, token usage, latency and stop reason for every call.\n- Handle the `max_tokens` and `refusal` stop reasons explicitly.",
+      "Rate limits apply per organisation, usually on requests per minute and tokens per minute. Going over returns 429, with headers saying when to retry. Backoff with jitter spreads retries out so a temporary overload can clear.",
+      "Production checklist: key in an environment variable or secret store; calls from the backend only; timeouts set; retries for transient errors only; log model, token usage, latency and stop reason for every call; handle the `max_tokens` and `refusal` stop reasons explicitly.",
     ),
     diagram: `  your app (backend)                   provider
  +--------------------+  HTTPS POST  +-------------+
@@ -970,12 +944,9 @@ except anthropic.APIConnectionError:
     commonMistakes: [
       "Committing the API key to git or embedding it in a client-side app.",
       "Expecting the model to remember earlier requests without resending the history.",
-      "Sending two user messages in a row or starting with an assistant message, breaking the alternating-roles rule.",
       "Assuming `resp.content[0]` is always text; iterate the blocks and check `.type`.",
       "Ignoring `stop_reason`, so truncated (`max_tokens`) or refused replies are shown as complete.",
       "Retrying every error, including 400 bad requests, or retrying instantly in a tight loop with no backoff.",
-      "Not logging token usage, then being surprised by the bill.",
-      "Not streaming long outputs and hitting timeouts.",
     ],
     exercises: [
       { difficulty: "Easy", prompt: "Make your first API call with the Python SDK and print the text, the stop reason and both token counts." },
@@ -1003,16 +974,16 @@ except anthropic.APIConnectionError:
     level: "beginner",
     description: "How the next token is chosen (greedy, temperature, top-k, top-p), and the settings you actually control: max tokens, stop sequences, effort and thinking.",
     explanation: md(
-      "At each step an LLM produces a probability distribution over possible next tokens (see how-llms-work). **Sampling** is the rule for picking one token from it. That rule decides whether output is predictable or varied.",
-      "- **Greedy decoding**: always take the most likely token. Predictable, but tends to be repetitive and bland.\n- **Random sampling**: pick a token at random, weighted by probability. A token with probability 0.4 is picked 40% of the time. Varied, but sometimes odd.\n- **Temperature** reshapes the distribution before sampling: the raw scores (logits) are divided by `T` before softmax. `T < 1` sharpens it (likely tokens become even likelier, closer to greedy). `T > 1` flattens it (unlikely tokens get more chances: more surprise, more errors). `T` near 0 is effectively greedy.\n- **Top-k**: consider only the `k` most likely tokens, then sample among them.\n- **Top-p (nucleus sampling)**: consider only the smallest set of top tokens whose probabilities add up to at least `p` (e.g. 0.9), then sample among them. It adapts: the set is tiny when the model is confident and larger when it is unsure.",
-      "These are general LLM concepts, and many model APIs expose them as request parameters. But **some of the newest models fix their sampling internally** and don't accept temperature or similar parameters. This includes the current Claude models used in this subject. You steer them with the prompt and an **effort** control instead.",
+      "At each step an LLM produces a probability distribution over possible next tokens. **Sampling** is the rule for picking one token from it. That rule decides whether output is predictable or varied.",
+      "- **Greedy decoding**: always take the most likely token. Predictable, but repetitive and bland.\n- **Random sampling**: pick a token at random, weighted by probability. A token with probability 0.4 is picked 40% of the time.\n- **Temperature** reshapes the distribution before sampling: the raw scores (logits) are divided by `T` before softmax. `T < 1` sharpens it (closer to greedy). `T > 1` flattens it (unlikely tokens get more chances: more surprise, more errors). `T` near 0 is effectively greedy.\n- **Top-k**: consider only the `k` most likely tokens, then sample among them.\n- **Top-p (nucleus sampling)**: consider only the smallest set of top tokens whose probabilities add up to at least `p` (e.g. 0.9). It adapts: the set is tiny when the model is confident and larger when it is unsure.",
+      "Many model APIs expose these as request parameters, but **some of the newest models fix their sampling internally** and don't accept temperature or similar parameters. This includes the current Claude models used in this subject. You steer them with the prompt and an **effort** control instead.",
       "Settings you will use with current Claude models:",
-      "- `max_tokens`: the cap on generated tokens (including any thinking). Too low and replies get cut off (`stop_reason == \"max_tokens\"`). Unused allowance is free; you pay only for tokens actually produced.\n- `stop_sequences`: a list of strings. Generation stops as soon as one is produced (`stop_reason == \"stop_sequence\"`). Useful for cutting output at a known delimiter.\n- `system`: the system prompt, the main way to control style and behaviour.\n- **Effort**: `output_config={\"effort\": ...}` with values `low`, `medium`, `high`, `xhigh` or `max`. Current models *think* adaptively (they may reason internally before answering), and effort sets how much reasoning and thoroughness to apply. Lower effort is faster, cheaper and shorter; higher effort reasons more carefully on hard problems.",
+      "- `max_tokens`: the cap on generated tokens (including any thinking). Too low and replies get cut off (`stop_reason == \"max_tokens\"`). You pay only for tokens actually produced.\n- `stop_sequences`: a list of strings. Generation stops as soon as one is produced (`stop_reason == \"stop_sequence\"`).\n- `system`: the system prompt, the main way to control style and behaviour.\n- **Effort**: `output_config={\"effort\": ...}` with values `low`, `medium`, `high`, `xhigh` or `max`. Current models *think* adaptively (they may reason internally before answering), and effort sets how much reasoning to apply. Lower effort is faster, cheaper and shorter; higher effort reasons more carefully on hard problems.",
       "**Determinism.** Even at the lowest-randomness settings, outputs aren't guaranteed to match across calls (serving infrastructure, batching and model updates all play a part). Design for variation: validate outputs, use structured outputs for machine-readable data, and test with several runs.",
       "For models that do expose temperature: low values for extraction, classification and factual Q&A, moderate for general chat, higher for brainstorming and creative writing. Change one setting at a time and measure on a test set.",
     ),
     analogy:
-      "Picture the model holding a bag of marbles for the next word, with more marbles for likelier words. Greedy always picks the colour with the most marbles. Temperature adds or removes marbles: low temperature gives the favourite colour almost all of them; high temperature evens the bag out. Top-k says 'throw out every colour except the k biggest piles'; top-p says 'keep only the biggest piles that together make up 90% of the bag'. Effort is different: it tells the player how long to think before drawing at all.",
+      "The model holds a bag of marbles for the next word, more marbles for likelier words. Greedy always picks the biggest pile. Low temperature gives the favourite almost all the marbles; high temperature evens the bag out. Top-k and top-p throw out the small piles. Effort says how long to think before drawing.",
     examples: [
       {
         title: "Temperature sampling over a fixed distribution (seeded)",
@@ -1136,12 +1107,10 @@ for r in (quick, careful, listing):
       },
     ],
     howItWorks: md(
-      "The model's last layer outputs one **logit** (raw score) per vocabulary token. Decoding then:",
-      "- Divides the logits by the temperature.\n- Applies softmax to get probabilities.\n- Optionally removes tokens outside the top-k or top-p set and renormalises.\n- Draws one token at random using the remaining probabilities.",
-      "Greedy decoding skips the randomness and takes the maximum.",
-      "Why not always greedy? Always picking the top token often gives repetitive, dull or looping text (as in the bigram demo), and can lock the model into a poor early choice. A little randomness reads more naturally.",
-      "Why do some of the newest models remove temperature? Their training and serving are tuned for one decoding setup, and instructions plus an effort control steer them better than low-level randomness knobs. The concepts still matter: they explain why one prompt can give different answers, and many other models and local inference tools still expose these parameters.",
-      "**Thinking and effort.** Current models can generate internal reasoning before the visible answer. With adaptive thinking, the model decides how much to think; effort pushes it toward less (fast, cheap) or more (thorough). Thinking tokens count as output tokens toward `max_tokens` and cost, so leave headroom at high effort.",
+      "The model's last layer outputs one **logit** (raw score) per vocabulary token. Decoding then divides the logits by the temperature, applies softmax to get probabilities, optionally removes tokens outside the top-k or top-p set and renormalises, and draws one token at random using the remaining probabilities. Greedy decoding skips the randomness and takes the maximum.",
+      "Why not always greedy? Always picking the top token often gives repetitive, dull or looping text, and can lock the model into a poor early choice. A little randomness reads more naturally.",
+      "Why do some of the newest models remove temperature? Their training and serving are tuned for one decoding setup, and instructions plus an effort control steer them better than low-level randomness knobs. The concepts still explain why one prompt can give different answers, and many other models and local inference tools still expose these parameters.",
+      "**Thinking and effort.** Current models can generate internal reasoning before the visible answer; effort pushes it toward less (fast, cheap) or more (thorough). Thinking tokens count as output tokens toward `max_tokens` and cost, so leave headroom at high effort.",
     ),
     diagram: `logits:  sunny 3.0  cloudy 2.2  rainy 1.8  purple -1.0
              |  divide by temperature T
@@ -1167,7 +1136,6 @@ softmax:  T=0.2 -> sunny .98 ...   (sharp, ~greedy)
       "Expecting identical outputs for identical prompts; build validation and tests that tolerate variation.",
       "Using max_tokens to make answers short, producing cut-off text instead of concise text.",
       "Setting max_tokens too low with high effort, so thinking uses the budget and the answer is truncated.",
-      "Tuning temperature and top-p at the same time and not knowing which change helped.",
       "Sending sampling parameters a model no longer supports and getting request errors.",
       "Maximum effort for every trivial request, paying for unnecessary reasoning.",
     ],
