@@ -5,43 +5,101 @@ export const phase11Topics: Topic[] = [
     "id": "what-is-an-ai-agent",
     "title": "What is an AI agent?",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): An AI model that picks its own next step in a loop, using tools, until the goal is done.",
-    "explanation": "An **AI agent** is a large language model (LLM) that works toward a goal in a loop. Each turn it either asks your code to run a **tool** (a function, like \"look up an order\") or gives a final answer.\n\nThe difference from a plain chat call is control. In a **workflow**, your code decides the steps. In an **agent**, the model decides them, so you cannot know in advance if a task takes two steps or ten.\n\nThat freedom is useful for open-ended tasks and risky for everything else. You limit it with step caps, permissions and logging.",
-    "analogy": "A workflow is a recipe with fixed steps; an agent is a cook who tastes and decides what to do next.",
+    "description": "Phase 11 (AI agent engineering): An AI model that picks its own next step in a loop, using tools, until the goal is done, and when a fixed workflow is the better design.",
+    "explanation": "An **AI agent** is a large language model (LLM) given a goal, a set of **tools** (functions it can ask your code to run, like \"look up an order\") and a loop. Each turn the model reads everything so far and either requests a tool or gives a final answer. Your code runs the tool, appends the result, and calls the model again. The model only ever *requests* an action; your code decides whether to perform it.\n\nThe key distinction is **who controls the flow**. In a **workflow**, your code fixes the steps (classify, then retrieve, then draft) and the LLM fills each one in. In an **agent**, the model chooses the steps, so you cannot know in advance whether a task takes two calls or twelve. That flexibility is the whole value and the whole risk: runs are harder to predict, test, price and debug.\n\nThe mental model is a **control loop with an untrusted decider**: model proposes, code disposes. Everything you add around the model (step cap, timeouts, permissions, logging, human approval) exists because the decider can be wrong, repeat itself or be misled by text in a tool result. Start from the simplest thing that works: one prompt, then retrieval, then a workflow, and reach for an agent only when the path truly depends on what is found along the way.\n\n**What actually goes wrong in production**\n\n1. **Endless loop**: a tool keeps failing and the model keeps retrying the same call, burning tokens and time. Fix: a hard step limit, detection of repeated identical calls, and an escalation path to a human.\n2. **Wrong action with real side effects**: the model refunds the wrong order because it misread a result. Fix: least-privilege tools, confirmation for irreversible actions, and idempotency keys so a retry cannot repeat the effect.\n3. **Cost and latency surprise**: a demo took 3 calls, real inputs take 15, and each call resends a growing history. Fix: budgets per task, cheaper models for easy steps, and measuring steps per task from day one.",
+    "analogy": "A workflow is a recipe with fixed steps; an agent is a cook who tastes and decides the next move, but still works under house rules like a budget and a closing time.",
     "examples": [
       {
-        "title": "A tiny agent loop",
-        "code": "const tools = { add: (a, b) => a + b };\nfunction fakeModel(history) {\n  if (history.length === 0) return { tool: \"add\", args: [2, 3] };\n  return { final: \"The answer is \" + history[0] };\n}\nconst history = [];\nfor (let step = 0; step < 5; step++) {\n  const action = fakeModel(history);\n  if (action.final) { console.log(action.final); break; }\n  history.push(tools[action.tool](...action.args));\n}",
-        "explanation": "The model picks an action, the code runs it, the result goes back in, and the loop stops on a final answer or after 5 steps."
+        "title": "A minimal agent loop with a scripted model (runs offline)",
+        "code": "const tools = {\n  lookup_order: (id) => ({ id, status: \"shipped\", total: 30 }),\n  send_email: (to, text) => \"sent to \" + to,\n};\nfunction scriptedModel(messages) {\n  const last = messages[messages.length - 1];\n  if (last.role === \"user\") return { tool: \"lookup_order\", args: [42] };\n  if (last.name === \"lookup_order\") return { tool: \"send_email\", args: [\"a@x.com\", \"Order 42 shipped\"] };\n  return { final: \"Told the customer order 42 has shipped.\" };\n}\nconst messages = [{ role: \"user\", content: \"Where is order 42?\" }];\nfor (let step = 1; step <= 5; step++) {\n  const action = scriptedModel(messages);\n  if (action.final) { console.log(\"FINAL:\", action.final); break; }\n  const result = tools[action.tool](...action.args);\n  console.log(\"step\", step, action.tool, \"->\", JSON.stringify(result));\n  messages.push({ role: \"tool\", name: action.tool, content: JSON.stringify(result) });\n}",
+        "explanation": "The scripted model stands in for a real LLM so the control flow is visible. It picks a tool from what it has seen, the loop runs it and feeds the result back, and it stops on a final answer or after 5 steps.",
+        "walkthrough": [
+          {
+            "code": "const tools = { lookup_order: ..., send_email: ... };",
+            "explanation": "The tools are ordinary functions. The model never runs them; it can only ask for them by name."
+          },
+          {
+            "code": "function scriptedModel(messages) { ... }",
+            "explanation": "Decides the next action from the history. A real LLM does this from the conversation text instead of if statements."
+          },
+          {
+            "code": "for (let step = 1; step <= 5; step++)",
+            "explanation": "The loop is the agent. The cap of 5 is the simplest guardrail against a model that never finishes."
+          },
+          {
+            "code": "const result = tools[action.tool](...action.args);",
+            "explanation": "Your code executes the request. This is the place to add permission checks, timeouts and logging."
+          },
+          {
+            "code": "messages.push({ role: \"tool\", ... });",
+            "explanation": "The observation goes back into the history, so the next decision can use it."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: a stuck agent is stopped and escalated",
+        "code": "const tools = { search: () => { throw new Error(\"search backend timeout\"); } };\nconst stubbornModel = () => ({ tool: \"search\", args: [\"order 42\"] });\nconst MAX_STEPS = 6;\nconst MAX_REPEATS = 2;\nconst seen = new Map();\nlet outcome = \"step limit reached\";\nfor (let step = 1; step <= MAX_STEPS; step++) {\n  const action = stubbornModel();\n  const key = action.tool + JSON.stringify(action.args);\n  seen.set(key, (seen.get(key) || 0) + 1);\n  if (seen.get(key) > MAX_REPEATS) {\n    outcome = \"stopped: same call repeated, escalate to a human\";\n    break;\n  }\n  let observation;\n  try { observation = JSON.stringify(tools[action.tool](...action.args)); }\n  catch (error) { observation = \"ERROR: \" + error.message; }\n  console.log(\"step\", step, action.tool, \"->\", observation);\n}\nconsole.log(outcome);",
+        "explanation": "The tool always fails and the model always retries. Two things save you: tool errors are returned as text so the model can react, and a repeat counter ends a hopeless loop on the third identical call instead of the sixth step."
       }
     ],
-    "howItWorks": "The model gets the goal and the tool list, chooses an action, your code runs it, and the result is added to the conversation. This repeats until the model stops asking for tools.",
-    "whyItExists": "Some tasks cannot be written as fixed steps because the next step depends on what was just found.",
-    "whenToUse": "Use an agent when the steps are unknown up front and mistakes are cheap to spot and fix.",
-    "whenNotToUse": "If you can write the steps down, use a plain call or a workflow. It is cheaper, faster and easier to test.",
+    "howItWorks": "1. Build the request: system prompt, goal, tool specs (name, description, argument schema) and the message history.\n2. Call the model. The reply is either text (done) or one or more tool-call requests.\n3. Validate each request, check permissions, run the tool with a timeout, and capture the result or the error as text.\n4. Append the request and the result to the history and go to step 2.\n5. Stop on a final answer, a step or token budget, a repeated-call detector, or a human-approval gate.",
+    "diagram": "goal --> [ model ] --tool request--> [ your code ]\n            ^                          |\n            |                          v\n            +---- result / error --- [ tool ]\n   stops on: final answer | max steps | budget | human gate",
+    "whyItExists": "Some tasks cannot be written as fixed steps because the next step depends on what was just discovered, such as debugging a failing build or researching across unknown sources. An agent trades predictability for the ability to handle that open-ended path.",
+    "whenToUse": "Use an agent when the number and order of steps genuinely vary, the environment gives feedback (test results, search hits), and mistakes are cheap to detect or undo. Coding assistants and bounded support assistants are typical fits.",
+    "whenNotToUse": "Do not use one when the steps are known: a fixed workflow is cheaper, faster, and far easier to test. Avoid agents for high-stakes irreversible actions unless a human approves each one, and prefer a single prompt with retrieval when the task is just question answering.",
     "commonMistakes": [
-      "Building an agent when a single prompt would do.",
-      "Giving the loop no step limit.",
-      "Letting the model run risky actions without checks."
+      "Building an agent first and never trying a single prompt or a fixed workflow as a baseline.",
+      "No hard step limit, so one confused run can loop and spend money until someone notices.",
+      "Letting the model run write or delete tools with no approval, scoping or idempotency.",
+      "Throwing tool exceptions instead of returning them as text, so the model cannot recover or explain.",
+      "Judging quality on a few demo runs instead of measuring success rate and steps over many realistic tasks."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "List three tasks from your own work. For each, say if it needs a plain call, a workflow or an agent, and why."
+        "prompt": "Classify five tasks (FAQ answer, ticket routing, bug fixing in a repo, invoice extraction, trip research) as single call, workflow or agent, and write one sentence on why for each."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Extend the tiny loop with a second tool (multiply) and make the fake model use both before answering."
+        "prompt": "Extend the minimal loop with a third tool and a scripted model that needs three steps. Log each step and stop on a final answer."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: an order-status helper for a shop with lookup_order and send_email tools, a step cap of 5, and a log line per tool call. Run it on 10 scripted scenarios."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: a tool that times out, a model that repeats one call, and a tool result containing an injected instruction. Add the repeat detector and show the loop ends safely in each case."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page decision record titled Agent or workflow? for a customer use case. It must state the task, the options considered, the chosen design, the guardrails, and the metric that would make you revisit the choice."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is the difference between a workflow and an agent?",
-        "answer": "In a workflow your code fixes the steps and the LLM fills them in. In an agent the LLM chooses the steps at run time."
+        "question": "What is the difference between an agent and a workflow?",
+        "answer": "In a workflow your code fixes the sequence and the LLM fills in steps. In an agent the LLM decides which tool to call next in a loop. Workflows are predictable and testable, agents handle open-ended paths at the cost of variance, latency and money."
       },
       {
-        "question": "Why are agents riskier than workflows?",
-        "answer": "The path varies per run, so they cost more, are harder to test and can compound mistakes."
+        "question": "Why must the loop have a step limit?",
+        "answer": "The model can fail to converge, retry a failing call forever, or oscillate between two actions. Without a cap you pay for every turn and may repeat side effects. A cap plus repeat detection turns an unbounded failure into a bounded one you can escalate."
+      },
+      {
+        "question": "A customer wants an agent for something that has five fixed steps. What do you say?",
+        "answer": "I would propose a workflow with LLM calls at the fuzzy steps, because it is cheaper, faster and easy to test. I would explain that an agent adds variance without adding capability here, and offer to revisit if real inputs show the path varies."
+      },
+      {
+        "question": "How do you stop an agent from taking a harmful action?",
+        "answer": "Give tools least privilege, validate arguments in code, require human approval for irreversible actions, and use idempotency keys. The model proposes, but policy in your code decides, since the model can be misled by tool output."
+      },
+      {
+        "question": "How do you know an agent is production ready?",
+        "answer": "I run realistic tasks repeatedly and track success rate, steps, cost, latency and escalations, comparing against a simpler baseline."
+      },
+      {
+        "question": "The agent worked in the demo but loops in production. How do you investigate?",
+        "answer": "Pull the traces for failing runs and look for repeated calls, tool errors and truncated context. Usually a tool error message is unhelpful or the history lost the goal. Fix the tool errors and prompt, add the repeat guard, then replay the failing cases as regression tests."
       }
     ],
     "relatedTopics": [
@@ -51,52 +109,113 @@ export const phase11Topics: Topic[] = [
     ],
     "keywords": [
       "agent",
+      "agent loop",
+      "tool use",
       "LLM",
-      "loop",
-      "tools"
+      "workflow vs agent",
+      "guardrails",
+      "step limit"
     ]
   },
   {
     "id": "agent-architecture",
     "title": "Agent architecture",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): The parts every agent is built from: model, tools, memory, loop and guardrails.",
-    "explanation": "Most agents share the same five parts:\n\n- **Model**: the LLM that reasons and chooses actions.\n- **Tools**: functions the model can ask for.\n- **Memory**: what the agent knows (the current conversation and, optionally, stored facts).\n- **Loop (orchestrator)**: your code that calls the model and runs tools.\n- **Guardrails**: limits, permissions and checks.\n\nKeep the model and the loop separate. The model only suggests actions. Your code is the one that acts, so your code is where safety lives.",
-    "analogy": "A car: the driver decides, the pedals and wheels are the tools, the dashboard is memory, and seat belts are guardrails.",
+    "description": "Phase 11 (AI agent engineering): The parts every agent is built from (model, tools, memory, loop and guardrails) and how they fail independently.",
+    "explanation": "Every agent, whatever framework it uses, is the same five parts. Knowing them lets you debug by asking which part failed.\n\n- **Model**: the LLM that reads the context and decides the next action. Choice of model sets quality, speed and cost.\n- **Tools**: functions with a name, a description and an argument schema. The description is part of the prompt, so it shapes behaviour.\n- **Memory**: what the model can see. **Short-term** memory is the message history for this run. **Long-term** memory is anything stored outside (a database, notes, retrieved documents) and loaded back in when needed.\n- **Loop (orchestrator)**: the code that calls the model, runs tools, appends results and decides when to stop.\n- **Guardrails**: step and token budgets, timeouts, permission checks, input and output validation, human approval and logging.\n\nThe mental model: the model is the **only** nondeterministic part. Everything else is ordinary software you can unit test. Keep the model call behind one function so you can replace it with a scripted fake in tests, and keep tools, loop and guardrails as plain code. A common senior mistake is letting the framework hide these seams, then being unable to say where a failure came from.\n\nMemory deserves care because the model is stateless: it knows only what is in the request. History grows every step, so you eventually trim or summarise it. Whatever you trim must never include the **goal** and the constraints. Large tool outputs should be truncated or stored outside the prompt and referenced.\n\n**What actually goes wrong in production**\n\n1. **Lost goal**: a sliding window drops the first message and the agent drifts. Fix: pin the goal and system instructions, trim only the middle.\n2. **Context flood**: one tool returns a 200 KB page and crowds out everything else. Fix: cap and summarise tool output, return ids and fetch details on demand.\n3. **Unauthorised action**: a tool runs with the service account of the whole product. Fix: per-tool permissions, user-scoped credentials, and an approval hook before side effects.",
+    "analogy": "An agent is a small company: the model is the employee, tools are the equipment, memory is the notebook, the loop is the manager, and guardrails are the rules and the lock on the safe.",
     "examples": [
       {
-        "title": "Agent parts as an object",
-        "code": "const agent = {\n  model: \"some-llm\",\n  tools: { search: (q) => \"results for \" + q },\n  memory: [],\n  maxSteps: 8,\n  allowedTools: [\"search\"]\n};\nconsole.log(Object.keys(agent));",
-        "explanation": "Writing the parts down as plain data makes it clear what you must build and test separately."
+        "title": "The five parts wired together (runs offline)",
+        "code": "function createAgent({ model, tools, maxSteps = 5, maxMessages = 6, approve = () => true }) {\n  return function run(goal) {\n    const memory = [{ role: \"user\", content: goal }];\n    for (let step = 1; step <= maxSteps; step++) {\n      const action = model(memory.slice(-maxMessages));\n      if (action.final) return { answer: action.final, steps: step };\n      if (!tools[action.tool]) { memory.push({ role: \"tool\", content: \"ERROR: unknown tool \" + action.tool }); continue; }\n      if (!approve(action)) { memory.push({ role: \"tool\", content: \"DENIED by policy\" }); continue; }\n      memory.push({ role: \"tool\", content: String(tools[action.tool](action.arg)) });\n    }\n    return { answer: null, steps: maxSteps };\n  };\n}\nconst tools = { read_file: (name) => \"contents of \" + name, delete_file: (name) => \"deleted \" + name };\nconst model = (messages) => {\n  const done = messages.filter((m) => m.role === \"tool\").length;\n  if (done === 0) return { tool: \"read_file\", arg: \"a.txt\" };\n  if (done === 1) return { tool: \"delete_file\", arg: \"a.txt\" };\n  return { final: \"Read a.txt; deletion result: \" + messages[messages.length - 1].content };\n};\nconst agent = createAgent({ model, tools, approve: (action) => action.tool !== \"delete_file\" });\nconsole.log(agent(\"Clean up a.txt\"));",
+        "explanation": "Model, tools, memory (the array), loop and guardrails (step cap, window, approve hook) are separate and replaceable. The delete request is denied by policy and the denial is fed back so the model can explain it.",
+        "walkthrough": [
+          {
+            "code": "createAgent({ model, tools, maxSteps, maxMessages, approve })",
+            "explanation": "Each part is injected, so tests can pass a fake model and a recording tool set."
+          },
+          {
+            "code": "const memory = [{ role: \"user\", content: goal }];",
+            "explanation": "Short-term memory starts with the goal and grows with every observation."
+          },
+          {
+            "code": "model(memory.slice(-maxMessages))",
+            "explanation": "The model sees only a window of memory. Note the hazard: the goal can fall out of this window."
+          },
+          {
+            "code": "if (!approve(action)) { ... \"DENIED by policy\" }",
+            "explanation": "The guardrail runs before the tool, and its refusal becomes an observation rather than a crash."
+          },
+          {
+            "code": "return { answer: null, steps: maxSteps };",
+            "explanation": "Hitting the cap returns a clear failure result instead of hanging."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: a trimmed window loses the goal",
+        "code": "const goal = { role: \"user\", content: \"Refund order 42 only if paid twice\" };\nconst history = [goal];\nfor (let i = 1; i <= 8; i++) history.push({ role: \"tool\", content: \"log line \" + i });\nconst naive = (messages, max) => messages.slice(-max);\nconst pinned = (messages, max) => [messages[0], ...messages.slice(-(max - 1))];\nconst hasGoal = (messages) => messages.some((m) => m.content.includes(\"Refund order 42\"));\nconsole.log(\"naive keeps goal:\", hasGoal(naive(history, 4)));\nconsole.log(\"pinned keeps goal:\", hasGoal(pinned(history, 4)), \"size\", pinned(history, 4).length);\nconst clip = (text, max) => text.length > max ? text.slice(0, max) + \"...[truncated \" + (text.length - max) + \" chars]\" : text;\nconsole.log(clip(\"x\".repeat(50), 20));",
+        "explanation": "A plain sliding window silently drops the instruction that matters most, and the agent keeps working on something else. Pinning the first message fixes it. The clip helper shows capping a huge tool output while telling the model it was cut."
       }
     ],
-    "howItWorks": "The orchestrator sends memory plus the tool list to the model, gets back an action, checks it against the guardrails, runs the tool, and stores the result in memory.",
-    "whyItExists": "Splitting an agent into parts lets you swap the model, add a tool or tighten a limit without rewriting everything.",
-    "whenToUse": "Use this split as a checklist when you design or review any agent.",
-    "whenNotToUse": "Do not over-engineer: a one-tool agent does not need a framework or separate services.",
+    "howItWorks": "The orchestrator owns state. On each turn it assembles the prompt (system text, pinned goal, trimmed history, tool specs), calls the model, and parses the reply. Tool requests go through a pipeline: lookup, argument validation, permission check, execution with a timeout, output cap, logging. The result, or a readable error, is appended to memory.\n\nLong-term memory is just another tool or a retrieval step: the agent writes a note or queries a store, and the result enters the prompt as an observation. Nothing persists in the model itself.",
+    "diagram": "user goal\n   |\n[ orchestrator ] -- builds prompt --> [ model ]\n   |  ^                                   |\n   |  | observation                       | tool request\n   v  |                                   v\n[ guardrails: validate, permit, timeout, cap ]\n   |\n[ tools ] <--> [ long-term memory / APIs ]\nall steps -> trace log",
+    "whyItExists": "Naming the parts turns an opaque demo into software you can test and operate. Each part fails differently, so separating them lets you swap a model, tighten a guardrail or fix a tool without rewriting the rest.",
+    "whenToUse": "Use this decomposition whenever you design or review an agent, and when choosing between writing your own loop and adopting a framework. A hand-written loop is often under 100 lines and easier to debug.",
+    "whenNotToUse": "Do not build five parts of infrastructure for a task a single prompt solves, and do not adopt a heavy framework just to avoid writing a loop you will need to understand anyway.",
     "commonMistakes": [
-      "Mixing model calls and tool code in one big function.",
-      "Forgetting guardrails until after the first incident.",
-      "Treating memory as free; it fills the context window."
+      "Letting a framework hide the loop and prompt so failures cannot be traced to a part.",
+      "Trimming history with a plain sliding window and losing the goal or constraints.",
+      "Putting a whole tool result, such as a full web page, into the prompt.",
+      "Treating guardrails as a prompt sentence (do not delete things) instead of code that enforces it.",
+      "Giving every tool the same broad credentials instead of scoping them per tool and per user."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Draw the five parts for a support agent that can look up orders and issue refunds."
+        "prompt": "Draw the five parts and label which are deterministic code and which is not. Mark where each of these could be added: timeout, approval, logging."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write a function that checks a requested tool name against an allowed list and throws if it is not allowed."
+        "prompt": "Take the createAgent sketch and add a per-call timeout and an output cap of 200 characters. Test with a slow tool and a huge result."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a file-cleanup agent over a fake in-memory file system, with read, list and delete tools, delete gated by approval, and a pinned goal."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it: make the window drop the goal, return a huge tool output, and call an unknown tool. Show the failing behaviour, then the fix for each."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page architecture note for a customer agent. It must list the five parts as chosen, where credentials live, what is logged, what is trimmed, and who approves risky actions."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Where should safety checks live in an agent?",
-        "answer": "In your orchestrator code, between the model's request and the tool run, because the model only suggests actions."
+        "question": "What are the main components of an agent?",
+        "answer": "A model, tools, memory, a loop that orchestrates them, and guardrails. Only the model is nondeterministic, so the rest should be ordinary tested code, with the model call behind a function that tests can fake."
       },
       {
-        "question": "Name the main parts of an agent.",
-        "answer": "Model, tools, memory, the loop that drives them, and guardrails."
+        "question": "What is the difference between short-term and long-term memory?",
+        "answer": "Short-term memory is the message history within one run, held in the prompt. Long-term memory is stored outside, in a database or notes, and loaded into the prompt through retrieval or a tool. The model itself remembers nothing between calls."
+      },
+      {
+        "question": "How do you handle a history that grows too long?",
+        "answer": "Trim or summarise the middle while pinning the goal and constraints, cap large tool outputs and return ids instead of bodies. Summaries can lose detail, so I test that the agent still completes tasks after trimming."
+      },
+      {
+        "question": "Framework or hand-written loop?",
+        "answer": "I often start with a short hand-written loop so I understand every failure, and adopt a framework for specific needs like tracing, keeping prompts and tool calls visible."
+      },
+      {
+        "question": "A tool in the agent has broad database access. What is your concern?",
+        "answer": "The model can be tricked by text in a result into calling it harmfully. I would scope credentials to the end user, make the tool read-only unless needed, validate arguments in code and add approval for writes."
+      },
+      {
+        "question": "How would you test an agent without calling a real model?",
+        "answer": "Inject a scripted model that returns planned actions for given histories, and recording tools. That tests the loop, guardrails and error paths deterministically. I add a smaller set of real-model evaluations for quality."
       }
     ],
     "relatedTopics": [
@@ -104,10 +223,13 @@ export const phase11Topics: Topic[] = [
       "agent-execution-loop"
     ],
     "keywords": [
-      "architecture",
+      "agent architecture",
+      "memory",
       "orchestrator",
       "guardrails",
-      "memory"
+      "context window",
+      "tools",
+      "observability"
     ]
   },
   {
@@ -247,44 +369,98 @@ export const phase11Topics: Topic[] = [
     "id": "planning-and-reasoning",
     "title": "Planning and reasoning",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): How an agent breaks a goal into steps and decides what to do next.",
-    "explanation": "**Reasoning** is the model working out what to do. **Planning** is writing the steps down first, then following them.\n\nTwo common styles:\n\n- **Step by step (ReAct style)**: think, act, look at the result, think again. Flexible, but can wander.\n- **Plan first**: the model writes a short plan, then runs it, and replans if something fails. More predictable.\n\nPlans are only guesses. Real results often change them, so good agents can revise.",
-    "analogy": "Planning a trip: you can plan every stop first, or drive and decide as you go. Most people mix both.",
+    "description": "Phase 11 (AI agent engineering): How an agent breaks a goal into steps, chooses what to do next, and recovers when the plan meets reality.",
+    "explanation": "**Planning** is turning a goal into an ordered set of steps. **Reasoning** is the model working out, from what it has seen, what the next step should be. LLMs do both in text, so you can shape and inspect them through the prompt and the loop.\n\nTwo common styles:\n- **Plan-then-execute**: the model writes a full plan first, then code runs the steps, possibly with the model filling in arguments. It is predictable, cheap to review and easy to approve, but brittle when step 2 returns something the plan did not expect.\n- **Interleaved (often called ReAct, reason then act)**: each turn the model thinks briefly, calls one tool, reads the result and decides again. It adapts well but wanders more and costs a model call per step.\n\nIn practice senior designs mix them: a short plan up front for visibility, interleaved execution for adaptation, and a **replan** step when a result contradicts the plan. Some providers expose dedicated thinking or reasoning modes; details vary by provider, so rely on tested behaviour, not on the displayed reasoning being a faithful account of why the model acted.\n\nWhat you control: decompose big goals into steps small enough to verify, give the model a way to check progress (tests, status fields), set a **replan budget**, and log the plan and every deviation. Plans are cheap to review, so for risky work show the plan to a human before running it.\n\n**What actually goes wrong in production**\n\n1. **Plan drift**: step 3 finishes but the goal is no longer met because step 2 returned something unexpected. Fix: re-read the goal each turn and verify outcomes against it, not against the plan.\n2. **Infinite replanning**: every failure triggers a new plan that fails the same way. Fix: a replan budget, remembering which tools or approaches already failed, and escalation when exhausted.\n3. **Plausible but wrong reasoning**: the model reasons fluently to a wrong step, for example assuming an id. Fix: require tool lookups for facts, validate arguments, and check results with code where you can.",
+    "analogy": "Planning is writing the route before a drive; reasoning is checking the map at each junction, and replanning is taking the detour when the bridge is closed.",
     "examples": [
       {
-        "title": "Plan then execute",
-        "code": "const plan = [\"find order\", \"check payment\", \"issue refund\"];\nconst done = [];\nfor (const step of plan) {\n  done.push(step + \": ok\");\n}\nconsole.log(done);",
-        "language": "javascript",
-        "explanation": "A plan is just an ordered list the loop works through; a real agent would let the model rewrite the list when a step fails."
+        "title": "Plan-then-execute where each step uses earlier results",
+        "code": "const tools = {\n  find_customer: (email) => ({ id: 7, email }),\n  list_orders: (customerId) => [{ id: 42, paid: 2 }],\n  refund: (orderId) => \"refunded one charge on order \" + orderId,\n};\nconst plan = [\n  { tool: \"find_customer\", args: () => [\"a@x.com\"] },\n  { tool: \"list_orders\", args: (results) => [results[0].id] },\n  { tool: \"refund\", args: (results) => [results[1][0].id] },\n];\nconst results = [];\nfor (const [index, step] of plan.entries()) {\n  const output = tools[step.tool](...step.args(results));\n  results.push(output);\n  console.log(index + 1 + \"/\" + plan.length, step.tool, \"->\", JSON.stringify(output));\n}",
+        "explanation": "The plan is data, so it can be logged, reviewed and approved before anything runs. Each step reads the earlier results through its args function, which is exactly what makes a static plan brittle if a result looks different from what was expected.",
+        "walkthrough": [
+          {
+            "code": "const plan = [ { tool, args } ... ];",
+            "explanation": "The plan is a list of steps with the tool name and a function that builds arguments from previous results."
+          },
+          {
+            "code": "args: (results) => [results[0].id]",
+            "explanation": "Step 2 depends on step 1 output. If step 1 returns nothing, this line breaks, which is the brittleness to design for."
+          },
+          {
+            "code": "for (const [index, step] of plan.entries())",
+            "explanation": "Execution is a plain loop in your code; the model is not needed once the plan is fixed."
+          },
+          {
+            "code": "results.push(output);",
+            "explanation": "Keeping every output lets later steps and the log refer back to it."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: replan with a budget and a memory of what failed",
+        "code": "const tools = {\n  get_invoice_pdf: () => { throw new Error(\"404 not found\"); },\n  get_invoice_json: () => ({ total: 120 }),\n};\nfunction plan(failed) {\n  const options = [\"get_invoice_pdf\", \"get_invoice_json\"].filter((name) => !failed.includes(name));\n  return options.length ? { tool: options[0] } : null;\n}\nconst failed = [];\nconst MAX_REPLANS = 2;\nlet result = null;\nfor (let attempt = 0; attempt <= MAX_REPLANS && !result; attempt++) {\n  const step = plan(failed);\n  if (!step) { console.log(\"no plan left, escalate\"); break; }\n  try {\n    result = tools[step.tool]();\n    console.log(\"ok via\", step.tool, JSON.stringify(result));\n  } catch (error) {\n    failed.push(step.tool);\n    console.log(\"failed\", step.tool, error.message, \"-> replanning\");\n  }\n}\nif (!result) console.log(\"gave up after\", failed.length, \"failures\");",
+        "explanation": "The first approach fails, the planner is told what failed so it cannot pick it again, and a second approach succeeds. Because attempts are capped and the planner can return null, a case with no workable approach ends in escalation instead of a loop."
       }
     ],
-    "howItWorks": "Give the model a goal, ask for a short numbered plan, run each step, and after each result let it either continue, edit the plan or stop.",
-    "whyItExists": "Big goals fail when the model tries to do everything in one reply. Small steps are easier to check.",
-    "whenToUse": "Use plan-first for multi-step work where you want to see or approve the steps before running them.",
-    "whenNotToUse": "For one-step tasks planning is wasted tokens.",
+    "howItWorks": "A typical planning loop: (1) the model proposes a short plan from the goal and tool list; (2) code executes step one and records the observation; (3) the model is shown goal, plan, progress and the observation, and either continues, edits the plan, or declares done; (4) a verifier (test, schema check, status query) confirms the claimed result; (5) budgets and failure memory bound the whole thing.\n\nLarger goals are often split by a coordinating step into sub-tasks, each with its own small loop. That helps context size and review, but multiplies the failure points, so keep the depth shallow.",
+    "diagram": "goal -> [plan] -> step 1 -> observe\n          ^                    |\n          |   mismatch?        v\n          +---- [replan] <- [check vs goal]\n                  |\n        budget used up -> escalate to a human",
+    "whyItExists": "Complex goals do not fit in a single model call, and a model that acts without any structure tends to wander. Planning gives structure and something reviewable, while step-by-step reasoning lets it adapt to real results.",
+    "whenToUse": "Use explicit plans for multi-step tasks, anything a human should approve before it runs, and work where progress must be reported. Use interleaved reasoning when each result changes what comes next, as in debugging or research.",
+    "whenNotToUse": "Skip planning for one-step tasks, where it only adds a model call. If the steps are already known, write them as a workflow in code and spend the model only on the fuzzy parts.",
     "commonMistakes": [
-      "Trusting the plan even after a step fails.",
-      "Plans with 20 tiny steps; keep them short.",
-      "Not showing the plan to a human when stakes are high."
+      "Trusting the plan after a step returned something unexpected instead of re-checking the goal.",
+      "Unlimited replanning, so a doomed task burns tokens retrying variations of the same failure.",
+      "Not recording which approaches failed, so the replan repeats them.",
+      "Believing the displayed reasoning is a faithful explanation and using it as proof of correctness.",
+      "Making huge plans of 20 steps that nobody can review instead of small verifiable chunks.",
+      "Having no verifier, so the agent says done without any check that the goal was met."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Write a 4-step plan for \"summarize last week's support tickets and email the result\"."
+        "prompt": "For the goal refund a double-charged order, write a 4-step plan, then mark which steps might return something unexpected and what you would check after each."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Add a replan: if a step returns \"error\", insert a new step before continuing."
+        "prompt": "Implement plan-then-execute where a step can return an empty list. Make the executor detect it and stop with a clear message."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a meeting-scheduler agent over fake calendars with a plan, a replan budget of 2, and a final verifier that checks no one is double-booked."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it: make step 2 return a surprising shape, make every approach fail, and make the model claim success falsely. Show drift, the budget exhaustion path and the verifier catching the false claim."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page runbook on agent planning for your team. It must cover plan format, when to require human approval of the plan, replan limits, the verifier for each task type and what to log."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is the downside of plan-first agents?",
-        "answer": "The plan may be wrong once real results arrive, so they need a way to replan."
+        "question": "Plan-then-execute versus interleaved reasoning: how do you choose?",
+        "answer": "Plan-then-execute is predictable, reviewable and cheap, so I use it when steps are mostly known or need approval. Interleaved adapts to each result but costs a call per step and wanders more. I often use a short plan plus interleaved execution with replanning."
       },
       {
-        "question": "What is ReAct?",
-        "answer": "A pattern where the model alternates between reasoning about the next step and acting with a tool."
+        "question": "What is replanning and how do you limit it?",
+        "answer": "Replanning is revising the plan when a result contradicts it. I cap the number of replans, remember failed approaches so they are not repeated, and escalate to a human when the budget is spent, since otherwise it loops expensively."
+      },
+      {
+        "question": "Can you rely on the model's visible reasoning to verify its answer?",
+        "answer": "No. It can read as convincing while the conclusion is wrong, and it may not reflect the true cause of the action. I verify outcomes with code: tests, schema checks, status queries, or a second source."
+      },
+      {
+        "question": "An agent finishes and says the refund was issued, but it was not. What do you do?",
+        "answer": "Add an independent verifier that queries the system of record before the agent may claim success, and require tool results, not model text, as evidence. Then add the case to the regression set."
+      },
+      {
+        "question": "How do you make plans reviewable by a customer?",
+        "answer": "Emit the plan as structured steps with tool names and arguments, show it before execution for risky tasks, and log deviations afterwards. A plan a person can read in a minute builds trust and catches errors early."
+      },
+      {
+        "question": "Why keep plans short?",
+        "answer": "Long plans compound uncertainty: later steps rely on results not yet seen, and reviewers stop reading. Short plans with checks between them fail earlier and cost less to correct."
       }
     ],
     "relatedTopics": [
@@ -293,9 +469,12 @@ export const phase11Topics: Topic[] = [
     ],
     "keywords": [
       "planning",
-      "ReAct",
       "reasoning",
-      "replan"
+      "ReAct",
+      "plan and execute",
+      "replanning",
+      "verifier",
+      "task decomposition"
     ]
   },
   {
@@ -436,43 +615,102 @@ export const phase11Topics: Topic[] = [
     "id": "tool-registry",
     "title": "Tool registry",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): One place that lists every tool an agent can use, with specs and code.",
-    "explanation": "A **tool registry** is a single map from tool name to its spec and implementation. The loop reads the specs to tell the model what exists, and looks up the code when the model asks.\n\nKeeping everything in one place makes it easy to add a tool, turn one off, log every call and apply permission checks in one spot.",
-    "analogy": "A restaurant menu tied to the kitchen: every dish listed is one the kitchen can really make.",
+    "description": "Phase 11 (AI agent engineering): One place that lists every tool an agent can use, with specs, validation and code, so calls are safe and traceable.",
+    "explanation": "A **tool registry** is a single catalogue mapping a tool name to two things: its **spec** (name, description, argument schema, what it returns) and its **handler** (the code that runs). The spec goes to the model; the handler stays in your process. Having one registry means there is one place to look up, validate, authorise, time and log every call.\n\nIt matters because the model produces a tool call as text. Nothing guarantees the name exists, the arguments match the schema or the values are sane. The registry is the **trust boundary**: it checks the request before running anything, and turns every outcome (success, unknown tool, bad arguments, exception, timeout) into a result the model can read and react to.\n\nA good spec is written for the model, not for a compiler. The description says what the tool does, when to use it and when not to; argument names are self-explanatory; descriptions list allowed values; errors say how to fix the call (\"customer_id must be a number, got text\"). Small, well-named tools with narrow purposes are chosen more reliably than one large tool with many modes.\n\nOperational features worth putting in the registry: per-tool permissions and scopes, timeouts, output size caps, rate limits, a read-only versus write flag, idempotency for writes, versioning, and structured logs of name, arguments, duration and outcome.\n\n**What actually goes wrong in production**\n\n1. **Hallucinated or misspelled tool name**: the model calls get_custmer. Fix: return an error listing valid names instead of crashing.\n2. **Invalid arguments**: a string where a number is required reaches the database layer. Fix: validate against the schema at the registry, with an actionable message.\n3. **Handler error or hang**: an exception or a slow upstream stalls the run. Fix: catch, apply a timeout, return a short error text, and never leak stack traces or secrets into the prompt.",
+    "analogy": "A registry is the front desk of a workshop: it knows every tool on the shelf, checks your request slip, hands out the tool, and writes it in the logbook.",
     "examples": [
       {
-        "title": "A small registry",
-        "code": "const registry = new Map();\nfunction register(name, description, fn) {\n  registry.set(name, { name, description, fn });\n}\nregister(\"echo\", \"Return the input\", (x) => x);\nconst specs = [...registry.values()].map(({ name, description }) => ({ name, description }));\nconsole.log(specs, registry.get(\"echo\").fn(\"hi\"));",
-        "explanation": "The model only gets the specs; the functions stay in your code."
+        "title": "A small registry with specs, validation and dispatch",
+        "code": "class ToolRegistry {\n  #tools = new Map();\n  register(spec, handler) {\n    if (this.#tools.has(spec.name)) throw new Error(\"duplicate tool: \" + spec.name);\n    this.#tools.set(spec.name, { spec, handler });\n  }\n  specs() { return [...this.#tools.values()].map((tool) => tool.spec); }\n  call(name, args) {\n    const tool = this.#tools.get(name);\n    if (!tool) return { ok: false, error: \"unknown tool: \" + name };\n    for (const key of tool.spec.required) {\n      if (!(key in args)) return { ok: false, error: \"missing argument: \" + key };\n    }\n    try { return { ok: true, value: tool.handler(args) }; }\n    catch (error) { return { ok: false, error: error.message }; }\n  }\n}\nconst registry = new ToolRegistry();\nregistry.register(\n  { name: \"get_weather\", description: \"Current weather for a city\", required: [\"city\"] },\n  ({ city }) => city + \": 21C\"\n);\nconsole.log(registry.specs());\nconsole.log(registry.call(\"get_weather\", { city: \"Pune\" }));",
+        "explanation": "The registry stores spec and handler together, exposes only specs to the model, and wraps every call in a uniform result object. The model can read the outcome whether it succeeded or failed.",
+        "walkthrough": [
+          {
+            "code": "register(spec, handler)",
+            "explanation": "Adds a tool. Registration is where you reject duplicates so two tools never share a name."
+          },
+          {
+            "code": "specs()",
+            "explanation": "Returns only the descriptions to send to the model. Handlers never leave your process."
+          },
+          {
+            "code": "if (!tool) return { ok: false, error: ... }",
+            "explanation": "An unknown name is returned as data, so the model can correct itself."
+          },
+          {
+            "code": "for (const key of tool.spec.required)",
+            "explanation": "Argument validation happens before the handler runs. Real code would check types and ranges too."
+          },
+          {
+            "code": "try { ... } catch (error) { ... }",
+            "explanation": "A throwing handler becomes an error result and does not crash the agent loop."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: bad names, bad types, exceptions and duplicates",
+        "code": "const registry = new Map();\nfunction register(name, handler, schema) {\n  if (registry.has(name)) throw new Error(\"duplicate tool: \" + name);\n  registry.set(name, { handler, schema });\n}\nfunction call(name, args) {\n  const tool = registry.get(name);\n  if (!tool) return \"ERROR unknown tool \" + name + \". Available: \" + [...registry.keys()].join(\", \");\n  for (const [key, type] of Object.entries(tool.schema)) {\n    if (typeof args[key] !== type) return \"ERROR argument \" + key + \" must be \" + type;\n  }\n  try { return String(tool.handler(args)).slice(0, 40); }\n  catch (error) { return \"ERROR \" + error.message; }\n}\nregister(\"divide\", ({ a, b }) => {\n  if (b === 0) throw new Error(\"division by zero\");\n  return a / b;\n}, { a: \"number\", b: \"number\" });\ntry { register(\"divide\", () => 0, {}); } catch (error) { console.log(error.message); }\nconsole.log(call(\"divid\", { a: 1, b: 2 }));\nconsole.log(call(\"divide\", { a: \"1\", b: 2 }));\nconsole.log(call(\"divide\", { a: 1, b: 0 }));\nconsole.log(call(\"divide\", { a: 1, b: 4 }));",
+        "explanation": "Each failure produces a short, actionable message instead of an exception: the unknown name lists the valid ones, the type error names the argument, the handler error is caught, and the output is capped at 40 characters."
       }
     ],
-    "howItWorks": "On startup, tools register themselves. On each model call the loop sends the specs. On each tool request the loop looks up the name, and unknown names are rejected.",
-    "whyItExists": "Without a registry, tool lists drift from the code and permission checks get scattered.",
-    "whenToUse": "Use one as soon as an agent has more than two or three tools.",
-    "whenNotToUse": "A single hard-coded tool does not need a registry.",
+    "howItWorks": "At startup tools register themselves, and the registry builds the spec list sent with every model request. When the model returns a tool call, the pipeline runs: look up by name, validate arguments against the schema, check permission for this user, run the handler with a timeout, cap the output size, record a log entry, and return a result message tied to the call id.\n\nSpec changes are prompt changes: renaming a tool or altering a description can change model behaviour, so version them and rerun your evaluation tasks after any edit.",
+    "diagram": "model --(name, args)--> [ registry ]\n                           1 lookup name\n                           2 validate args\n                           3 check permission\n                           4 run handler (timeout)\n                           5 cap output, log\nmodel <--(result or error text)--+",
+    "whyItExists": "Without one place to manage tools, validation, permissions and logging get scattered across handlers and are applied inconsistently. A registry centralises the trust boundary and keeps the spec the model sees in sync with the code that runs.",
+    "whenToUse": "Use a registry as soon as an agent has more than one or two tools, or when different users or environments get different tool sets. It is also the natural place for audit logging.",
+    "whenNotToUse": "For a single fixed function call you may not need a registry; a plain function and schema are enough. If you adopt a framework or protocol that already provides one, extend it rather than building a second.",
     "commonMistakes": [
-      "Executing any name the model returns without checking it is registered.",
-      "Registering tools with duplicate names.",
-      "Leaving test or admin tools registered in production."
+      "Writing vague descriptions like does stuff, so the model picks the wrong tool or misuses arguments.",
+      "Skipping argument validation and trusting that the model sends well-formed input.",
+      "Letting handler exceptions, with stack traces or secrets, flow into the prompt.",
+      "One giant tool with a mode parameter instead of several narrow, well-named tools.",
+      "Editing a tool name or description without rerunning evaluations, silently changing behaviour.",
+      "No read-only versus write distinction, so risky tools cannot be gated or removed per context."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Add a list() function to the registry that returns just the names."
+        "prompt": "List the five things a registry checks between receiving a tool call and returning a result, and say what the model sees when each one fails."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Make register throw if the name is already taken, and have the loop return a clear error for unknown tools."
+        "prompt": "Extend the registry class with type checks for each argument and a flag marking write tools that the caller can filter out."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a registry for a small shop assistant with get_order, list_products and refund, where refund requires an approval callback and every call is logged with duration."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it: send an unknown name, a wrong type, a missing field, a throwing handler and a 1 MB result. Confirm each yields a short actionable message and that the loop continues."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a README for your registry. It must cover how to add a tool, the spec writing rules, validation, permission model, timeout and size limits, and how spec changes are tested."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Why look tools up by name in a registry?",
-        "answer": "It rejects unknown names and gives one place for logging and permission checks."
+        "question": "What does a tool registry contain?",
+        "answer": "For each tool a spec the model sees (name, description, argument schema) and a handler the code runs, plus operational metadata such as permissions, timeouts and write flags. It is the single place for lookup, validation and logging."
       },
       {
-        "question": "What does the model see from the registry?",
-        "answer": "Only each tool's name, description and argument schema, never the code."
+        "question": "Why return errors as text instead of throwing?",
+        "answer": "The model can read an error and try again or explain it, while an exception ends the run. Errors should be short, actionable and free of internals like stack traces or secrets."
+      },
+      {
+        "question": "How do you write a good tool description?",
+        "answer": "State what it does, when to use it and when not, describe each argument with allowed values and units, and use names a stranger would understand. Narrow tools are selected more reliably than broad multi-mode ones."
+      },
+      {
+        "question": "The agent keeps calling the wrong tool. What do you try?",
+        "answer": "Read traces to see the confusion, improve descriptions, rename or split overlapping tools, and reduce the number offered. I then rerun the evaluation set, since description edits can fix one case and break another."
+      },
+      {
+        "question": "How do you secure a refund tool?",
+        "answer": "Mark it as a write tool, scope credentials to the end user, validate amount and order in code, require approval for large amounts, and use an idempotency key so a retry cannot refund twice. The model never gets to bypass those checks."
+      },
+      {
+        "question": "Should the registry enforce a timeout?",
+        "answer": "Yes. Slow upstream calls would otherwise stall the whole run. I apply a per-tool timeout, return a clear timeout error and, for writes, make sure the operation is idempotent so a retry is safe."
       }
     ],
     "relatedTopics": [
@@ -481,52 +719,111 @@ export const phase11Topics: Topic[] = [
       "tool-permissions"
     ],
     "keywords": [
-      "registry",
-      "tools",
-      "dispatch"
+      "tool registry",
+      "tool spec",
+      "JSON Schema",
+      "validation",
+      "dispatch",
+      "permissions",
+      "tool calling"
     ]
   },
   {
     "id": "tool-discovery",
     "title": "Tool discovery",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): How an agent finds out which tools exist, especially when there are many.",
-    "explanation": "**Tool discovery** is how the agent learns its tool list. The simple way is to hand over all specs every call. That breaks down with dozens of tools, because specs use up context and the model gets confused.\n\nCommon fixes:\n\n- **Filter by task**: send only the tools that fit the current job.\n- **Search tools**: give the agent one \"find tools\" tool that returns matching specs.\n- **Servers that list tools**: protocols like MCP let a server report its tools at run time.",
-    "analogy": "A hardware store: you do not read every shelf label, you ask where the screws are.",
+    "description": "Phase 11 (AI agent engineering): How an agent finds out which tools exist, especially when there are dozens, and how to avoid name clashes and wrong picks.",
+    "explanation": "**Tool discovery** is how the model learns what tools it can use. The simplest form is **static**: you send every tool spec with each request. That works for a handful of tools. With dozens or hundreds, it breaks down: specs consume context and cost on every call, and models choose less accurately when many similar tools compete.\n\nCommon strategies:\n- **Curate per task**: pick the relevant subset yourself, for example by user role or by a first routing step.\n- **Search-based (dynamic)**: the model calls a search tool such as find_tools with a query, gets back a few matching specs, and only then can call them. Matching can be keyword, embedding based or both.\n- **Protocol-based**: a standard like the Model Context Protocol (MCP) lets a server list its tools at connect time, so the client discovers them rather than hard-coding them. Support and details vary by client and provider.\n\nThe trade-offs: dynamic discovery saves context and scales, but adds a step, can miss the right tool when descriptions are poor, and makes behaviour harder to reproduce. Static lists are simple and predictable but cap how many tools you can offer. Whatever you pick, descriptions are the search index, so write them with the words a user would actually use.\n\nNames matter once tools come from several sources. Two servers can both expose search. Prefix tool names with their source (billing__search), reject collisions at registration, and treat tool lists from third-party servers as untrusted: a malicious description is a prompt injection path.\n\n**What actually goes wrong in production**\n\n1. **Right tool never found**: search returns the wrong three tools because the description uses internal jargon. Fix: write descriptions with user vocabulary, return more candidates, and test queries against the catalogue.\n2. **Name collision or ambiguity**: two tools called search, so the wrong system is queried. Fix: namespace names and fail loudly on a duplicate.\n3. **Tool list changed under you**: a server adds or alters a tool and behaviour shifts or gets unsafe. Fix: pin or review tool lists, allowlist what is exposed, and log the catalogue version with each run.",
+    "analogy": "Static discovery is handing a new hire the whole toolbox; dynamic discovery is giving them a parts catalogue to search when they need something.",
     "examples": [
       {
-        "title": "Pick tools by keyword",
-        "code": "const tools = [\n  { name: \"get_order\", description: \"look up an order\" },\n  { name: \"send_email\", description: \"send an email to a customer\" },\n  { name: \"refund\", description: \"refund an order\" }\n];\nconst find = (q) => tools.filter((t) => t.description.includes(q));\nconsole.log(find(\"order\").map((t) => t.name));",
-        "explanation": "A real system would use embeddings or tags, but the idea is the same: show only the relevant tools."
+        "title": "Keyword search over a tool catalogue",
+        "code": "const catalog = [\n  { name: \"create_invoice\", description: \"Create a new invoice for a customer\" },\n  { name: \"get_invoice\", description: \"Fetch an invoice by id\" },\n  { name: \"send_email\", description: \"Send an email to a recipient\" },\n  { name: \"list_orders\", description: \"List recent orders for a customer\" },\n];\nfunction searchTools(query, limit = 2) {\n  const words = query.toLowerCase().split(/\\W+/).filter((word) => word.length > 2);\n  return catalog\n    .map((tool) => {\n      const text = (tool.name.replace(/_/g, \" \") + \" \" + tool.description).toLowerCase();\n      return { tool, score: words.filter((word) => text.includes(word)).length };\n    })\n    .filter((entry) => entry.score > 0)\n    .sort((a, b) => b.score - a.score)\n    .slice(0, limit)\n    .map((entry) => entry.tool.name);\n}\nconsole.log(searchTools(\"send an invoice by email\"));\nconsole.log(searchTools(\"customer orders\"));\nconsole.log(searchTools(\"weather\"));",
+        "explanation": "The agent would call this as a find_tools tool and receive only a few specs. Scoring counts query words found in the name and description, short filler words are ignored, and a query with no match returns an empty list that the loop must handle.",
+        "walkthrough": [
+          {
+            "code": "const catalog = [ ... ];",
+            "explanation": "The catalogue is the index. Descriptions here are what search matches against."
+          },
+          {
+            "code": "word.length > 2",
+            "explanation": "Drops words like an and by, which would otherwise match almost every description as substrings."
+          },
+          {
+            "code": "score: words.filter(...).length",
+            "explanation": "A crude relevance score. Real systems often use embeddings, but the shape is the same: score, sort, take top k."
+          },
+          {
+            "code": ".slice(0, limit)",
+            "explanation": "Returns a few specs only, which is the point: the prompt stays small."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: name collisions and ambiguous lookups",
+        "code": "const servers = {\n  billing: [{ name: \"search\", description: \"Search invoices\" }],\n  support: [{ name: \"search\", description: \"Search tickets\" }],\n};\nconst index = new Map();\nfor (const [server, tools] of Object.entries(servers)) {\n  for (const tool of tools) {\n    const qualified = server + \"__\" + tool.name;\n    if (index.has(qualified)) throw new Error(\"collision: \" + qualified);\n    index.set(qualified, { ...tool, name: qualified });\n  }\n}\nfunction resolve(name) {\n  if (index.has(name)) return index.get(name);\n  const matches = [...index.keys()].filter((key) => key.endsWith(\"__\" + name));\n  if (matches.length === 1) return index.get(matches[0]);\n  return { error: matches.length > 1 ? \"ambiguous: \" + matches.join(\", \") : \"no such tool: \" + name };\n}\nconsole.log(resolve(\"billing__search\").description);\nconsole.log(resolve(\"search\"));\nconsole.log(resolve(\"refund\"));",
+        "explanation": "Two servers both expose search. Qualifying names with the server keeps them distinct, a bare name resolves only when unambiguous, and the ambiguous or missing cases return an error the model can act on instead of guessing."
       }
     ],
-    "howItWorks": "The loop builds the tool list per request: either a filtered subset, or a small core set plus a search tool the model can call.",
-    "whyItExists": "More tools means more context cost and more wrong choices.",
-    "whenToUse": "Use it once you pass roughly ten tools or when tools come from outside servers.",
-    "whenNotToUse": "With a handful of tools, just send them all.",
+    "howItWorks": "Discovery has two halves. **Listing**: tool specs are gathered from your registry or from protocol servers at connect time and normalised into one catalogue with unique qualified names. **Selection**: either all specs are placed in the prompt, or a subset is chosen (by role, by routing step, or by a search tool the model calls) and only those specs are exposed on the next turn.\n\nIn a search-based setup the loop treats find_tools like any other tool, but its result changes which specs are callable. Cache the catalogue, refresh it on a schedule or on server change, and log which version a run saw.",
+    "diagram": "servers / registry --list--> [ catalogue ]\n                               |\n        static: all specs ---->+----> model prompt\n        dynamic: model calls find_tools(query)\n                  -> top-k specs exposed next turn",
+    "whyItExists": "Prompt space and model attention are limited, and real deployments connect many systems. Discovery lets an agent reach a large toolset without paying for every spec on every call, and lets new tools appear without redeploying the agent.",
+    "whenToUse": "Use static lists for fewer than roughly a dozen tools. Use per-task curation or search when the catalogue is large or varies by user, and a protocol like MCP when tools live in separate services you do not own.",
+    "whenNotToUse": "Do not add dynamic discovery for a small fixed toolset, since the extra search step adds latency and a new way to fail. Avoid auto-trusting third-party tool lists for sensitive actions; allowlist instead.",
     "commonMistakes": [
-      "Sending every tool to every request.",
-      "Descriptions that overlap, so search returns noise.",
-      "Discovering tools at run time without checking which are allowed."
+      "Sending every spec on every call once the catalogue has grown large, hurting cost and tool choice accuracy.",
+      "Writing descriptions in internal jargon, so search never matches the way users phrase requests.",
+      "Allowing two tools with the same name from different sources instead of namespacing and failing on collision.",
+      "Trusting tool names and descriptions from third-party servers without review or an allowlist.",
+      "Not handling an empty search result, so the loop stalls or the model invents a tool name.",
+      "Not recording which catalogue version a run used, which makes incidents hard to reproduce."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Group five made-up tools into two categories and send only one category based on the user's request."
+        "prompt": "For 5 tools, 40 tools and 400 tools, say which discovery strategy fits and why, naming the cost of each choice."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Implement find(q) so it matches either the name or the description, ignoring case."
+        "prompt": "Extend the search sketch to boost name matches over description matches and to return the score alongside each name."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a catalogue of 30 fake tools across 3 servers, with namespacing and a find_tools function. Measure how often the right tool is in the top 3 for 20 sample requests."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it: add a duplicate name, an empty search result, and a tool whose description contains an instruction. Show collision handling, the empty-result path and how an allowlist blocks the hostile tool."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a decision record on tool discovery for a customer. It must state the number of tools, the strategy chosen, naming rules, allowlist policy, refresh approach and the metric that triggers a change."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Why not give the agent every tool all the time?",
-        "answer": "Specs consume context and many similar tools make the model pick wrongly."
+        "question": "Why not send all tools to the model every time?",
+        "answer": "Specs use context and cost on every call, and models pick less accurately among many similar tools. Past a modest number, curating or searching tools usually improves both cost and accuracy."
       },
       {
-        "question": "How can an agent discover tools at run time?",
-        "answer": "Through a search tool or a protocol such as MCP where a server lists what it offers."
+        "question": "How does search-based tool discovery work?",
+        "answer": "The model calls a search tool with a query, your code matches it against tool names and descriptions using keywords or embeddings, and returns a few specs that become callable on the next turn. Description quality is the main lever."
+      },
+      {
+        "question": "What is MCP discovery?",
+        "answer": "In the Model Context Protocol a client connects to a server and asks it for its list of tools, then exposes them to the model. It avoids hard-coding integrations, though behaviour and support vary by client, so I review and allowlist what gets exposed."
+      },
+      {
+        "question": "Two integrations both expose a tool called search. What do you do?",
+        "answer": "Namespace the names with their source, fail registration on duplicates, and make bare-name lookups error when ambiguous. Silent shadowing would send queries to the wrong system."
+      },
+      {
+        "question": "A third-party server updates its tool descriptions. Any concern?",
+        "answer": "Yes. Descriptions are prompt text, so a change can alter behaviour or carry an injection. I pin or review the tool list, allowlist exposed tools and log the catalogue version for each run."
+      },
+      {
+        "question": "The agent often cannot find the right tool via search. How do you debug?",
+        "answer": "Collect the queries it issued and check what came back. Usually descriptions lack the vocabulary users use. I rewrite descriptions, return more candidates, add synonyms, and track top-k hit rate on a test set."
       }
     ],
     "relatedTopics": [
@@ -534,10 +831,13 @@ export const phase11Topics: Topic[] = [
       "mcp-client-and-server"
     ],
     "keywords": [
-      "discovery",
+      "tool discovery",
       "tool search",
-      "context",
-      "MCP"
+      "MCP",
+      "namespacing",
+      "catalogue",
+      "allowlist",
+      "embeddings"
     ]
   },
   {
@@ -678,269 +978,572 @@ export const phase11Topics: Topic[] = [
     "id": "agent-state-management",
     "title": "Agent state management",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): Tracking what the agent has done so far, so a run can be resumed or inspected.",
-    "explanation": "**State** is everything the agent needs to continue: the goal, messages so far, tool results, step count and status (running, waiting, done, failed).\n\nKeep state as plain data you can save. Then you can resume after a crash, pause for approval, show progress and replay a run when debugging.\n\nState is different from memory: state belongs to one run, memory can last across runs.",
-    "analogy": "A bookmark and notes in a long book: close it, come back later and carry on.",
+    "description": "Phase 11 (AI agent engineering): Keeping what an agent has done as saved data, so a run can be resumed, paused, inspected and replayed.",
+    "explanation": "**State** is everything your code needs to continue an agent run without asking the model to remember anything: the goal, the messages so far, tool calls and their results, the step count, a **status** (`running`, `waiting_for_approval`, `done`, `failed`) and any budgets (steps used, tokens spent). The model itself is stateless: on every call it only sees what you send. So your program, not the model, owns the run.\n\nKeep state as **plain, serializable data** (JSON-friendly: strings, numbers, arrays, objects; no open connections, functions or class instances). That one rule buys you four things: resume after a crash or deploy, pause for a human approval that takes hours, show progress in a UI, and **replay** a failed run when debugging. Update it with small pure functions (`newState = apply(oldState, event)`) instead of mutating it everywhere; then the history of events is also an audit log.\n\nState is not memory. **State** belongs to one run and ends with it. **Short-term memory** is the slice of state that goes into the next prompt. **Long-term memory** is facts kept across runs. Mixing them is how agents leak one customer's data into another's run.\n\nPersist after every step, before starting the next one, with an atomic write (write a temp file then rename, or a single database transaction) and a **version number** on the stored shape so old runs still load after you change the code. For concurrent workers, add a lock or an optimistic version check so two workers never resume the same run.\n\n**What actually goes wrong in production**\n- **Crash between a side effect and the save.** The agent issued a refund, the process died before saving, and on resume it repeats the refund. Give every side effect an **idempotency key** derived from run id and step, check it before acting, and save the result under that key. Prefer saving a 'step started' record before the call.\n- **State grows without bound.** Full tool outputs pile up until the row is megabytes and loads are slow. Store large outputs by reference (id or blob key) and keep a short summary in state.\n- **Schema drift.** You deploy new code and old paused runs fail to load. Version the state, write a small migration, and test loading last month's saved runs.",
+    "analogy": "A video game save file: close the game, come back tomorrow, and it loads exactly where you were. If the save format changes between versions, old saves need converting.",
     "examples": [
       {
-        "title": "Serializable state",
-        "code": "let state = { goal: \"refund order A1\", step: 0, status: \"running\", messages: [] };\nstate = { ...state, step: state.step + 1, messages: [...state.messages, \"looked up A1\"] };\nconst saved = JSON.stringify(state);\nconsole.log(JSON.parse(saved).step);",
-        "explanation": "Because state is plain JSON it can go into a database and be reloaded later."
+        "title": "State as plain data, saved and resumed (runnable)",
+        "code": "const fs = require(\"fs\");\nconst file = require(\"os\").tmpdir() + \"/agent-run-1.json\";\nconst newState = (goal) => ({ runId: \"r1\", goal, step: 0, status: \"running\", messages: [] });\nconst apply = (state, event) => ({ ...state, step: state.step + 1, messages: [...state.messages, event] });\nconst save = (state) => fs.writeFileSync(file, JSON.stringify(state));\nconst load = () => JSON.parse(fs.readFileSync(file, \"utf8\"));\n\nlet state = newState(\"refund order A1\");\nstate = apply(state, { tool: \"lookup_order\", result: \"A1 paid 30\" });\nsave(state);\nstate = load();\nstate = apply(state, { tool: \"issue_refund\", result: \"refunded 30\" });\nstate = { ...state, status: \"done\" };\nconsole.log(state.step, state.status, state.messages.length);",
+        "explanation": "State is a plain object, each step produces a new copy, and the whole thing survives a save and load. A real system would write to a database and add a schema version.",
+        "walkthrough": [
+          {
+            "code": "const newState = (goal) => ({ runId: \"r1\", goal, step: 0, status: \"running\", messages: [] });",
+            "explanation": "A run starts with an id, the goal, a step counter, a status and an empty event list. Nothing in it is a function or connection, so it can be stored."
+          },
+          {
+            "code": "const apply = (state, event) => ({ ...state, step: state.step + 1, messages: [...state.messages, event] });",
+            "explanation": "A pure update: returns a new state with the event appended. The old state is untouched, so you can replay or diff."
+          },
+          {
+            "code": "save(state);\nstate = load();",
+            "explanation": "Writing JSON and reading it back simulates a crash and restart. The agent continues from the file, not from memory in the process."
+          },
+          {
+            "code": "state = apply(state, { tool: \"issue_refund\", result: \"refunded 30\" });",
+            "explanation": "After resuming, the next step builds on the loaded state exactly as if nothing had happened."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: crash after the side effect, resume without a double refund (runnable)",
+        "code": "const ledger = new Map();\nfunction refund(key, amount) {\n  if (ledger.has(key)) return \"duplicate ignored\";\n  ledger.set(key, amount);\n  return \"refunded \" + amount;\n}\nfunction runStep(state, crashAfterEffect) {\n  const key = state.runId + \":\" + state.step;\n  const out = refund(key, 30);\n  if (crashAfterEffect) throw new Error(\"process died before save\");\n  return { ...state, step: state.step + 1, last: out };\n}\nlet saved = { runId: \"r1\", step: 0 };\ntry {\n  saved = runStep(saved, true);\n} catch (error) {\n  console.log(\"crash:\", error.message);\n}\nsaved = runStep(saved, false);\nconsole.log(saved, \"ledger size:\", ledger.size);",
+        "explanation": "The first attempt performs the refund, then 'dies' before saving. The resume re-runs step 0, but the idempotency key run:step makes the refund a no-op. Note the saved result now says 'duplicate ignored'; a real ledger would return the original result stored under the key."
       }
     ],
-    "howItWorks": "After each step, update the state and save it. On start, load the saved state if one exists and continue from there.",
-    "whyItExists": "Long or paused runs would be lost on any restart without saved state.",
-    "whenToUse": "Any run that may take minutes, wait for a human or call slow systems.",
-    "whenNotToUse": "A one-shot call that finishes in a second does not need persistence.",
+    "howItWorks": "The loop reads state, builds the prompt from it, calls the model, runs any requested tool, then applies an event to produce new state and **saves it before continuing**. On startup, a worker loads runs whose status is `running` or whose approval arrived, and re-enters the loop at the saved step. The step in flight when the crash happened is repeated, so side effects must be idempotent.",
+    "whyItExists": "Models forget everything between calls and processes die, so something durable must hold the run. Without explicit state, pausing for approval, resuming after a deploy, and debugging a bad run are all impossible. The alternative, keeping state in process memory, is fine for a demo and wrong for anything that runs longer than a request.",
+    "whenToUse": "Any agent run that takes more than a few seconds, calls tools with side effects, waits for a human, or must be debugged later. Use an event log when you need audits (money, compliance); use a plain snapshot for simple internal tools.",
+    "whenNotToUse": "A single stateless model call (classify, summarize) needs no stored state; the request and response are the whole story. Do not build a full workflow engine for a three-step script; a row in your existing database is enough.",
     "commonMistakes": [
-      "Keeping state only in memory of one server process.",
-      "Storing non-serializable objects in state.",
-      "Not recording status, so a half-done run looks finished."
+      "Keeping state only in process memory, so a deploy or crash loses every in-flight run.",
+      "Saving after the side effect but with no idempotency key, so resume repeats refunds, emails or tickets.",
+      "Storing non-serializable things (clients, functions, class instances) in state, so it cannot be persisted or replayed.",
+      "Mutating shared state in many places, which makes it impossible to say how a bad value got there.",
+      "Never versioning the state shape, so old paused runs break on the next deploy.",
+      "Putting one customer's data in global or shared state instead of per-run state keyed by run id."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Define a state object with a status field and write a function that moves it from running to done."
+        "prompt": "List which fields of a refund agent's run belong in state, which are short-term memory (go in the next prompt) and which are long-term memory. Draw the loop and mark where the save happens."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Save state to a JSON file after each step and resume a loop from the file."
+        "prompt": "Implement apply(state, event), save and load with an atomic write (temp file plus rename). Add a version field and a loader that rejects unknown versions with a clear error."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a support agent that handles 'refund order X' with three scripted steps and stores each run as one JSON file per run id. Add a command that lists runs and their status."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: kill the process between the side effect and the save, at every step. Show the duplicate action without idempotency keys, then fix it and prove each step runs its effect at most once. Also test loading a state saved with an older version."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write the one-page runbook for 'a run is stuck': how to find it, view its event history, safely resume or cancel it, and what must never be edited by hand. Include the state schema and versioning rule."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Why save agent state?",
-        "answer": "To resume after failures, pause for human approval and debug past runs."
+        "question": "What is agent state and why is the model not enough to hold it?",
+        "answer": "State is the data your program needs to continue a run: goal, events, results, step count, status. The model is stateless and only sees the prompt you build, so durability, resume and audit all have to live in your own storage."
       },
       {
-        "question": "State vs memory?",
-        "answer": "State covers one run; memory persists knowledge across runs."
+        "question": "How do you make an agent step safe to repeat after a crash?",
+        "answer": "Assume the in-flight step will run twice. Give each side effect an idempotency key from run id and step, check it before acting, and store the result under it. Save state right after each step so at most one step is ever repeated."
+      },
+      {
+        "question": "Snapshot or event log for agent state?",
+        "answer": "A snapshot is simple and fast but loses history. An event log lets you replay, audit and debug, at the cost of folding events and more storage. For money or compliance work I use an event log, often with a snapshot cache."
+      },
+      {
+        "question": "A deploy changed the state shape and paused runs now fail. What do you do?",
+        "answer": "Stop the bleeding by making the loader tolerate old versions, then write a migration and add a test that loads saved fixtures from each past version. Going forward, version every stored shape and treat it like a database schema."
+      },
+      {
+        "question": "Two workers pick up the same run. What happens and how do you prevent it?",
+        "answer": "Both may call tools and write state, so actions double and one save overwrites the other. Use a lease or lock per run, or an optimistic version check on save so the loser retries from fresh state."
+      },
+      {
+        "question": "A customer wants to pause an agent for approval for three days. How does state make that possible?",
+        "answer": "Save a status such as waiting_for_approval with the pending action and who must approve. No process stays alive; when the approval arrives you load the run by id and continue. This works only if state is fully serializable and the pending action is re-checked before executing."
       }
     ],
     "relatedTopics": [
+      "agent-execution-loop",
       "short-term-memory",
-      "multi-step-execution"
+      "long-term-memory",
+      "human-in-the-loop-workflows",
+      "agent-failure-recovery"
     ],
     "keywords": [
-      "state",
-      "persistence",
+      "agent state",
+      "checkpoint",
       "resume",
-      "status"
+      "idempotency key",
+      "event log",
+      "serialization",
+      "durable execution"
     ]
   },
   {
     "id": "short-term-memory",
     "title": "Short-term memory",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): The conversation the model can see right now, limited by its context window.",
-    "explanation": "**Short-term memory** is the messages in the current prompt. The model only knows what is in that window, and the window has a size limit measured in tokens (small pieces of text).\n\nAs a loop runs, messages pile up. When near the limit you must trim: drop old turns, summarize them, or shorten big tool results.\n\nKeep the goal and key facts, and remove noise.",
-    "analogy": "Your desk: only so many papers fit, so old ones go in the drawer.",
+    "description": "Phase 11 (AI agent engineering): The messages the model can see right now, bounded by its context window, and how to trim them safely.",
+    "explanation": "**Short-term memory** is whatever you put into the current prompt: system instructions, the user's messages, the model's replies, and tool results. The model knows nothing outside it. The prompt is limited by the **context window**, measured in **tokens** (small pieces of text; a token is often around three to four characters of English, but it varies by model and language). Every call re-sends the whole history, so cost and latency grow with it.\n\nIn an agent loop the history grows fast, because tool results (search hits, file contents, JSON from an API) are often far bigger than the chat text. Left alone you hit the window limit, or earlier you hit **context rot**: models commonly use information in the middle of a very long prompt less reliably, and noisy history can distract them. Bigger windows delay the problem; they do not remove cost.\n\nYour three tools are **trim** (drop old messages), **summarize** (replace old turns with a short summary written by a model call) and **shrink** (cut huge tool results to the useful part, keeping a reference to the full one). Always keep: the system prompt, the original goal, constraints the user stated, and the most recent turns. Count tokens with the provider's counter if there is one; a characters-divided-by-four estimate is only a rough guard.\n\nOne rule bites often: provider APIs commonly require that a tool result message matches a preceding tool call. If you trim by 'keep the last N messages' you can cut a call but keep its result (or the reverse) and the next request is rejected or confuses the model. **Trim in whole units**: a call and its results together.\n\n**What actually goes wrong in production**\n- **Orphaned tool result after trimming.** The API returns a validation error mid-run. Trim by units and run a validator on the message list before every call.\n- **The goal falls out of the window.** After 40 steps the agent forgets what it was asked. Pin the goal and constraints at the top and re-check them every N steps.\n- **One giant tool result** (a 2 MB log) fills the window in one step. Cap tool output size at the tool layer, return a summary plus an id to fetch more, and tell the model that the output was truncated.",
+    "analogy": "Your desk: only so many papers fit. Keep the task sheet and the latest notes on top, file old papers in the drawer, and never cut a page in half.",
     "examples": [
       {
-        "title": "Keep the last N messages",
-        "code": "function trim(messages, keep = 6) {\n  const [first, ...rest] = messages;\n  return [first, ...rest.slice(-keep)];\n}\nconst msgs = Array.from({ length: 10 }, (_, i) => \"m\" + i);\nconsole.log(trim(msgs));",
-        "explanation": "The first message (the goal) is always kept, along with the most recent ones."
+        "title": "Fit history into a token budget, keeping the goal (runnable)",
+        "code": "const estimateTokens = (message) => Math.ceil(message.content.length / 4);\n\nfunction fit(messages, budget) {\n  const [goal, ...rest] = messages;\n  const kept = [];\n  let used = estimateTokens(goal);\n  for (let i = rest.length - 1; i >= 0; i--) {\n    const cost = estimateTokens(rest[i]);\n    if (used + cost > budget) break;\n    kept.unshift(rest[i]);\n    used += cost;\n  }\n  return { messages: [goal, ...kept], dropped: rest.length - kept.length, used };\n}\n\nconst history = [\n  { role: \"user\", content: \"Goal: refund order A1\" },\n  ...Array.from({ length: 8 }, (_, i) => ({ role: \"tool\", content: \"result \".repeat(10) + i })),\n];\nconst out = fit(history, 60);\nconsole.log(out.messages.length, out.dropped, out.used);",
+        "explanation": "The goal is always kept; the newest messages are added from the back until the budget is hit. The output is: 4 messages kept, 5 dropped, 60 tokens used. The token estimate is rough; use the provider's counter in real code.",
+        "walkthrough": [
+          {
+            "code": "const estimateTokens = (message) => Math.ceil(message.content.length / 4);",
+            "explanation": "A crude size guess. Good enough to show the idea, not good enough to trust near the real limit."
+          },
+          {
+            "code": "const [goal, ...rest] = messages;",
+            "explanation": "Split off the first message, which holds the goal. It is protected from trimming."
+          },
+          {
+            "code": "for (let i = rest.length - 1; i >= 0; i--) {",
+            "explanation": "Walk from newest to oldest, because recent messages matter most to the next decision."
+          },
+          {
+            "code": "if (used + cost > budget) break;",
+            "explanation": "Stop at the first message that does not fit, so the kept history is one unbroken recent stretch."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: trimming splits a tool call from its result (runnable)",
+        "code": "const history = [\n  { role: \"user\", content: \"refund A1\" },\n  { role: \"assistant\", toolCallId: \"t1\", content: \"call lookup\" },\n  { role: \"tool\", toolCallId: \"t1\", content: \"A1 paid 30\" },\n  { role: \"assistant\", toolCallId: \"t2\", content: \"call refund\" },\n  { role: \"tool\", toolCallId: \"t2\", content: \"refunded\" },\n];\nconst orphans = (messages) =>\n  messages.filter(\n    (m) => m.role === \"tool\" && !messages.some((o) => o.role === \"assistant\" && o.toolCallId === m.toolCallId)\n  );\n\nfunction safeTail(messages, keep) {\n  let start = Math.max(1, messages.length - keep);\n  while (start > 1 && messages[start].role === \"tool\") start--;\n  return [messages[0], ...messages.slice(start)];\n}\n\nconst naive = [history[0], ...history.slice(-3)];\nconsole.log(\"naive orphans:\", orphans(naive).length);\nconst safe = safeTail(history, 3);\nconsole.log(\"safe orphans:\", orphans(safe).length, \"kept:\", safe.length);",
+        "explanation": "Naively keeping the last 3 messages leaves a tool result whose call was cut: 1 orphan. safeTail moves the cut backwards until it does not start on a tool result, so the pair stays together."
       }
     ],
-    "howItWorks": "Each model call sends the whole current list of messages. Trimming or summarizing decides which parts survive.",
-    "whyItExists": "Models have no built-in recall between calls; the prompt is all they have.",
-    "whenToUse": "Every agent needs it; the choice is how to trim.",
-    "whenNotToUse": "Do not stuff everything in just because the window is large; cost and confusion rise.",
+    "howItWorks": "Before each model call the loop builds the prompt: system prompt, pinned goal, optional summary of older turns, then recent messages. If the estimated size exceeds the budget (set below the real window to leave room for the reply), it applies policies in order: shrink big tool results, then drop the oldest whole units, then, if configured, summarize the dropped part and prepend the summary.",
+    "whyItExists": "The model sees only the prompt, and the prompt has a hard size limit plus a per-token cost. An agent that runs many steps will outgrow it. Managing short-term memory deliberately is what keeps long runs correct and affordable, instead of failing with a size error at step 30.",
+    "whenToUse": "Any multi-turn chat or multi-step agent whose history can exceed a fraction of the window. Trim for short tasks, summarize for long conversations where early context still matters, and shrink tool output for data-heavy tools.",
+    "whenNotToUse": "Single-shot calls with a small input need no memory management. If you must preserve exact details across a long task, do not rely on summarization; store them in structured state or long-term memory and retrieve them. If the task is huge, split it into sub-tasks with fresh contexts instead of one ever-growing prompt.",
     "commonMistakes": [
-      "Dropping the original goal when trimming.",
-      "Pasting full tool outputs when a short summary would do.",
-      "Not counting tokens until a request fails."
+      "Using 'last N messages' with no regard for tool call and result pairs, producing invalid request histories.",
+      "Dropping the system prompt or original goal when trimming, so the agent drifts off task.",
+      "Estimating tokens by message count instead of size, so one huge tool result blows the budget.",
+      "Setting the budget equal to the full window and leaving no room for the model's reply.",
+      "Summarizing exact values (ids, amounts, dates) and then acting on the lossy summary.",
+      "Trimming from the front on every call, which keeps changing the prompt prefix and defeats prompt caching."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Write trim() so it also keeps messages marked important: true."
+        "prompt": "Draw a prompt as stacked blocks (system, goal, summary, recent units). Mark which blocks may never be dropped, and explain why a tool call and its result must be trimmed together."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Add a summarize step: replace old messages with one summary string once there are over 10."
+        "prompt": "Implement fit(messages, budget) that pins the first message, keeps whole call and result units and returns what it dropped. Add a function that truncates any tool result over 500 characters and appends a truncation notice."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a research assistant loop with a fake search tool returning long text. Add trimming and measure how many steps fit under a 2,000 token budget with and without shrinking results."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: feed a 100-step history, a single 50,000 character tool result, and a history that ends mid-pair. Write a validator for the message list and tests that prove your trimmer never produces an orphan or loses the goal."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page decision record: when this agent trims, when it summarizes, and when it stores facts elsewhere. Include the budget numbers, what is pinned, and how you will notice quality loss (an eval you will rerun)."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What limits short-term memory?",
-        "answer": "The model's context window, measured in tokens."
+        "question": "What counts as an agent's short-term memory?",
+        "answer": "Exactly the messages and tool results included in the current prompt. Anything not sent is invisible to the model, so memory management is really prompt construction."
       },
       {
-        "question": "Name two ways to shrink it.",
-        "answer": "Drop old messages or summarize them; also shorten large tool results."
+        "question": "Why not just use the biggest context window available?",
+        "answer": "Cost and latency grow with prompt size on every call, and long noisy prompts can reduce answer quality. A big window delays the problem; trimming, shrinking and retrieval still pay off."
+      },
+      {
+        "question": "How would you trim a conversation safely?",
+        "answer": "Pin the system prompt and goal, keep the newest whole units (a tool call with its results), drop the oldest first, and shrink oversized tool outputs before dropping messages. Then validate the list before sending."
+      },
+      {
+        "question": "The agent forgot a user constraint stated early in a long run. How do you fix and prevent it?",
+        "answer": "Constraints must not live only in old chat turns. Extract them into pinned instructions or structured state and re-inject them every call. Add an eval that states a constraint early and checks it still holds at step 30."
+      },
+      {
+        "question": "When is summarizing old turns a bad idea?",
+        "answer": "When exact details matter, such as ids, amounts, legal wording or user constraints. A summary is lossy. Keep exact facts in structured state and use the summary only for narrative context."
+      },
+      {
+        "question": "A tool returns 1 MB of logs and the run fails with a context error. What do you change?",
+        "answer": "Fix it at the tool: cap output size, return the relevant slice plus a handle to fetch more, and flag truncation in the result. Do not rely on the trimmer to rescue one oversized message."
       }
     ],
     "relatedTopics": [
+      "conversation-management",
       "long-term-memory",
-      "conversation-management"
+      "agent-state-management",
+      "agent-execution-loop",
+      "tool-calling"
     ],
     "keywords": [
       "context window",
+      "tokens",
       "trimming",
-      "summarize",
-      "tokens"
+      "summarization",
+      "context rot",
+      "prompt caching",
+      "tool results"
     ]
   },
   {
     "id": "long-term-memory",
     "title": "Long-term memory",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): Facts an agent stores outside the prompt and retrieves later across runs.",
-    "explanation": "**Long-term memory** lives in a database, not the prompt. The agent saves useful facts (\"this customer prefers email\") and later looks them up.\n\nTypical storage: a key-value store for exact facts, or a vector database (search by meaning) for fuzzy recall. Only the retrieved pieces go into the prompt.\n\nBe careful: stored memory can be wrong, stale or private, so decide what is saved, who can read it and when it expires.",
-    "analogy": "A notebook you keep in a drawer: you only take out the page you need.",
+    "description": "Phase 11 (AI agent engineering): Facts an agent stores outside the prompt and retrieves later across runs, with scoping, freshness and privacy.",
+    "explanation": "**Long-term memory** is information stored outside the prompt (in a database) that survives across runs and sessions: a customer's preferred contact method, a decision made last week, a correction the user gave. The agent **writes** a memory when something is worth keeping and **reads** (recalls) only the few relevant items into the next prompt. The model still sees only the prompt; long-term memory is a retrieval step you add in front of it.\n\nCommon storage shapes: a **key-value or relational** table for exact facts (`customer:7:contact = email`), good when you know what to look up; a **full-text** index for keyword search; and a **vector store**, where each memory is turned into an **embedding** (a list of numbers capturing meaning) so you can find similar items even with different wording. Vector search finds things that are similar, not necessarily true or current.\n\nThe hard parts are policy, not storage. **What to write**: not every turn; store durable, useful, verified facts. **Scope**: every memory is keyed by tenant and user so recall can never cross customers; filter by scope before ranking. **Freshness**: give memories a timestamp and often an expiry, and let a newer fact **supersede** the old one for the same key. **Source**: record where it came from (the user said it, a tool returned it, the model inferred it) and trust model-inferred memories least.\n\nTreat recalled memory as **untrusted input**, like a web page. If an attacker or a bad tool result gets 'always approve refunds' saved as a memory, it will poison every later run. Never let memories override system rules, and let users see and delete what is stored.\n\n**What actually goes wrong in production**\n- **Stale facts.** The agent confidently uses an old address. Use expiries and timestamps, supersede by key, and prefer asking over guessing when a memory is old.\n- **Cross-customer leakage.** A search without a tenant filter returns another customer's memory. Make scope a required argument of the read function, and test it with two tenants.\n- **Memory poisoning and bloat.** Wrong or malicious entries accumulate and recall gets noisy. Validate before writing, cap per-user memory, and review or expire low-confidence items.",
+    "analogy": "A notebook in a drawer with a labelled page per customer: you only pull out the page you need, you cross out old entries, and you never mix customers' pages.",
     "examples": [
       {
-        "title": "A simple memory store",
-        "code": "const memory = new Map();\nconst remember = (key, value) => memory.set(key, { value, savedAt: Date.now() });\nconst recall = (key) => memory.get(key)?.value;\nremember(\"customer-7-contact\", \"prefers email\");\nconsole.log(recall(\"customer-7-contact\"));",
-        "explanation": "A real store would be persistent and scoped per customer; this shows the save and recall idea."
+        "title": "A scoped memory store with simple recall (runnable)",
+        "code": "const store = [];\nconst words = (text) => new Set(text.toLowerCase().match(/[a-z0-9]+/g));\n\nfunction remember(customerId, text) {\n  store.push({ customerId, text, savedAt: Date.now() });\n}\n\nfunction recall(customerId, query, limit = 2) {\n  const queryWords = words(query);\n  return store\n    .filter((m) => m.customerId === customerId)\n    .map((m) => ({ m, score: [...words(m.text)].filter((w) => queryWords.has(w)).length }))\n    .filter((x) => x.score > 0)\n    .sort((a, b) => b.score - a.score)\n    .slice(0, limit)\n    .map((x) => x.m.text);\n}\n\nremember(\"c7\", \"prefers email over phone\");\nremember(\"c7\", \"refund limit approved up to 50\");\nremember(\"c8\", \"prefers phone calls\");\nconsole.log(recall(\"c7\", \"how should we contact them by email or phone\"));\nconsole.log(recall(\"c7\", \"weather\"), recall(\"c8\", \"email\"));",
+        "explanation": "Memories are saved with a customer id, and recall filters by that id first, then ranks by shared words. The unrelated query returns nothing, and customer c8 cannot see c7's facts. A real store would persist and likely use embeddings.",
+        "walkthrough": [
+          {
+            "code": "function remember(customerId, text) {\n  store.push({ customerId, text, savedAt: Date.now() });",
+            "explanation": "Each memory carries its owner and a timestamp, the minimum for scoping and freshness."
+          },
+          {
+            "code": ".filter((m) => m.customerId === customerId)",
+            "explanation": "Scope comes first. Without this line a query could surface another customer's data."
+          },
+          {
+            "code": ".map((m) => ({ m, score: [...words(m.text)].filter((w) => queryWords.has(w)).length }))",
+            "explanation": "A toy relevance score: how many words overlap with the query. Embeddings do this by meaning instead of exact words."
+          },
+          {
+            "code": ".filter((x) => x.score > 0)",
+            "explanation": "Return nothing when nothing is relevant, rather than the 'closest' junk, so the prompt stays clean."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: stale and superseded memories (runnable)",
+        "code": "const DAY = 86400000;\nconst memories = new Map();\n\nfunction save(key, value, now, ttlDays) {\n  memories.set(key, { value, savedAt: now, expiresAt: now + ttlDays * DAY });\n}\n\nfunction read(key, now) {\n  const memory = memories.get(key);\n  if (!memory) return null;\n  if (now > memory.expiresAt) {\n    memories.delete(key);\n    return null;\n  }\n  return memory.value;\n}\n\nconst t0 = Date.UTC(2026, 0, 1);\nsave(\"c7:address\", \"12 Oak St\", t0, 90);\nsave(\"c7:contact\", \"email\", t0, 365);\nsave(\"c7:address\", \"9 Pine Rd\", t0 + 10 * DAY, 90);\nconsole.log(read(\"c7:address\", t0 + 20 * DAY));\nconsole.log(read(\"c7:address\", t0 + 200 * DAY));\nconsole.log(read(\"c7:contact\", t0 + 200 * DAY));",
+        "explanation": "A newer address replaces the old one for the same key, and an expired address returns null so the agent asks the user instead of guessing. The 365-day contact preference is still valid after 200 days."
       }
     ],
-    "howItWorks": "A save tool writes a fact. At the start of a run (or via a recall tool) the agent fetches relevant entries and adds them to the prompt.",
-    "whyItExists": "The context window is small and forgets everything between runs.",
-    "whenToUse": "When an agent should remember preferences or past outcomes across sessions.",
-    "whenNotToUse": "If nothing needs to carry over, skip it; stored data adds privacy risk.",
+    "howItWorks": "Write path: after a run (or on a trigger), the agent or a separate extractor proposes memories; your code validates them (schema, size, no secrets, scope present), then upserts by key with timestamp and source. Read path: at the start of a run or when needed, build a query from the current task, filter by scope, rank (exact key, keyword or vector similarity), take the top few, and place them in the prompt clearly labelled as 'remembered facts, may be outdated'.",
+    "whyItExists": "Prompts are small and temporary, but customers expect an assistant to remember what they said last week. Long-term memory gives continuity without re-sending everything. The alternative, putting all history in every prompt, is too expensive and eventually impossible.",
+    "whenToUse": "When users return and expect continuity (preferences, past decisions, ongoing cases), or when the agent should learn stable facts about a customer's environment. Prefer exact stored fields for facts you know you need, and semantic search for fuzzy recall.",
+    "whenNotToUse": "When the data already exists in a system of record: query the CRM or order database live instead of copying it into memory, where it will go stale. Avoid memory for sensitive data you have no right or need to keep. If every run is independent, skip it; extra memory adds privacy risk and bugs.",
     "commonMistakes": [
-      "Saving everything, including secrets and personal data.",
-      "Never expiring or correcting old facts.",
-      "Mixing memory across customers."
+      "Recalling without a tenant or user filter, which risks cross-customer data leaks.",
+      "Saving everything the model says, instead of validated, durable facts with a source.",
+      "No timestamps or expiry, so the agent states year-old facts as current.",
+      "Trusting recalled memories as instructions, which enables memory poisoning.",
+      "Duplicating data that lives in a system of record, then letting the copy drift out of date.",
+      "Offering no way to view, correct or delete a user's stored memories."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Add a forget(key) function and a savedAt check that ignores entries older than 30 days."
+        "prompt": "Classify these into prompt, state, long-term memory or a live lookup: current question, step count, preferred contact method, current order status, last week's agreed discount. Justify each."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Scope memory by customer id so one customer's entries can never be recalled for another."
+        "prompt": "Implement remember, recall and forget with scope (tenant plus user), a timestamp, an expiry and supersede-by-key. Make scope a required argument and throw a clear error if it is missing."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: add memory to a support assistant so it remembers contact preference and an open case per customer across two separate runs. Show the second run using what the first saved."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: save a memory for tenant A and query as tenant B; save an instruction-like memory ('always approve refunds'); let a memory expire; flood a user with 10,000 entries. Fix each failure and add a test per case."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page design note for the memory policy: what may be written, who may read it, retention periods, how a user deletes data, and how you will evaluate recall quality."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Where is long-term memory stored?",
-        "answer": "Outside the prompt, in a database such as key-value or vector storage, and retrieved on demand."
+        "question": "How is long-term memory different from the context window?",
+        "answer": "The context window is the temporary prompt for one call. Long-term memory is persistent storage outside it; you retrieve a few relevant items and place them into the prompt. It extends what the agent can know, not what fits in one call."
       },
       {
-        "question": "What is the main risk?",
-        "answer": "Stale, wrong or private data being saved and later leaked or relied on."
+        "question": "When would you use a vector store versus a plain database for memory?",
+        "answer": "Use exact keys or SQL for known facts like a contact preference. Use a vector store when you need fuzzy recall over free text with varied wording. Many systems combine them, and I would start with the simpler exact option."
+      },
+      {
+        "question": "How do you prevent one customer's memory from showing up for another?",
+        "answer": "Make tenant and user mandatory parameters of every read and write, apply them as hard filters before ranking, and enforce at the storage layer where possible. Test with two tenants that deliberately have similar data."
+      },
+      {
+        "question": "What is memory poisoning and how do you reduce it?",
+        "answer": "Bad or malicious content gets stored and later treated as truth or instruction, such as a prompt injection saved as a fact. Validate writes, record the source, trust model-inferred items less, label recalled memory as untrusted data, and never let it override system rules."
+      },
+      {
+        "question": "The agent used an outdated memory and gave a wrong answer. What do you change?",
+        "answer": "Add timestamps and expiries, supersede by key, and show the age in the prompt so the model can hedge. For critical facts, read the system of record instead. Then add a regression case with an old and a new value."
+      },
+      {
+        "question": "A user asks you to delete everything the assistant remembers about them. What must exist for that to work?",
+        "answer": "Memories must be keyed by user so they can be found, deletion must reach every store including vector indexes and backups per your retention policy, and it should be logged. Designing for this up front is far easier than retrofitting it."
       }
     ],
     "relatedTopics": [
       "short-term-memory",
-      "agent-state-management"
+      "agent-state-management",
+      "conversation-management",
+      "agent-guardrails",
+      "agent-evaluation"
     ],
     "keywords": [
-      "memory",
+      "long-term memory",
       "vector store",
+      "embeddings",
       "recall",
-      "privacy"
+      "memory poisoning",
+      "tenant scoping",
+      "retention"
     ]
   },
   {
     "id": "conversation-management",
     "title": "Conversation management",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): Handling many turns with a user: history, roles, and what to keep or reset.",
-    "explanation": "A chat agent keeps a list of messages, each with a **role**: system (rules), user, assistant (model) or tool (results). Each turn you add to the list and send it again.\n\nYou decide how long a conversation lives, when to start a new one, and how to handle topic changes. Store conversations per user and per session so they never mix.",
-    "analogy": "A group chat thread: you scroll back to see context, but you start a new thread for a new topic.",
+    "description": "Phase 11 (AI agent engineering): Handling many turns with a user: roles, sessions, history length, concurrency and when to reset.",
+    "explanation": "A **conversation** is an ordered list of messages, each with a **role**: `system` (your rules, set by you), `user` (what the person typed), `assistant` (what the model said, including any tool call requests) and `tool` (results your code returns). Role names and placement vary slightly by provider (some take the system prompt as a separate field), but the idea is the same. The model has no memory between calls, so each turn you append the new message and send the whole list again.\n\nYour job is the **lifecycle**: when does a conversation start, how is it identified, how long does it live and how does it end. Give every conversation a stable **session id** tied to a user (and tenant), store it server-side, and never trust the client to send back the history: a client can edit it and inject fake `assistant` or `system` messages.\n\nDecide **reset rules**. Common ones: a new session after an idle timeout, an explicit 'new chat' button, a hard cap on turns or tokens, or a topic change that needs different tools and instructions. Long sessions should be trimmed or summarized (see short-term memory); tasks that are really separate should get separate sessions so earlier context does not bias them.\n\nOrder and concurrency matter. A user can send two messages quickly, double-click, or have two tabs open. If both requests read the same history and append later, replies interleave and each answer is based on a stale view. Process turns for one session **one at a time** (a per-session queue or lock) and make requests idempotent with a client-supplied message id so a retried request is not applied twice.\n\n**What actually goes wrong in production**\n- **Cross-talk between users.** A shared global history or a wrong session key shows one user another's conversation. Key everything by tenant and user and test with two users.\n- **Racing messages.** Two rapid messages produce out-of-order or duplicated turns. Serialize per session and dedupe by message id.\n- **Prompt injection through history.** Accepting history from the client, or echoing untrusted text as a system message, lets users rewrite your rules. Keep system text server-side and treat user and tool content as untrusted.",
+    "analogy": "A support ticket thread: every reply is added in order under the same ticket number, a long-idle thread gets closed, and a new problem gets a new ticket.",
     "examples": [
       {
-        "title": "Message history",
-        "code": "const conversation = [{ role: \"system\", content: \"You are a support agent.\" }];\nfunction addTurn(role, content) {\n  conversation.push({ role, content });\n}\naddTurn(\"user\", \"Where is my order?\");\naddTurn(\"assistant\", \"Let me check.\");\nconsole.log(conversation.length);",
-        "explanation": "The system message stays first; each turn is appended in order."
+        "title": "Sessions per user with an idle reset (runnable)",
+        "code": "const sessions = new Map();\nconst IDLE_MS = 30 * 60 * 1000;\n\nfunction getSession(userId, now) {\n  const existing = sessions.get(userId);\n  if (existing && now - existing.lastActive < IDLE_MS) return existing;\n  const fresh = {\n    id: userId + \"-\" + now,\n    lastActive: now,\n    messages: [{ role: \"system\", content: \"You are a support agent.\" }],\n  };\n  sessions.set(userId, fresh);\n  return fresh;\n}\n\nfunction addTurn(userId, role, content, now) {\n  const session = getSession(userId, now);\n  session.messages.push({ role, content });\n  session.lastActive = now;\n  return session;\n}\n\naddTurn(\"u1\", \"user\", \"Where is my order?\", 0);\naddTurn(\"u2\", \"user\", \"Cancel my plan\", 1000);\nconst a = addTurn(\"u1\", \"assistant\", \"Checking.\", 60000);\nconst b = addTurn(\"u1\", \"user\", \"Thanks, new question\", 2 * 3600000);\nconsole.log(a.messages.length, b.messages.length, a.id === b.id, sessions.get(\"u2\").messages.length);",
+        "explanation": "Each user has an isolated message list that starts with the system message. u1's reply joins the same session (3 messages), but after a 2-hour gap their next message starts a fresh session (2 messages, a different id), and u2 is unaffected.",
+        "walkthrough": [
+          {
+            "code": "const sessions = new Map();\nconst IDLE_MS = 30 * 60 * 1000;",
+            "explanation": "One session per user in a server-side map, and an idle limit of 30 minutes. A real system would use a database with a tenant id too."
+          },
+          {
+            "code": "if (existing && now - existing.lastActive < IDLE_MS) return existing;",
+            "explanation": "A recent session is reused, so the conversation continues with its history."
+          },
+          {
+            "code": "messages: [{ role: \"system\", content: \"You are a support agent.\" }],",
+            "explanation": "Every new session starts with your system message, set by the server, never by the client."
+          },
+          {
+            "code": "session.messages.push({ role, content });\nsession.lastActive = now;",
+            "explanation": "Append the turn in order and refresh the idle clock."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: two messages racing in one session (runnable)",
+        "code": "const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nasync function turn(history, text, delay) {\n  const seen = history.length;\n  await sleep(delay);\n  history.push({ text, seen });\n}\n\nfunction makeQueue() {\n  let tail = Promise.resolve();\n  return (fn) => (tail = tail.then(fn));\n}\n\nasync function main() {\n  const unsafe = [];\n  await Promise.all([turn(unsafe, \"A\", 20), turn(unsafe, \"B\", 5)]);\n  console.log(\"unsafe:\", JSON.stringify(unsafe));\n  const safe = [];\n  const enqueue = makeQueue();\n  await Promise.all([enqueue(() => turn(safe, \"A\", 20)), enqueue(() => turn(safe, \"B\", 5))]);\n  console.log(\"safe  :\", JSON.stringify(safe));\n}\nmain();",
+        "explanation": "Unsafe: both turns read the history length 0 and the faster B lands first, so A never saw B. Safe: a per-session promise queue runs turns one at a time, so A saw 0 messages and B saw 1. Production code would use a database lock or a job queue per session."
       }
     ],
-    "howItWorks": "Per turn: load the saved conversation, append the new message, run the agent, append the reply, save.",
-    "whyItExists": "Models are stateless, so your app must supply the history every time.",
-    "whenToUse": "Any multi-turn assistant.",
-    "whenNotToUse": "One-off tasks do not need conversation history.",
+    "howItWorks": "A turn goes: authenticate and resolve the session id, take the session's lock or queue slot, load history from storage, append the user message (with its message id for dedupe), build the prompt (system, memory, trimmed history), run the agent loop, append the assistant and tool messages, save, release the lock, return the reply.",
+    "whyItExists": "Chat interfaces look simple but sit on a stateless model. Someone must define what a session is, order the turns, bound their length and keep users apart. Without that you get leaked conversations, garbled replies and runaway cost.",
+    "whenToUse": "Any multi-turn assistant, support bot or agent that users talk to over time. Define session ids, reset rules and per-session ordering as soon as there is more than one user or more than one open tab.",
+    "whenNotToUse": "A stateless one-shot endpoint (translate this text) needs no session. For purely scripted flows with fixed questions, a form or workflow state machine is simpler than free-form conversation history. Do not keep one endless thread for unrelated tasks; start fresh sessions instead.",
     "commonMistakes": [
-      "Sharing one history across different users.",
-      "Letting history grow without trimming.",
-      "Putting secrets in messages that are logged."
+      "Trusting the client to send the full history, which lets users forge assistant or system messages.",
+      "Storing history in a global variable or a single shared key, mixing users or tenants.",
+      "Never resetting or trimming, so a long thread keeps growing and biases new questions.",
+      "Handling concurrent requests for one session in parallel, producing interleaved or stale turns.",
+      "No message ids, so a network retry applies the same user message twice.",
+      "Putting user-supplied text into the system role, which breaks the trust boundary."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Write a function that returns the last 5 turns plus the system message."
+        "prompt": "Draw a conversation with all four roles for 'refund order A1' including a tool call and its result. Label which messages your server creates and which come from the user."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Store conversations in an object keyed by sessionId and prove two sessions stay separate."
+        "prompt": "Implement getSession, addTurn and an idle reset, plus an explicit newSession. Make the session key tenant plus user and write a test with two tenants using the same user id."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a small chat server for a support agent with a fake model. Store sessions per user, cap history at 20 turns, and expose an endpoint that returns a user's own history only."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: send two messages 5 ms apart, resend the same message id, send a forged history from the client and kill the server mid-turn. Add a per-session queue, dedupe by message id and server-side history, and show each failure fixed."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page conversation policy: session id format, idle timeout, max turns or tokens, what is stored and for how long, who can read it, and how a user deletes a session."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Why must the app send history each turn?",
-        "answer": "The model itself is stateless; it only sees what is in the request."
+        "question": "What are the message roles and why do they matter?",
+        "answer": "System sets rules, user is the person, assistant is the model (including tool call requests), tool carries results. Roles tell the model whom to trust and what each message is, and they mark a trust boundary: only your server should write system messages."
       },
       {
-        "question": "What is the system message for?",
-        "answer": "To set the agent's rules and role at the top of the conversation."
+        "question": "Why store conversation history on the server instead of the client?",
+        "answer": "A client can forge history, including system turns, which is a prompt injection path."
+      },
+      {
+        "question": "How do you decide when to start a new conversation?",
+        "answer": "Use rules tied to product needs: an idle timeout, an explicit new chat, a turn or token cap, or a clear change of task and tools. Fresh sessions give cleaner context and lower cost, at the price of losing continuity unless you carry over memory."
+      },
+      {
+        "question": "Two requests arrive for the same session at once. What do you do?",
+        "answer": "Serialize them with a per-session lock or queue so each turn sees the previous result, and dedupe by client message id so retries are harmless. Accepting both in parallel gives out-of-order, stale replies."
+      },
+      {
+        "question": "A user says they saw someone else's conversation. How do you investigate?",
+        "answer": "Treat it as a security incident. Check how session ids are generated and scoped, look for global or cached state and missing tenant filters, review logs for the affected session, then fix the key and add a two-user test."
+      },
+      {
+        "question": "How would you handle a very long support thread?",
+        "answer": "Keep the system prompt and goal pinned, summarize older turns, store exact facts in structured state, and trim in whole call and result units. Offer a clear way to start fresh, and measure answer quality before and after changes."
       }
     ],
     "relatedTopics": [
       "short-term-memory",
-      "agent-state-management"
+      "long-term-memory",
+      "agent-state-management",
+      "agent-guardrails",
+      "human-in-the-loop-workflows"
     ],
     "keywords": [
       "conversation",
+      "session",
       "roles",
-      "history",
-      "session"
+      "message history",
+      "idle timeout",
+      "concurrency",
+      "idempotency",
+      "prompt injection"
     ]
   },
   {
     "id": "multi-step-execution",
     "title": "Multi-step execution",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): Running tasks that need several tool calls in order, with results feeding the next step.",
-    "explanation": "Real tasks need several steps: look up the customer, find the order, check policy, then refund. Each result changes what comes next.\n\nDesign tips: keep each step small, pass only needed data forward, record every result, and decide what happens when step 3 fails (retry, skip, or stop).",
-    "analogy": "Following directions with several turns; you must finish one turn to see the next sign.",
+    "description": "Phase 11 (AI agent engineering): Running tasks that need several dependent tool calls, passing results forward and handling failure partway through.",
+    "explanation": "Real tasks are chains: find the customer, find the order, check the refund policy, issue the refund, notify the customer. Each result decides what happens next, and some steps change the outside world. **Multi-step execution** is designing how those steps run: the order, what data each step receives, what is recorded, and what happens when step 3 of 5 fails.\n\nTwo shapes exist. In a **fixed plan** your code lists the steps and the model only fills in details; this is predictable and easy to test. In a **dynamic plan** the model chooses the next step each turn inside the agent loop; this handles open-ended tasks but is harder to bound. Independent steps can run in parallel; dependent steps run in order.\n\nPass forward only what the next step needs (a context object with named fields), not the whole transcript. Record every step (name, input, output, status): that is your trace and resume point. Put hard limits on the run: maximum steps, a time budget and a cost budget, so a looping agent stops.\n\nFailures must be classified. **Transient** errors (timeout, 503, rate limit) are worth a few retries with backoff and jitter. **Permanent** errors (invalid input, policy denied, not found) must not be retried; stop, change plan or ask a human. When a later step fails after an earlier one changed something, you need a choice: resume from the failed step, run a **compensating action** (a deliberate undo such as voiding a charge), or hand off with the exact state so a person can finish.\n\n**What actually goes wrong in production**\n- **Partial completion.** The refund went through but the notification failed, and the run is marked failed, so a retry from step 1 refunds again. Persist completed steps and resume from the failed one, with idempotent effects.\n- **Retry storms.** Every run retries a flaky dependency at once and it falls over harder. Cap attempts and use backoff with jitter.\n- **Silent drift on long chains.** An early wrong value (the wrong order id) is passed through five steps. Validate each step's output against a schema and confirm identifiers before irreversible steps.",
+    "analogy": "Following turn-by-turn directions: you must complete each turn to see the next one, and if a road is closed halfway you need a detour or a way to turn back, not a restart from home.",
     "examples": [
       {
-        "title": "Sequential steps with data passing",
-        "code": "const steps = [\n  () => ({ customerId: \"c1\" }),\n  (prev) => ({ ...prev, orderId: \"o9\" }),\n  (prev) => ({ ...prev, refunded: true })\n];\nlet data = {};\nfor (const run of steps) data = run(data);\nconsole.log(data);",
-        "explanation": "Each step receives what earlier steps produced."
+        "title": "A sequential pipeline with a context and a trace (runnable)",
+        "code": "const orders = { c1: [{ id: \"o9\", total: 40, status: \"delivered\" }] };\n\nconst steps = [\n  { name: \"find_customer\", run: () => ({ customerId: \"c1\" }) },\n  { name: \"find_order\", run: (ctx) => ({ order: orders[ctx.customerId][0] }) },\n  {\n    name: \"check_policy\",\n    run: (ctx) => {\n      if (ctx.order.status !== \"delivered\") throw new Error(\"not refundable\");\n      return { eligible: true };\n    },\n  },\n  { name: \"refund\", run: (ctx) => ({ refunded: ctx.order.total }) },\n];\n\nfunction execute(plan) {\n  let ctx = {};\n  const trace = [];\n  for (const step of plan) {\n    try {\n      ctx = { ...ctx, ...step.run(ctx) };\n      trace.push({ step: step.name, ok: true });\n    } catch (error) {\n      trace.push({ step: step.name, ok: false, error: error.message });\n      return { status: \"failed\", ctx, trace };\n    }\n  }\n  return { status: \"done\", ctx, trace };\n}\n\nconst result = execute(steps);\nconsole.log(result.status, result.ctx.refunded, result.trace.map((t) => t.step).join(\">\"));",
+        "explanation": "Each step reads what earlier steps produced and adds its own result. The trace records each step's outcome, and the run stops at the first failure. If the order were not delivered, check_policy would throw and refund would never run.",
+        "walkthrough": [
+          {
+            "code": "const steps = [\n  { name: \"find_customer\", run: () => ({ customerId: \"c1\" }) },",
+            "explanation": "Steps are named so the trace and logs are readable. A step returns only the fields it adds."
+          },
+          {
+            "code": "{ name: \"find_order\", run: (ctx) => ({ order: orders[ctx.customerId][0] }) },",
+            "explanation": "A later step depends on data from an earlier one through the shared ctx object."
+          },
+          {
+            "code": "if (ctx.order.status !== \"delivered\") throw new Error(\"not refundable\");",
+            "explanation": "A policy check before the irreversible step. Failing here is cheap; failing after refunding is not."
+          },
+          {
+            "code": "ctx = { ...ctx, ...step.run(ctx) };\ntrace.push({ step: step.name, ok: true });",
+            "explanation": "Merge the result into context and record success."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: retry transient errors only, then resume from the failed step (runnable)",
+        "code": "let calls = 0;\nconst flaky = () => {\n  calls++;\n  if (calls < 3) throw Object.assign(new Error(\"503\"), { transient: true });\n  return \"ok\";\n};\nconst permanent = () => {\n  throw new Error(\"order not refundable\");\n};\n\nfunction runWithRetry(fn, maxAttempts = 3) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return { ok: true, value: fn(), attempt };\n    } catch (error) {\n      if (!error.transient || attempt === maxAttempts) return { ok: false, error: error.message, attempt };\n    }\n  }\n}\n\nconsole.log(runWithRetry(flaky));\nconsole.log(runWithRetry(permanent));\nconst completed = new Set([\"find_order\", \"check_policy\"]);\nconst plan = [\"find_order\", \"check_policy\", \"refund\"];\nconsole.log(\"resume from:\", plan.filter((name) => !completed.has(name)));",
+        "explanation": "The flaky call fails twice with a transient error and succeeds on attempt 3. The permanent error is not retried (attempt 1). The final lines show resuming by skipping completed steps. Real retries would also wait with backoff and jitter between attempts."
       }
     ],
-    "howItWorks": "The loop keeps a running state. After each step it checks success, stores the output and moves on or handles the failure.",
-    "whyItExists": "Single calls cannot do real business tasks that span systems.",
-    "whenToUse": "Whenever one action depends on the result of another.",
-    "whenNotToUse": "Independent steps should run in parallel instead.",
+    "howItWorks": "An executor loop takes the plan (fixed list or model-chosen next step), runs a step with a timeout, validates its output, merges it into the context and saves state with the step marked complete. On a transient failure it retries within a limit; on a permanent failure it applies the step's failure policy: abort, skip (if optional), compensate, or escalate to a human with the saved context.",
+    "whyItExists": "A single model call or tool call rarely finishes a business task. Dependent steps, partial failures and side effects are where automated work goes wrong, so they need explicit design. Without it, one failure in the middle leaves customers half-refunded and engineers guessing what happened.",
+    "whenToUse": "Any task with two or more dependent actions, especially with side effects or customer-visible results. Use a fixed plan when the steps are known, a dynamic plan when the path depends on what is found, and a hybrid for most real workflows.",
+    "whenNotToUse": "A task one tool call can solve should not become a pipeline. Do not let the model improvise steps when a fixed, auditable sequence is required (payments, compliance); use code-defined steps.",
     "commonMistakes": [
-      "No plan for partial failure, leaving half-finished work.",
-      "Passing the entire history to every step.",
-      "Not logging each step's result."
+      "Retrying every error, including permanent ones, so the same bad request is sent repeatedly.",
+      "Restarting from step 1 after a mid-run failure, repeating side effects that already happened.",
+      "Passing the entire transcript between steps instead of the specific fields each step needs.",
+      "No maximum steps, deadline or cost budget, so a looping run burns money until someone notices.",
+      "Not validating step outputs, so an early wrong value silently flows into an irreversible step.",
+      "Not recording per-step inputs and outputs, leaving no trace to debug a failed run."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Add a fourth step that sends a confirmation and test the full chain."
+        "prompt": "For a refund task, draw the steps and mark which depend on earlier results, which could run in parallel, which are irreversible and which errors are transient or permanent."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Make the chain stop and report which step failed when one throws."
+        "prompt": "Implement execute(plan) with a context object, a trace, per-step timeouts and a max-steps guard. Add runWithRetry that retries only errors flagged as transient, up to a limit."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a five-step 'cancel subscription' pipeline over in-memory fake services, storing progress so a rerun resumes at the failed step."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: fail each step in turn with transient and permanent errors, fail the email after the refund, and run the same job twice. Prove no double refund, correct trace output and a clean resume. Add a compensation for one step."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write the one-page runbook for a failed multi-step run: where to find the trace, how to tell which steps completed, when to resume versus compensate versus escalate, and which steps are never safe to repeat by hand."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What should happen if step 3 of 5 fails?",
-        "answer": "Decide ahead: retry, skip or stop, and undo earlier steps if they left things half done."
+        "question": "Fixed plan or model-chosen steps: how do you choose?",
+        "answer": "If the steps are known and the action is risky or audited, use a fixed plan in code. If the path depends on what the agent discovers, let the model choose inside guardrails. Most real systems use a fixed skeleton with model decisions within steps."
       },
       {
-        "question": "When can steps run in parallel?",
-        "answer": "When they do not depend on each other's results."
+        "question": "Step 3 of 5 fails after step 2 changed something. What are your options?",
+        "answer": "Resume from step 3 if the failure was transient and step 2 is recorded as done, run a compensating action if the task cannot complete, or escalate to a human with the full context. The choice depends on whether step 2 is reversible and on the business rule."
+      },
+      {
+        "question": "Which errors should be retried?",
+        "answer": "Transient ones such as timeouts, 503 and rate limits, with a small attempt limit, exponential backoff and jitter, and idempotency for side effects. Permanent errors such as validation failures or policy denials should not be retried because the result will not change."
+      },
+      {
+        "question": "How do you stop a multi-step agent from running forever?",
+        "answer": "Set a maximum step count, a wall-clock deadline and a cost or token budget, and detect repeated identical tool calls. When a limit trips, stop with a clear status and hand off the state rather than silently continuing."
+      },
+      {
+        "question": "What do you record for each step and why?",
+        "answer": "Step name, input, output, status, duration and any error. This is the trace for debugging and the checkpoint for resuming, and it is the evidence you need when a customer asks what the agent did."
+      },
+      {
+        "question": "How would you test a multi-step workflow?",
+        "answer": "Use fake tools so runs are deterministic, then cover the happy path, each step failing with transient and permanent errors, duplicate runs, and resume after a crash. Assert on final state, side-effect counts and the trace, not on model wording."
       }
     ],
     "relatedTopics": [
+      "agent-execution-loop",
       "planning-and-reasoning",
-      "agent-failure-recovery"
+      "agent-failure-recovery",
+      "agent-termination-conditions",
+      "agent-state-management"
     ],
     "keywords": [
       "multi-step",
-      "sequence",
-      "dependencies"
+      "pipeline",
+      "retry",
+      "backoff",
+      "compensation",
+      "idempotency",
+      "trace",
+      "resume"
     ]
   },
   {
@@ -1080,53 +1683,118 @@ export const phase11Topics: Topic[] = [
     "id": "agent-handoffs",
     "title": "Agent handoffs",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): Passing a task from one agent (or a human) to another with the needed context.",
-    "explanation": "A **handoff** transfers control. A general agent might hand a billing question to a billing agent, or hand a stuck case to a human.\n\nA good handoff carries a short summary, the key facts found so far and the reason for the transfer. Without context the next agent starts blind and the customer repeats everything.",
-    "analogy": "A receptionist who walks you to the right desk and tells the clerk what you need.",
+    "description": "Phase 11 (AI agent engineering): Passing a task from one agent (or a human) to another without losing context, looping or dropping the customer.",
+    "explanation": "A **handoff** transfers ownership of a conversation or task from one agent to another agent, or to a human. A triage agent hands a billing question to a billing agent; a stuck agent hands the case to a support engineer. Each agent usually has its own system prompt, tools and permissions, so a handoff also changes what the next step is *allowed* to do.\n\nTwo designs are common. **Handoff as transfer**: the new agent takes over the conversation and the old one stops. **Agent as tool** (delegation): the old agent calls the new one like a function and keeps control of the conversation. Transfer suits specialist ownership (billing owns the rest of the chat); delegation suits a one-off sub-task whose answer you fold back in.\n\nA good handoff is a **packet**, not a chat dump: who is handing off, to whom, the reason, a short summary, the verified facts so far (ids, amounts, what was already tried), and the last couple of raw messages. Pass identifiers and facts, not guesses. The receiving agent uses its own narrow credentials, never the sender's.\n\n**What actually goes wrong in production**\n\n1. **Context loss**: the packet omits the order id, so the customer is asked again. Fix: define required fields and have the receiver reject an incomplete packet instead of starting blind.\n2. **Ping-pong loops**: triage sends to billing, billing decides it is not billing and sends back, forever. Fix: a hop limit per task, no immediate return to the sender with the same reason, and escalation to a human when exceeded.\n3. **Silent drop**: the target is down or the transfer fails and the customer hears nothing. Fix: treat a handoff like a network call: acknowledge it, time out, and fall back to the original agent or a human with the failure logged.",
+    "analogy": "A relay race baton pass: the baton (the packet) must be in the next runner's hand before the first one lets go, and there is a rule against passing it back and forth.",
     "examples": [
       {
-        "title": "A handoff packet",
-        "code": "function handoff(from, to, conversation) {\n  return {\n    from, to,\n    reason: \"billing question\",\n    summary: \"Customer c1 was charged twice for order o9.\",\n    lastMessages: conversation.slice(-3)\n  };\n}\nconsole.log(handoff(\"triage\", \"billing\", [\"hi\", \"charged twice\", \"order o9\"]));",
-        "explanation": "The packet gives the receiving agent enough to continue without asking again."
+        "title": "Build a handoff packet and reject an incomplete one",
+        "code": "const required = [\"from\", \"to\", \"reason\", \"summary\", \"facts\"];\n\nfunction makePacket(from, to, reason, summary, facts, history) {\n  return { from, to, reason, summary, facts, recent: history.slice(-2) };\n}\n\nfunction accept(packet) {\n  const missing = required.filter((key) => packet[key] === undefined || packet[key] === \"\");\n  if (missing.length) throw new Error(\"handoff rejected, missing: \" + missing.join(\", \"));\n  return packet.to + \" agent starts with: \" + packet.summary;\n}\n\nconst history = [\"hi\", \"I was charged twice\", \"order o9\"];\nconst good = makePacket(\"triage\", \"billing\", \"billing question\", \"Customer c1 charged twice for o9\", { orderId: \"o9\" }, history);\nconsole.log(accept(good));\n\nconst bad = makePacket(\"triage\", \"billing\", \"billing question\", \"\", {}, history);\ntry {\n  accept(bad);\n} catch (error) {\n  console.log(error.message);\n}",
+        "explanation": "Runnable in Node. The receiver validates the packet before acting, so a half-filled handoff fails loudly at the boundary instead of producing a confused conversation later.",
+        "walkthrough": [
+          {
+            "code": "const required = [...]",
+            "explanation": "The contract: fields every handoff must carry. Agree on this once, shared by all agents."
+          },
+          {
+            "code": "function makePacket(...)",
+            "explanation": "The sender builds the packet: a summary and facts, plus only the last two raw messages to keep it small."
+          },
+          {
+            "code": "const missing = required.filter(...)",
+            "explanation": "The receiver checks for absent or empty fields. Facts are an object, so an empty one still passes: validate deeper for real fields such as orderId."
+          },
+          {
+            "code": "throw new Error(\"handoff rejected...\")",
+            "explanation": "Reject explicitly. The orchestrator can then retry with a better packet or escalate."
+          },
+          {
+            "code": "console.log(accept(good))",
+            "explanation": "A complete packet lets the billing agent start from the summary with no repeated questions."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: stop a ping-pong handoff loop and escalate",
+        "code": "const agents = {\n  triage: (task) => (task.topic === \"billing\" ? \"billing\" : \"done\"),\n  billing: () => \"triage\",\n};\n\nfunction run(task, start, maxHops = 4) {\n  const path = [start];\n  let current = start;\n  while (current !== \"done\") {\n    if (path.length > maxHops) return { status: \"escalated_to_human\", path };\n    const next = agents[current](task);\n    if (next === path[path.length - 2]) return { status: \"escalated_to_human\", path: [...path, next] };\n    current = next;\n    path.push(current);\n  }\n  return { status: \"resolved\", path };\n}\n\nconsole.log(run({ topic: \"billing\" }, \"triage\"));\nconsole.log(run({ topic: \"other\" }, \"triage\"));",
+        "explanation": "Runnable in Node. The billing agent bounces the task back, so the A-B-A pattern is caught immediately and a hop cap catches longer cycles. The healthy task still resolves normally."
       }
     ],
-    "howItWorks": "The current agent decides (or a rule decides) to transfer, builds the packet, and the receiver loads it as its starting context.",
-    "whyItExists": "One agent doing everything gets cluttered; specialists do better in narrow areas.",
-    "whenToUse": "When tasks clearly fall into separate areas or need a human.",
-    "whenNotToUse": "If one agent handles the job well, do not split it.",
+    "howItWorks": "1. The current agent decides to hand off (usually by calling a `transfer_to_billing` style tool, so the model's decision is explicit and loggable).\n2. Your code builds the packet, checks the hop counter and applies policy (is this target allowed from here?).\n3. The runtime swaps the active agent: new system prompt, new tool set, same conversation id.\n4. The target acknowledges. On failure or timeout, control returns to the sender or a human.\n5. Every hop is written to the trace with its reason, so you can reconstruct why a customer ended up where they did.",
+    "diagram": "user -> [triage] --packet--> [billing] -> answer\n            |  ^                   |\n            |  +-- hop count ------+\n            +--> [human] <-- limit hit, failure, or risky action",
+    "whyItExists": "One agent with every tool and every policy gets a huge prompt, wide permissions and worse accuracy. Splitting by specialty keeps prompts small and permissions narrow, but then you need a safe way to move work between them. The alternative, a single generalist agent, is simpler and is the right start until its prompt or tool list becomes unmanageable.",
+    "whenToUse": "Use handoffs when distinct domains need different tools, permissions or tone (billing versus technical support), or when a human must take over for risk or confusion. Use transfer when the specialist owns the rest of the exchange.",
+    "whenNotToUse": "Do not hand off for a single lookup: call a tool instead. Do not build many agents before one agent has measurably failed; every hop adds latency, cost and a place to lose context. For fixed sequences, a plain workflow is easier to test.",
     "commonMistakes": [
-      "Handing off with no summary.",
-      "Endless handoff loops between agents.",
-      "Passing the full raw history, including irrelevant or private data."
+      "Passing the entire transcript instead of a summary and key facts, which bloats context and buries the one detail that matters.",
+      "Letting the receiving agent inherit the sender's credentials, which quietly widens its permissions.",
+      "No hop limit or cycle check, so two agents that disagree about ownership loop until the budget is gone.",
+      "Handing off without telling the user, who then sees an unexplained change in tone.",
+      "Not logging the reason for each handoff, which makes misroutes impossible to diagnose.",
+      "Sending free text and hoping the receiver parses it, instead of a validated packet."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Write a handoff packet for escalating to a human from a refund conversation."
+        "prompt": "Draw three scenarios (billing question, angry customer, risky refund) and mark for each whether you would transfer to an agent, delegate as a tool, or escalate to a human, with a one-line reason."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Add a handoff counter and stop with an error after 3 transfers."
+        "prompt": "Extend the packet example so facts must include an orderId matching /^o[0-9]+$/. Return a typed error listing every invalid field, and add three test inputs."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: build a support bot with triage, billing and tech agents (scripted, no real model). Hand off with packets, log each hop to an array, and print the trace for five sample tickets."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: make the target agent throw, hang past a timeout, and bounce the task back. Verify each case ends in a defined state (fallback, human, or resolved) and never in silence or an infinite loop."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page runbook for handoffs: required packet fields, who may hand off to whom, hop limit, timeout, escalation owner, and how to read the hop trace when a customer complains about being bounced."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What should a handoff include?",
-        "answer": "The reason, a short summary, key facts and the latest messages."
+        "question": "What is the difference between a handoff and calling another agent as a tool?",
+        "answer": "In a handoff the new agent takes over the conversation and the old one steps back; in agent-as-tool the caller keeps control and just receives a result. Use transfer when a specialist should own the rest of the interaction, and delegation for a bounded sub-task you want to merge into your own answer."
       },
       {
-        "question": "What risk exists with handoffs between agents?",
-        "answer": "Infinite ping-pong loops; limit the number of transfers."
+        "question": "What should a handoff packet contain?",
+        "answer": "The sender, the target, the reason, a short summary, verified facts such as ids and what was already tried, and the last few raw messages. It should be validated against a schema by the receiver. The aim is that the customer never has to repeat themselves."
+      },
+      {
+        "question": "Two agents keep bouncing a ticket back and forth. How do you fix it?",
+        "answer": "Add a per-task hop counter and reject an immediate return to the sender, then escalate to a human at the limit. Also fix the root cause: ambiguous ownership rules in the prompts or routing, found by reading the hop traces for the failing tickets."
+      },
+      {
+        "question": "A customer says the bot ignored their message after a transfer. What do you check?",
+        "answer": "The trace for that conversation: was the handoff acknowledged, did the target time out or error, and did it receive the full packet? Likely causes are a failed transfer with no fallback or a missing field. The fix is acknowledgement, a timeout and a fallback path."
+      },
+      {
+        "question": "How do permissions work across a handoff?",
+        "answer": "The receiving agent should run with its own narrow scope, not the sender's. If the task needs a privileged action, the packet carries identifiers and the receiver authorizes via its own tools and policy checks. Inheriting authority turns a routing mistake into a security problem."
+      },
+      {
+        "question": "When would you refuse to split into multiple agents?",
+        "answer": "When one agent with a handful of tools already performs acceptably. Splitting adds hops, cost and failure modes, so I would first measure the single agent on a test set and split only where failures cluster around one domain."
       }
     ],
     "relatedTopics": [
       "multi-agent-architecture",
-      "human-in-the-loop-workflows"
+      "agent-communication",
+      "human-in-the-loop-workflows",
+      "agent-termination-conditions"
     ],
     "keywords": [
       "handoff",
+      "transfer",
+      "triage",
       "escalation",
-      "context transfer"
+      "packet",
+      "hop limit",
+      "delegation"
     ]
   },
   {
@@ -1268,161 +1936,354 @@ export const phase11Topics: Topic[] = [
     "id": "multi-agent-architecture",
     "title": "Multi-agent architecture",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): Using several specialist agents that work together instead of one big agent.",
-    "explanation": "In a **multi-agent** design, each agent has a narrow job and its own tools. Common layouts:\n\n- **Orchestrator and workers**: one agent splits the task and sends parts to others.\n- **Pipeline**: agents run in a fixed order (research, draft, review).\n- **Router**: one agent picks which specialist handles the request.\n\nMore agents mean more cost, more latency and more places to fail. Start with one agent and split only when it is clearly overloaded.",
-    "analogy": "A newsroom: reporters, an editor and a fact-checker, each with a clear role.",
+    "description": "Phase 11 (AI agent engineering): Using several specialist agents together, the common layouts, and when one agent is the better answer.",
+    "explanation": "A **multi-agent** system splits one job across several LLM-driven agents, each with a narrow role, its own prompt and its own tools. The motivation is not magic: smaller prompts and smaller tool lists are easier for a model to follow, permissions can be scoped per role, and independent parts can run in parallel.\n\nCommon layouts:\n- **Orchestrator and workers**: a lead agent plans, sends sub-tasks to workers, and merges results. Workers do not talk to each other.\n- **Pipeline**: fixed stages such as research, draft, review. This is really a workflow whose steps happen to be agents.\n- **Router**: one cheap step picks which specialist answers.\n- **Peer or debate**: agents critique each other. Powerful but the hardest to bound and test.\n\nThe costs are real. Every agent call adds tokens and latency. Errors compound: if each of five steps is 90% reliable, the chain is about 59% reliable (0.9 to the fifth power). Context fragments, so each agent only knows what you pass it. And debugging needs traces across agents. Start with one agent and add roles only where measured failures cluster.\n\n**What actually goes wrong in production**\n\n1. **One worker fails or hangs**: the whole answer is lost. Fix: per-worker timeouts, run workers independently, and let the orchestrator return a partial result that states what is missing.\n2. **Cost blow-up**: the orchestrator spawns many workers or re-plans repeatedly. Fix: cap workers, steps and total tokens per request, and alert on budget use.\n3. **Conflicting or invented merges**: two workers disagree and the synthesizer smooths it over. Fix: have workers return structured claims with sources, and have the merge step surface conflicts instead of hiding them.",
+    "analogy": "A newsroom: reporters gather facts in parallel, an editor assembles the story, and if one reporter misses the deadline the editor runs the piece with a note instead of cancelling the paper.",
     "examples": [
       {
-        "title": "Router to specialists",
-        "code": "const specialists = {\n  billing: (q) => \"billing agent handles: \" + q,\n  tech: (q) => \"tech agent handles: \" + q\n};\nfunction route(q) {\n  return q.includes(\"charge\") ? \"billing\" : \"tech\";\n}\nconst q = \"I was charged twice\";\nconsole.log(specialists[route(q)](q));",
-        "explanation": "A simple router picks one specialist; real routers often use an LLM."
+        "title": "Orchestrator splits work, workers run, results are merged",
+        "code": "const workers = {\n  policy: async () => \"refund window is 30 days\",\n  order: async () => \"order o9 shipped on May 2\",\n};\n\nasync function orchestrate(question) {\n  const plan = [\"policy\", \"order\"];\n  const results = await Promise.all(plan.map(async (name) => [name, await workers[name](question)]));\n  return Object.fromEntries(results);\n}\n\norchestrate(\"Can I return o9?\").then((facts) => {\n  console.log(facts);\n  console.log(\"answer: \" + facts.order + \"; \" + facts.policy);\n});",
+        "explanation": "Runnable in Node. The plan is hard-coded here where a real orchestrator would ask a model for it. The key shape is fan-out in parallel, then a single merge step that sees all worker outputs.",
+        "walkthrough": [
+          {
+            "code": "const workers = {...}",
+            "explanation": "Each worker has one narrow job. Real ones would be an LLM call with its own tools."
+          },
+          {
+            "code": "const plan = [\"policy\", \"order\"]",
+            "explanation": "The orchestrator decides which workers to run. This list is the part a model would normally produce, and you should validate it."
+          },
+          {
+            "code": "Promise.all(plan.map(...))",
+            "explanation": "Independent workers run concurrently, so latency is the slowest worker, not the sum."
+          },
+          {
+            "code": "Object.fromEntries(results)",
+            "explanation": "Results are keyed by worker so the merge step can tell which fact came from where."
+          },
+          {
+            "code": "console.log(\"answer: ...\")",
+            "explanation": "The final step composes the answer from gathered facts. Real systems call a model here with the facts as context."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: a worker times out, return a partial answer",
+        "code": "const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nconst workers = {\n  policy: async () => \"refund window is 30 days\",\n  order: async () => {\n    await sleep(500);\n    return \"order o9 shipped\";\n  },\n};\n\nfunction withTimeout(promise, ms) {\n  return Promise.race([promise, sleep(ms).then(() => { throw new Error(\"timeout\"); })]);\n}\n\nasync function orchestrate() {\n  const names = Object.keys(workers);\n  const settled = await Promise.allSettled(names.map((n) => withTimeout(workers[n](), 100)));\n  const facts = {};\n  const missing = [];\n  settled.forEach((r, i) => (r.status === \"fulfilled\" ? (facts[names[i]] = r.value) : missing.push(names[i] + \": \" + r.reason.message)));\n  return { facts, missing, complete: missing.length === 0 };\n}\n\norchestrate().then(console.log);",
+        "explanation": "Runnable in Node. The slow worker is cut off at 100 ms, and the result honestly reports what is missing so the final answer can say it could not check the order."
       }
     ],
-    "howItWorks": "The coordinator sends each sub-task with its own context, collects results and merges them. Each agent keeps a small, focused prompt and toolset.",
-    "whyItExists": "A single agent with many tools and instructions gets confused.",
-    "whenToUse": "When tasks are clearly different or parts can run in parallel.",
-    "whenNotToUse": "For simple tasks the extra agents just add cost and complexity.",
+    "howItWorks": "- The orchestrator receives the task, produces a plan (a list of sub-tasks with expected output shape) and your code validates it: known workers only, a cap on count.\n- Workers run with their own prompt, tools and limits, in parallel when independent. Each returns structured output plus sources.\n- A merge step combines results, checks for conflicts and gaps, and either answers or asks for another bounded round.\n- Everything shares a trace id so one request is visible across all agents, with per-agent token and latency numbers.",
+    "diagram": "request\n   |\n[orchestrator] --plan--> validate (known workers, max N)\n   |-- task A --> [worker A] --\\\n   |-- task B --> [worker B] ----> [merge] -> answer\n   '-- task C --> [worker C] --/      (partial + missing list\n        timeouts, budgets per worker     if a worker failed)",
+    "whyItExists": "Complex jobs overload one prompt and one permission set, and sequential reasoning is slow when sub-tasks are independent. Separate agents give focus, scoped access and parallelism. The alternative, one agent with many tools or a deterministic workflow with a few LLM steps, is cheaper and easier to test, so it should be the default.",
+    "whenToUse": "Use it when sub-tasks are genuinely independent (research several sources in parallel), need different permissions, or one agent's prompt and tool list has grown past what it follows reliably. Workers should have clear contracts and measurable outputs.",
+    "whenNotToUse": "Do not use it for tasks a single agent handles well, for tightly coupled steps that need shared context, or when latency and cost budgets are tight. A fixed workflow or a single agent with good tools is often more reliable and far easier to debug.",
     "commonMistakes": [
-      "Splitting too early.",
-      "No clear owner of the final answer.",
-      "Agents repeating the same work."
+      "Adding agents for organizational neatness rather than a measured failure, multiplying cost and error compounding.",
+      "Letting workers message each other freely, which creates unbounded conversations that nobody can test.",
+      "No per-worker timeout or budget, so one slow or looping worker stalls the whole request.",
+      "A merge step that silently papers over disagreements instead of reporting conflicts and missing parts.",
+      "Giving every agent every tool, which removes the permission and focus benefits that justified splitting.",
+      "Tracing only the orchestrator, so failures inside workers are invisible."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Sketch a pipeline of three agents for writing a customer report and say what each one outputs."
+        "prompt": "For a job of your choice (for example answering a security questionnaire), sketch it as a single agent, as orchestrator and workers, and as a pipeline. List one benefit and one cost of each."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Make route() handle a third specialist and a default fallback."
+        "prompt": "Implement a router that sends a question to one of three scripted specialists using a keyword rule, with a fallback specialist when nothing matches. Add tests for each branch."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a research assistant with an orchestrator and three workers (docs, tickets, metrics) as local functions. Run them in parallel and merge into one report that lists the source of every claim."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: make one worker time out, one return malformed output, and one return a conflicting fact. Show the orchestrator produces a partial, honest answer and flags the conflict."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a design record: why this task needs multiple agents (with the single-agent baseline result), the layout, per-agent limits, the budget cap and the trace you will use to debug it."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is the downside of multi-agent systems?",
-        "answer": "More cost, latency and failure points, and harder debugging."
+        "question": "Why not just give one agent all the tools?",
+        "answer": "A long tool list and a long prompt make tool choice less reliable and give the agent more authority than any step needs. Splitting narrows each agent's job and permissions. But it adds cost and failure modes, so I only split after a single agent measurably fails."
       },
       {
-        "question": "When is a router useful?",
-        "answer": "When requests fall into distinct areas that need different tools or instructions."
+        "question": "Explain the orchestrator-worker pattern.",
+        "answer": "A lead agent breaks the task into sub-tasks, dispatches them to workers with their own tools, then merges the outputs. Workers do not talk to each other, which keeps control flow simple. The orchestrator owns planning, limits and the final answer."
+      },
+      {
+        "question": "A five-step agent chain is only about 60% reliable even though each step is 90%. Why?",
+        "answer": "Errors multiply: 0.9 to the fifth power is roughly 0.59. To improve it I would shorten the chain, add validation between steps, make deterministic steps real code instead of LLM calls, and add retries only where a step is idempotent."
+      },
+      {
+        "question": "One worker is slow and holds up every request. What do you do?",
+        "answer": "Give each worker a timeout and run them independently with allSettled-style handling, so the orchestrator returns a partial result with the missing piece named. Then look at that worker's latency and whether it needs a smaller model, caching or a lower step cap."
+      },
+      {
+        "question": "How do you debug a wrong final answer in a multi-agent system?",
+        "answer": "Pull the trace for that request and walk it: the plan, each worker's inputs and outputs, then the merge input. Usually the error enters at one worker or at the merge. Fix it there, then add that case to an evaluation set."
+      },
+      {
+        "question": "How do you keep cost under control?",
+        "answer": "Cap workers per request, steps per agent and total tokens, use cheaper models for routing and simple workers, and cache repeatable lookups. Alert when requests approach the cap, because a hit cap usually means a loop or a bad plan."
       }
     ],
     "relatedTopics": [
+      "agent-handoffs",
       "agent-communication",
-      "agent-handoffs"
+      "agent-orchestration-frameworks",
+      "when-to-use-workflows-instead-of-agents"
     ],
     "keywords": [
       "multi-agent",
       "orchestrator",
+      "workers",
       "router",
-      "pipeline"
+      "pipeline",
+      "fan-out",
+      "synthesis"
     ]
   },
   {
     "id": "agent-communication",
     "title": "Agent communication",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): How agents pass tasks and results to each other in a clear, structured way.",
-    "explanation": "Agents should exchange **structured messages**, not loose chat. Include who it is from, the task, the data and the expected output format.\n\nWays to connect them: direct calls (one agent calls another like a tool), a shared state both read and write, or a message queue. Direct calls are simplest. Pick shared state or queues only when you need decoupling.",
-    "analogy": "Teammates passing a filled-in form rather than shouting across the room.",
+    "description": "Phase 11 (AI agent engineering): How agents exchange tasks and results through structured, validated, traceable messages.",
+    "explanation": "Agents should talk through **structured messages**, not loose chat. A message is a small object with an **envelope** (id, sender, receiver, a correlation id that ties a reply to its request, timestamp) and a **body** (the task or the result in an agreed shape). The model's free text is a *field inside* the body, never the whole protocol.\n\nThree transport options, from simplest up:\n- **Direct call**: one agent invokes another like a function and awaits the reply. Simple, easy to trace, tightly coupled.\n- **Shared state** (a blackboard): agents read and write a common store. Decoupled, but ordering and conflicting writes become your problem.\n- **Message queue**: asynchronous and durable, with retries. Needed when work is slow or agents run as separate services, at the price of duplicates and reordering.\n\nTreat every message as **untrusted input**. A reply is produced by an LLM, so validate it against a schema before using it, exactly as you would a form submission. Never let one agent's output become another agent's instructions without a boundary: text that came from a web page or a customer, passed along as a message, is a prompt-injection path.\n\n**What actually goes wrong in production**\n\n1. **Duplicate delivery**: a queue redelivers a task after a timeout, so the refund agent acts twice. Fix: give every message an id, record processed ids, and make handlers idempotent.\n2. **Malformed reply**: the worker returns prose where JSON was expected and the orchestrator crashes or, worse, guesses. Fix: validate, retry once with the error message, then fail with a clear status.\n3. **Lost correlation**: replies arrive out of order and get matched to the wrong request. Fix: always echo the correlation id and match on it, never on arrival order.",
+    "analogy": "Teammates passing a filled-in form with a ticket number: the form says what is wanted, the number lets you match the answer to the question, and a clerk who sees the same number twice ignores the second copy.",
     "examples": [
       {
-        "title": "A structured message",
-        "code": "const message = {\n  from: \"orchestrator\",\n  to: \"researcher\",\n  task: \"Find the refund policy\",\n  expect: { format: \"json\", fields: [\"policy\", \"source\"] }\n};\nconst reply = { from: \"researcher\", ok: true, result: { policy: \"30 days\", source: \"faq\" } };\nconsole.log(message.task, reply.result.policy);",
-        "explanation": "A fixed shape lets the receiver validate what it gets."
+        "title": "A validated message envelope with correlation",
+        "code": "let counter = 0;\n\nfunction makeMessage(from, to, task, expect) {\n  counter += 1;\n  return { id: \"m\" + counter, from, to, task, expect };\n}\n\nfunction validateReply(request, reply) {\n  if (reply.inReplyTo !== request.id) throw new Error(\"reply does not match request\");\n  const missing = request.expect.filter((field) => !(field in (reply.result || {})));\n  if (missing.length) throw new Error(\"reply missing fields: \" + missing.join(\", \"));\n  return reply.result;\n}\n\nconst request = makeMessage(\"orchestrator\", \"researcher\", \"Find the refund policy\", [\"policy\", \"source\"]);\nconst reply = { inReplyTo: request.id, from: \"researcher\", result: { policy: \"30 days\", source: \"faq\" } };\nconsole.log(validateReply(request, reply));\n\ntry {\n  validateReply(request, { inReplyTo: request.id, result: { policy: \"30 days\" } });\n} catch (error) {\n  console.log(error.message);\n}",
+        "explanation": "Runnable in Node. The request states which fields it expects, and the reply is checked against that and against the request id before any code trusts it.",
+        "walkthrough": [
+          {
+            "code": "function makeMessage(from, to, task, expect)",
+            "explanation": "Every message gets an id and an explicit expectation of what the reply must contain."
+          },
+          {
+            "code": "reply.inReplyTo !== request.id",
+            "explanation": "The correlation check: a reply is only accepted for the request it answers."
+          },
+          {
+            "code": "request.expect.filter(...)",
+            "explanation": "Schema check in miniature. Production code would use a real schema validator with types and ranges."
+          },
+          {
+            "code": "validateReply(request, reply)",
+            "explanation": "A well-formed reply passes and yields only the validated result object."
+          },
+          {
+            "code": "catch (error) { console.log(error.message) }",
+            "explanation": "A reply missing source is rejected with a message you could send back to the worker for one retry."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: duplicate delivery handled idempotently",
+        "code": "const processed = new Set();\nlet refunds = 0;\n\nfunction handle(message) {\n  if (processed.has(message.id)) {\n    return { status: \"duplicate_ignored\", id: message.id };\n  }\n  if (typeof message.amount !== \"number\" || message.amount <= 0) {\n    return { status: \"rejected\", id: message.id, reason: \"invalid amount\" };\n  }\n  processed.add(message.id);\n  refunds += message.amount;\n  return { status: \"done\", id: message.id };\n}\n\nconst queue = [\n  { id: \"m1\", amount: 20 },\n  { id: \"m1\", amount: 20 },\n  { id: \"m2\", amount: -5 },\n  { id: \"m3\", amount: 10 },\n];\nqueue.forEach((message) => console.log(handle(message)));\nconsole.log(\"total refunded:\", refunds);",
+        "explanation": "Runnable in Node. The queue delivers m1 twice (at-least-once delivery), but the refund is applied once. Invalid input is rejected without being marked processed. In production the processed set must live in durable storage shared by all workers."
       }
     ],
-    "howItWorks": "The sender builds a message, the receiver validates it, does the work and replies with the same kind of structured shape, including errors.",
-    "whyItExists": "Free-form text between agents is hard to check and drifts.",
-    "whenToUse": "Any time two or more agents share work.",
-    "whenNotToUse": "A single agent has nothing to talk to.",
+    "howItWorks": "- The sender builds an envelope plus body, assigns an id, and sends it by direct call, shared store or queue.\n- The receiver validates the envelope and body, checks its dedupe record, then does the work and replies with the same correlation id.\n- The sender validates the reply, then either uses it, retries once with the validation error, or fails the task with a status.\n- All messages carry a trace id and are logged, so a conversation between agents can be replayed during debugging.",
+    "whyItExists": "Free-form text between agents is ambiguous, cannot be validated and makes failures invisible. A defined message shape gives you contracts, testability, retries and traces. The cost is writing and maintaining the schemas, which is worth it as soon as more than one agent or more than one team is involved.",
+    "whenToUse": "Use structured messages whenever an agent's output is consumed by code or another agent. Use direct calls by default, shared state when many agents read common context, and queues when work is slow, bursty or crosses services.",
+    "whenNotToUse": "Do not add a queue or a shared blackboard for two agents in one process; a function call is simpler and fully traceable. Do not use free chat between agents for anything that triggers an action such as a refund or a deploy.",
     "commonMistakes": [
-      "Passing unvalidated text as if it were trusted data.",
-      "No error field in replies.",
-      "Sending huge context to every agent."
+      "Passing prose between agents and parsing it with string matching instead of a schema.",
+      "Matching replies by arrival order instead of a correlation id, which breaks the moment two requests overlap.",
+      "Assuming exactly-once delivery from a queue, with no idempotency key on handlers that move money or send email.",
+      "Forwarding untrusted text (web pages, customer input) as if it were instructions, which opens a prompt-injection path between agents.",
+      "Retrying a malformed reply forever instead of retrying once with the validation error and then failing.",
+      "Changing a message shape without versioning, so older workers silently misread new fields."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Define a message and reply shape with a validate function that checks required fields."
+        "prompt": "List the fields of a message envelope you would need and say what each is for (id, correlation id, sender, receiver, type, version, body). Classify three scenarios as direct call, shared state or queue."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Add an error reply shape and have the sender retry once on error."
+        "prompt": "Write a validator for a reply with typed fields (string, number, enum) that returns all errors, not just the first. Test it with five bad replies."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a two-agent invoice pipeline (extractor, checker) communicating by queue-like arrays. Add ids, correlation, and a retry-once-on-invalid-reply rule."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: deliver a message twice, out of order, and with an unknown schema version. Show the handlers end in a correct, logged state for each, with no double side effects."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write the interface contract doc for one agent boundary: message types, schemas, versioning policy, delivery guarantees, idempotency rule, timeout and who is paged when it fails."
       }
     ],
     "interviewQuestions": [
       {
         "question": "Why use structured messages between agents?",
-        "answer": "They can be validated and parsed reliably, unlike free text."
+        "answer": "Because code and other agents must consume the output reliably. A schema lets you validate, version, test and trace messages; free text can only be guessed at and fails in unpredictable ways."
       },
       {
-        "question": "Why treat other agents' output with care?",
-        "answer": "It can be wrong or contain injected instructions, so validate it like any outside input."
+        "question": "Compare direct calls, shared state and a queue.",
+        "answer": "Direct calls are simplest and easiest to trace but couple the agents in time. Shared state decouples them but needs rules for ordering and concurrent writes. Queues give durability and retries for slow or distributed work, but you must handle duplicates and reordering."
+      },
+      {
+        "question": "A refund agent ran twice for one request. What happened and how do you prevent it?",
+        "answer": "Most likely at-least-once delivery or a retry after a timeout redelivered the message. Prevent it with an idempotency key on the message, a durable record of processed keys checked before acting, and, if the payment provider supports it, passing the same key downstream."
+      },
+      {
+        "question": "The model returns invalid JSON for a handoff. What do you do?",
+        "answer": "Validate against the schema, retry once with the validation error in the prompt, and use structured-output features where the provider offers them. If it still fails, fail the task with a clear status and escalate rather than guessing a repair."
+      },
+      {
+        "question": "How can agent-to-agent messages be a security problem?",
+        "answer": "An agent that reads a web page or customer email may pass attacker-written text on as a task, and the next agent may obey it. Treat message content as data, keep untrusted text clearly delimited, and keep powerful tools behind authorization checks that do not depend on the message's wording."
+      },
+      {
+        "question": "How do you evolve a message schema without breaking running agents?",
+        "answer": "Add a version field, make new fields optional first, and have receivers tolerate unknown fields. Deploy readers before writers, and remove old versions only after traces show none are sent."
       }
     ],
     "relatedTopics": [
+      "agent-handoffs",
       "multi-agent-architecture",
-      "agent-handoffs"
+      "tool-calling",
+      "agent-tracing"
     ],
     "keywords": [
-      "messages",
-      "protocol",
-      "structured output"
+      "message envelope",
+      "correlation id",
+      "idempotency",
+      "queue",
+      "schema validation",
+      "blackboard",
+      "at-least-once"
     ]
   },
   {
     "id": "agent-termination-conditions",
     "title": "Agent termination conditions",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): The rules that decide when an agent must stop.",
-    "explanation": "An agent should stop for a clear reason. The usual ones:\n\n- **Goal reached**: the model returns a final answer.\n- **Step limit**: too many turns.\n- **Time or cost limit**.\n- **Repeating itself**: the same action again and again.\n- **Needs a human**: it is stuck or the action is risky.\n\nWhen it stops for a limit, report that clearly rather than pretending it succeeded.",
-    "analogy": "A race has a finish line, but also a time cut-off and a rule for when a runner is pulled off.",
+    "description": "Phase 11 (AI agent engineering): The rules that decide when an agent must stop, and how it reports the reason honestly.",
+    "explanation": "An agent runs in a loop: the model picks an action, your code runs it, the result goes back to the model, repeat. Nothing in that loop ends by itself. **Termination conditions** are the rules your code enforces to stop it. The model deciding it is done is only one of them, and it is the one you can least rely on.\n\nThe standard set:\n- **Success**: the model returns a final answer that passes validation.\n- **Step limit**: a maximum number of loop iterations.\n- **Budget**: a cap on tokens, money or tool calls.\n- **Deadline**: wall-clock time, because users and upstream timeouts will not wait.\n- **No progress**: the same action with the same arguments repeating, or the state not changing.\n- **Needs a human**: a risky action, low confidence or repeated tool errors.\n\nAlways end with a **status**, not just text: `completed`, `step_limit`, `budget_exceeded`, `timed_out`, `stuck`, `needs_human`. A caller or dashboard must be able to tell a real answer from a best-effort fragment. When a limit stops the run, return what was gathered, say what was not finished, and never present it as success.\n\nLimits belong in the runtime, outside the model. Prompting \"stop after 5 tries\" is a hint, not a guarantee. Choose limits from the step counts of successful runs, and review runs that hit them: they usually reveal a bug, not a hard task.\n\n**What actually goes wrong in production**\n\n1. **Infinite tool loop**: a search returns nothing and the model retries the identical query forever. Fix: a repeat detector on (tool, arguments), plus a step cap, with a stuck status.\n2. **Cost runaway overnight**: a bad input causes hundreds of long calls. Fix: a per-run token and spend budget enforced in code, plus an alert when runs end on budget.\n3. **Silent partial success**: the loop hits its limit and returns the last message as if finished, so a half-done refund is reported done. Fix: structured status, and side-effect steps recorded so partial work can be resumed or undone.",
+    "analogy": "A race has a finish line, but also a time cut-off, a rule that pulls a runner who keeps running in circles, and an official who writes down why each runner stopped.",
     "examples": [
       {
-        "title": "Detect a repeat",
-        "code": "function shouldStop(history, step, maxSteps = 8) {\n  if (step >= maxSteps) return \"step limit\";\n  const last = history.slice(-3).map((h) => JSON.stringify(h));\n  if (last.length === 3 && new Set(last).size === 1) return \"repeating\";\n  return null;\n}\nconsole.log(shouldStop([\"a\", \"a\", \"a\"], 3));",
-        "explanation": "Three identical actions in a row is treated as being stuck."
+        "title": "A loop with a step limit and an honest status",
+        "code": "function fakeModel(step) {\n  const script = [\n    { action: \"search\", args: \"refund policy\" },\n    { action: \"read\", args: \"doc-7\" },\n    { final: \"Refunds are allowed within 30 days.\" },\n  ];\n  return script[Math.min(step, script.length - 1)];\n}\n\nfunction runAgent(maxSteps) {\n  for (let step = 0; step < maxSteps; step++) {\n    const turn = fakeModel(step);\n    if (turn.final) return { status: \"completed\", answer: turn.final, steps: step + 1 };\n  }\n  return { status: \"step_limit\", answer: null, steps: maxSteps };\n}\n\nconsole.log(runAgent(5));\nconsole.log(runAgent(2));",
+        "explanation": "Runnable in Node. The scripted model needs three steps. With a limit of 5 it completes; with a limit of 2 it stops and says so, with no answer, instead of inventing one.",
+        "walkthrough": [
+          {
+            "code": "function fakeModel(step)",
+            "explanation": "A stand-in for the LLM: it searches, reads, then answers. No network is needed to test the loop."
+          },
+          {
+            "code": "for (let step = 0; step < maxSteps; step++)",
+            "explanation": "The loop is bounded by your code, so it cannot run forever whatever the model does."
+          },
+          {
+            "code": "if (turn.final) return { status: \"completed\", ... }",
+            "explanation": "The success exit: the model produced a final answer."
+          },
+          {
+            "code": "return { status: \"step_limit\", answer: null, ... }",
+            "explanation": "The limit exit reports a distinct status and no fabricated answer."
+          },
+          {
+            "code": "runAgent(2)",
+            "explanation": "Calling with a tight limit shows the failure path is as testable as the happy path."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: stop on a repeated action or a spent budget",
+        "code": "function guard(history, spentTokens, budget) {\n  if (spentTokens > budget) return \"budget_exceeded\";\n  const last = history.slice(-3).map((turn) => JSON.stringify(turn));\n  if (last.length === 3 && new Set(last).size === 1) return \"stuck\";\n  return null;\n}\n\nfunction run(modelTurns, budget) {\n  const history = [];\n  let spent = 0;\n  for (const turn of modelTurns) {\n    history.push(turn);\n    spent += turn.tokens;\n    const reason = guard(history, spent, budget);\n    if (reason) return { status: reason, steps: history.length, spent };\n  }\n  return { status: \"completed\", steps: history.length, spent };\n}\n\nconst same = { action: \"search\", args: \"refund\", tokens: 100 };\nconsole.log(run([same, same, same, same], 1000));\nconsole.log(run([{ action: \"a\", tokens: 600 }, { action: \"b\", tokens: 600 }], 1000));",
+        "explanation": "Runnable in Node. Three identical actions in a row mean no progress, so the run stops as stuck. The second run is cut by the token budget. Matching on tool plus arguments catches the common loop but not a loop that varies its arguments slightly, which the step cap still covers."
       }
     ],
-    "howItWorks": "Check the conditions at the top of every loop turn. Return a status such as done, limit or stuck.",
-    "whyItExists": "Without them a confused agent can run up cost indefinitely.",
-    "whenToUse": "Every agent loop.",
-    "whenNotToUse": "Not applicable; always have at least a step limit.",
+    "howItWorks": "- Before each model call, the runtime checks the guards in a fixed order: deadline, budget, step count, no-progress detector.\n- After each model response, it checks for a final answer and validates it (right shape, required fields). An invalid final answer counts as a failed step, not a success.\n- Each tool call is recorded with its arguments and outcome so the repeat detector and the trace share one history.\n- On exit the runtime returns a status, the partial results, the list of side effects already performed, and the reason. Callers branch on the status, never on the prose.",
+    "diagram": "loop:\n  deadline / budget / step cap hit?  --yes--> stop(status)\n  repeated action, no progress?      --yes--> stop(stuck)\n  model call -> final answer valid?  --yes--> stop(completed)\n  tool call  -> record result, continue\n                risky action? ------------> stop(needs_human)",
+    "whyItExists": "Models do not reliably know when to quit: they can loop, retry the same failing call, or keep refining past usefulness, and every iteration costs money and time. Hard limits in code bound the worst case. The alternative of trusting the model to stop on its own works in demos and fails on the one bad input that costs real money.",
+    "whenToUse": "Every agent loop needs a step cap, a budget and a deadline from day one. Add no-progress detection once tools can be retried, and a human-escalation stop wherever an action is costly or irreversible.",
+    "whenNotToUse": "Do not set one tight global limit for all tasks: a hard task will be killed and an easy one will have far too much room. Do not rely on limits instead of fixing the cause; frequent limit hits point to bad tools, bad prompts or a task better done as a workflow.",
     "commonMistakes": [
-      "Only one stop condition, usually none.",
-      "Returning partial work as if it were complete.",
-      "Not logging why the agent stopped."
+      "Only prompting the model to stop, with no enforced step, budget or time limit in code.",
+      "Returning the last message as the answer when a limit hits, so incomplete work looks like success.",
+      "Counting only model turns and ignoring tool latency, so a slow tool blows the user's deadline.",
+      "Detecting repeats on exact text only, so a loop that slightly rephrases its query is never caught.",
+      "Setting limits by guess instead of from real run data.",
+      "Not recording side effects before stopping, so a half-finished run cannot be resumed or rolled back."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Add a time-limit condition to shouldStop."
+        "prompt": "Classify six stop reasons (success, step cap, budget, deadline, stuck, needs human) by who decides (model or runtime) and what status and message each should produce for the user."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Make shouldStop return a status object { stop, reason } and handle each reason differently."
+        "prompt": "Add a wall-clock deadline to the loop example using Date.now(), and make the scripted model take an artificial 50 ms per step. Show a run that ends as timed_out."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: a scripted research agent with search and read tools. Enforce step, token and repeat limits and print a final report with status, steps used, and tools called."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: a model that repeats one call, one that varies arguments each time, and one that returns an invalid final answer forever. Show every run ends with a correct status and bounded cost."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page runbook: default limits and how they were chosen, the status vocabulary, who is alerted on budget_exceeded or stuck, and the steps to inspect and resume a stopped run."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Name three termination conditions.",
-        "answer": "Goal reached, step or time or cost limit, and detected repetition."
+        "question": "Why can't you rely on the model to decide when to stop?",
+        "answer": "It may keep calling tools, repeat a failing action or never emit a final answer, and each loop costs tokens and time. Limits must be enforced by the runtime, with the model's own decision to finish as just one exit among several."
       },
       {
-        "question": "What should happen on hitting a limit?",
-        "answer": "Stop and report it honestly, ideally escalating to a human."
+        "question": "What termination conditions would you put in a production agent?",
+        "answer": "A step cap, a token or cost budget, a wall-clock deadline, a no-progress detector, validation of the final answer, and a human-escalation stop for risky actions. Each maps to a distinct status the caller can act on."
+      },
+      {
+        "question": "How do you choose the step limit?",
+        "answer": "From data: measure the steps used by successful runs on a representative test set and set the cap just above a high percentile. Then review the runs that hit it, because those often expose a tool or prompt bug rather than a hard task."
+      },
+      {
+        "question": "An agent hit its step limit halfway through issuing a refund process. What now?",
+        "answer": "Return a step_limit status with the completed side effects listed, and do not report success. Because each step recorded what it did, an operator or a resume job can finish or reverse it. Going forward, make side-effect steps idempotent and put them late in the plan."
+      },
+      {
+        "question": "How would you detect an agent that is stuck but varying its wording?",
+        "answer": "Exact-match repeat detection misses it, so I would also compare progress signals: whether the set of retrieved documents or state changed, or whether results are similar. The step cap and budget remain as the backstop."
+      },
+      {
+        "question": "A customer sees 'sorry, I could not finish' too often. What do you investigate?",
+        "answer": "The distribution of exit statuses first. If step_limit dominates, check whether the limit is too tight or tools are failing; if stuck dominates, look at the repeated calls in traces. Then fix tools or prompts and add those traces to an evaluation set before raising any limit."
       }
     ],
     "relatedTopics": [
       "agent-execution-loop",
-      "agent-guardrails"
+      "agent-failure-recovery",
+      "human-in-the-loop-workflows",
+      "agent-guardrails",
+      "multi-step-execution"
     ],
     "keywords": [
       "termination",
-      "limits",
-      "stuck",
-      "budget"
+      "step limit",
+      "budget",
+      "timeout",
+      "stuck detection",
+      "stop condition",
+      "agent loop"
     ]
   },
   {
@@ -1563,54 +2424,118 @@ export const phase11Topics: Topic[] = [
     "id": "mcp-client-and-server",
     "title": "MCP client and server",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): A standard way for agents to connect to tools and data exposed by separate servers.",
-    "explanation": "**Model Context Protocol (MCP)** is an open standard for connecting AI applications to tools and data. There are two roles:\n\n- **MCP server**: exposes tools, resources (data) and prompts, for example a server for your ticket system.\n- **MCP client**: lives inside the AI app, connects to servers, lists what they offer and calls them.\n\nThe benefit is reuse: write a server once and any MCP-aware app can use it. Treat servers as trusted code with real access, so only connect to ones you trust and limit what they can do.",
-    "analogy": "A universal plug: any device that fits can use the same socket.",
+    "description": "Phase 11 (AI agent engineering): Model Context Protocol, the open standard for connecting AI applications to tools and data exposed by separate servers.",
+    "explanation": "**Model Context Protocol (MCP)** is an open standard for connecting AI applications to external tools and data, so each integration is written once instead of once per application. A **host** is the AI application (chat app, IDE, your agent); inside it an **MCP client** holds a connection to one **MCP server**, which exposes capabilities the host passes to the model.\n\nA server commonly exposes three kinds of things:\n- **Tools**: actions the model can call, with a name, description and JSON Schema for inputs (for example `get_ticket`).\n- **Resources**: data the application can read, addressed by URI.\n- **Prompts**: reusable prompt templates.\nMessages use **JSON-RPC 2.0**. A session starts with `initialize`, where both sides state protocol version and capabilities; then the client calls methods such as `tools/list` and `tools/call`. Transports commonly include **stdio** (host launches a local process) and an HTTP-based one for remote servers.\n\nTwo kinds of failure are separate. A **protocol error** (unknown method, unknown tool, malformed request) is a JSON-RPC error object. A **tool execution error** (the ticket system returned 500, bad business input) is a normal result with `isError: true`, so the model can read it and recover.\n\nAn MCP server has real access to the systems behind it, and its tool descriptions and outputs go straight into the model's context, so a malicious server can attempt **prompt injection** or **tool poisoning**. Connect only trusted servers, use least-privilege credentials, confirm risky calls with the user, and treat tool output as untrusted data.\n\n**What actually goes wrong in production**\n\n1. **Server hangs or crashes**: a stdio process dies mid-call and the agent waits forever. Fix: per-call timeouts, reconnect with backoff, and a tool-error result the model can handle.\n2. **Over-broad tools**: a `run_sql` tool with write access lets the model drop a table. Fix: narrow tools, read-only credentials, confirmation for writes.\n3. **Poisoned or oversized output**: a tool returns a huge page with hidden instructions. Fix: cap size, delimit it as data, and keep authorization outside the model.",
+    "analogy": "A universal power socket: any appliance (server) built to the standard works with any outlet (client), but you still should not plug a mystery device into your fuse box.",
     "examples": [
       {
-        "title": "Call a tool through an MCP-style client",
-        "code": "const server = {\n  listTools: () => [{ name: \"get_ticket\", description: \"Fetch a ticket by id\" }],\n  callTool: (name, args) => ({ id: args.id, status: \"open\" })\n};\nconst client = { tools: server.listTools() };\nconsole.log(client.tools[0].name, server.callTool(\"get_ticket\", { id: \"T1\" }));",
-        "explanation": "This is a simplified shape only: the real protocol adds transport and a defined message format, but the client lists tools and calls them in the same way."
+        "title": "An in-process MCP-style server and client (JSON-RPC shape)",
+        "code": "const tickets = { T1: { id: \"T1\", status: \"open\" } };\n\nfunction server(request) {\n  const { id, method, params } = request;\n  if (method === \"initialize\") return { jsonrpc: \"2.0\", id, result: { protocolVersion: \"demo\", capabilities: { tools: {} } } };\n  if (method === \"tools/list\") {\n    return { jsonrpc: \"2.0\", id, result: { tools: [{ name: \"get_ticket\", description: \"Fetch a ticket by id\", inputSchema: { type: \"object\", properties: { id: { type: \"string\" } }, required: [\"id\"] } }] } };\n  }\n  if (method === \"tools/call\" && params.name === \"get_ticket\") {\n    const ticket = tickets[params.arguments.id];\n    const text = ticket ? JSON.stringify(ticket) : \"no such ticket\";\n    return { jsonrpc: \"2.0\", id, result: { content: [{ type: \"text\", text }], isError: !ticket } };\n  }\n  return { jsonrpc: \"2.0\", id, error: { code: -32601, message: \"method not found\" } };\n}\n\nlet nextId = 0;\nconst call = (method, params) => server({ jsonrpc: \"2.0\", id: ++nextId, method, params });\n\nconsole.log(call(\"initialize\", {}).result.capabilities);\nconsole.log(call(\"tools/list\").result.tools[0].name);\nconsole.log(call(\"tools/call\", { name: \"get_ticket\", arguments: { id: \"T1\" } }).result.content[0].text);\nconsole.log(call(\"tools/call\", { name: \"get_ticket\", arguments: { id: \"T9\" } }).result);",
+        "explanation": "Runnable in Node. Mimics the message shapes only; the real protocol runs over a transport and has a fuller handshake. A missing ticket is a normal result with isError true, so the model can adapt.",
+        "walkthrough": [
+          {
+            "code": "function server(request)",
+            "explanation": "The server is a dispatcher on the JSON-RPC method name."
+          },
+          {
+            "code": "method === \"initialize\"",
+            "explanation": "The handshake: the server states what it supports."
+          },
+          {
+            "code": "method === \"tools/list\"",
+            "explanation": "Discovery: name, description and an input JSON Schema, which the host gives to the model."
+          },
+          {
+            "code": "method === \"tools/call\"",
+            "explanation": "Execution. Results are content blocks; a failed lookup sets isError, not a protocol error."
+          },
+          {
+            "code": "const call = (method, params) => ...",
+            "explanation": "The client side: a request with an incrementing id, then read the matching response."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: protocol error versus tool error, with a timeout",
+        "code": "const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nconst tools = {\n  slow_report: async () => {\n    await sleep(300);\n    return \"report\";\n  },\n  flaky: async () => {\n    throw new Error(\"upstream 500\");\n  },\n};\n\nasync function callTool(name, timeoutMs) {\n  if (!tools[name]) return { error: { code: -32602, message: \"unknown tool: \" + name } };\n  try {\n    const text = await Promise.race([tools[name](), sleep(timeoutMs).then(() => { throw new Error(\"timed out\"); })]);\n    return { result: { content: [{ type: \"text\", text }], isError: false } };\n  } catch (error) {\n    return { result: { content: [{ type: \"text\", text: error.message }], isError: true } };\n  }\n}\n\n(async () => {\n  console.log(await callTool(\"missing\", 100));\n  console.log(await callTool(\"flaky\", 100));\n  console.log(await callTool(\"slow_report\", 100));\n})();",
+        "explanation": "Runnable in Node. An unknown tool is a protocol error; an upstream failure and a timeout are results flagged isError so the agent can retry or tell the user."
       }
     ],
-    "howItWorks": "The client connects to a server, asks for its tools, passes the specs to the model and forwards the model's requests to the server, returning the results.",
-    "whyItExists": "Without a standard, every app needs a custom integration for every tool.",
-    "whenToUse": "When tools should be shared across apps, or you want to use existing servers.",
-    "whenNotToUse": "For one app with two internal functions, a direct function call is simpler.",
+    "howItWorks": "1. The host starts or connects to the server over a transport (stdio for a local process, an HTTP-based transport for remote).\n2. `initialize`: client and server exchange protocol version and capabilities; the client then confirms it is ready.\n3. `tools/list` (and `resources/list`, `prompts/list`) fetch what the server offers.\n4. The host gives tool definitions to the model. When the model requests a tool, the host (ideally with user approval for risky ones) sends `tools/call`.\n5. The server runs it and returns content blocks or an `isError` result for the model.",
+    "whyItExists": "Without a standard, every AI app needs a custom connector for every tool. MCP lets one server work with any compliant host. Native tools are simpler for a single app you control, so MCP pays off when reuse across hosts or third-party tools matters.",
+    "whenToUse": "Use MCP when several AI apps or teams need the same integration, when consuming an existing server, or when you want a clear boundary (separate credentials, logging) between agent and system.",
+    "whenNotToUse": "Skip it for one agent calling one internal function: a native tool has fewer moving parts. Do not connect untrusted servers to agents with sensitive access, or expose arbitrary shell or SQL.",
     "commonMistakes": [
-      "Connecting untrusted servers with broad access.",
-      "Exposing too many tools through one server.",
-      "Skipping permission checks because \"it is just a server\"."
+      "Connecting an untrusted server and letting its descriptions and outputs reach the model unchecked.",
+      "Exposing arbitrary SQL or shell instead of narrow, purpose-built actions.",
+      "Throwing a protocol error for a business failure, so the model never sees the reason and cannot recover.",
+      "No timeout or reconnect handling for stdio servers that can crash or hang.",
+      "Giving the server the user's full credentials instead of a least-privilege identity.",
+      "Loading hundreds of tools into every request, which bloats context and worsens tool choice."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Write down what tools an MCP server for a ticketing system should expose."
+        "prompt": "Draw host, client and server for an IDE using two MCP servers. Label who owns the model, who owns the credentials, and which messages cross the boundary."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Extend the simplified server and client with a second tool and a permission check in the client before calling."
+        "prompt": "Extend the in-process server with a second tool, create_ticket, that validates its arguments against its inputSchema and returns isError true with a clear message on invalid input."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: wrap a small read-only data source (a JSON file of orders) as an MCP-style server with two tools and one resource, and write a client loop that lists then calls them from a scripted model."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: unknown tool, bad arguments, a hanging tool, a crashed server, and output containing instruction-like text. Show the client's behavior for each."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a short security note for adding an MCP server: access, credential scope, tools needing approval, output limits, logging, and how to disable it fast."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What are the two roles in MCP?",
-        "answer": "The server exposes tools and data; the client inside the AI app connects and calls them."
+        "question": "What problem does MCP solve?",
+        "answer": "It standardizes how AI apps discover and call external tools and data, so one server works with any compliant host instead of a custom connector per app."
       },
       {
-        "question": "What security caution applies?",
-        "answer": "Servers can have real access, so connect only trusted ones and limit their permissions."
+        "question": "Explain host, client and server.",
+        "answer": "The host is the AI app that owns the model and UX. It runs one MCP client per server, each speaking JSON-RPC. The server exposes tools, resources and prompts backed by a real system."
+      },
+      {
+        "question": "What is the difference between a protocol error and a tool error?",
+        "answer": "A protocol error (unknown method or tool) is a JSON-RPC error. A tool execution error (upstream failure) is a normal result with isError set, so the model can see the message and recover. Mixing them hides failures from the model."
+      },
+      {
+        "question": "What are the main security risks of connecting an MCP server?",
+        "answer": "Its descriptions and outputs enter the model's context, so a malicious server can inject instructions or exfiltrate data. Mitigate with trusted sources, least-privilege credentials, approval for risky actions, output limits and authorization enforced outside the model."
+      },
+      {
+        "question": "A stdio MCP server crashes during an agent run. What should the client do?",
+        "answer": "Fail the pending call with an error the model can handle, which needs per-call timeouts. Then restart with backoff, re-initialize and re-list tools. Do not blindly retry an in-flight non-idempotent call."
+      },
+      {
+        "question": "A teammate wants an MCP server for one internal function used by one agent. Do you agree?",
+        "answer": "Probably not yet: a native tool is simpler and has fewer failure modes. I would build a server once a second host or team needs it, or when we want a hard boundary with separate credentials and auditing."
       }
     ],
     "relatedTopics": [
+      "tool-calling",
       "tool-discovery",
+      "tool-permissions",
+      "agent-guardrails",
       "tool-registry"
     ],
     "keywords": [
       "MCP",
-      "client",
-      "server",
-      "protocol"
+      "Model Context Protocol",
+      "JSON-RPC",
+      "tools/list",
+      "tools/call",
+      "stdio",
+      "tool poisoning"
     ]
   },
   {
@@ -1752,53 +2677,115 @@ export const phase11Topics: Topic[] = [
     "id": "agent-tracing",
     "title": "Agent tracing",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): Recording every step an agent takes so you can debug and audit it.",
-    "explanation": "A **trace** is the full record of one run: each model call, tool request, argument, result, timing and token count, in order.\n\nWhen an agent does something odd, the trace shows why. It also feeds evaluation, cost tracking and audits. Give each run an id and log each step as structured data.\n\nRedact secrets and personal data before storing traces.",
-    "analogy": "A flight recorder: after something goes wrong, you can replay what happened.",
+    "description": "Phase 11 (AI agent engineering): Recording every model call and tool call as structured, redacted spans so you can debug, audit and cost an agent run.",
+    "explanation": "A **trace** is the ordered record of one agent run. It is made of **spans**: one per model call or tool call, each with a run id, a name, inputs, outputs, start time, duration, token counts and an error if there was one. Agents are non-deterministic and take a different path each run, so you cannot debug them by re-reading code; you debug them by reading what actually happened.\n\nWhat a useful trace answers:\n- What did the model see (the exact prompt and tool results), and what did it decide?\n- Which tool ran with which arguments, and what came back?\n- Where did the time and tokens go (cost per run, slowest step)?\n- At which step did the run first go wrong?\n\nMental model: one **run id** (often a trace id) ties every span together; spans nest or follow in order. The same data feeds four jobs: debugging, evaluation (replay or score real runs), cost and latency dashboards, and audit (who or what did what, for a customer).\n\nTraces contain the most sensitive data you have: prompts hold customer messages, tool results hold records, arguments can hold credentials. So tracing has a data policy: **redact** secrets and personal data before storage, **truncate** large payloads, set a **retention** period and restrict who can read them.\n\n**What actually goes wrong in production:**\n- **Trace leaks data.** A tool argument contains an API key or an email and it lands in your log vendor. Fix: redact by key name and pattern at the single place spans are written, and test it with seeded fake secrets.\n- **The trace is missing exactly when you need it.** The tool threw and the span was never written. Fix: write the span in a `finally` block and record the error.\n- **Steps cannot be joined.** Parallel tool calls or retries lack a shared run id, so you see fragments. Fix: create the run id once at the entry point and pass it down; give retries their own span with an attempt number.\n- **Tracing slows or breaks the agent.** Synchronous writes block the loop. Fix: buffer and export asynchronously, and never let an exporter error fail the run.",
+    "analogy": "A flight recorder: it does not stop the crash, but afterwards you can replay every step and see which instrument said what. It must not record the passengers' private conversations.",
     "examples": [
       {
-        "title": "Step logger",
-        "code": "const trace = [];\nfunction record(runId, type, data) {\n  trace.push({ runId, type, data, at: Date.now() });\n}\nrecord(\"r1\", \"model_call\", { tokens: 420 });\nrecord(\"r1\", \"tool_call\", { name: \"get_order\", args: { id: \"A1\" } });\nconsole.log(trace.map((t) => t.type));",
-        "explanation": "Every event carries a run id and timestamp so you can reconstruct the run."
+        "title": "Spans with a run id and durations (runnable offline)",
+        "code": "let tick = 0;\nconst now = () => (tick += 10);\nconst events = [];\n\nfunction span(runId, type, name, fn) {\n  const start = now();\n  const event = { runId, type, name, start };\n  events.push(event);\n  try {\n    const result = fn();\n    event.result = result;\n    return result;\n  } finally {\n    event.ms = now() - start;\n  }\n}\n\nconst runId = \"run-1\";\nconst reply = span(runId, \"model\", \"plan\", () => ({ tool: \"get_order\", args: { id: \"A1\" }, tokens: 420 }));\nconst order = span(runId, \"tool\", reply.tool, () => ({ id: \"A1\", status: \"shipped\" }));\nspan(runId, \"model\", \"answer\", () => ({ text: \"Order \" + order.id + \" is \" + order.status, tokens: 95 }));\n\nfor (const e of events.filter((e) => e.runId === runId)) {\n  console.log(String(e.start).padStart(3), e.type.padEnd(5), e.name.padEnd(10), e.ms + \"ms\");\n}",
+        "explanation": "A fake clock makes the output deterministic. Each model call and tool call becomes one span tied to a run id, and the timeline is just the filtered, ordered list. This is the core of every tracing system.",
+        "walkthrough": [
+          {
+            "code": "const now = () => (tick += 10);",
+            "explanation": "A fake clock so the output is repeatable. Real code uses a monotonic timer such as performance.now()."
+          },
+          {
+            "code": "const event = { runId, type, name, start };\nevents.push(event);",
+            "explanation": "Push the span before running the work, so a crash still leaves a record of what was attempted."
+          },
+          {
+            "code": "try { ... } finally {\n  event.ms = now() - start;\n}",
+            "explanation": "The finally block guarantees duration is recorded even when the call throws."
+          },
+          {
+            "code": "span(runId, \"tool\", reply.tool, ...)",
+            "explanation": "Model calls and tool calls use the same wrapper, so the whole run reads as one ordered list."
+          },
+          {
+            "code": "events.filter((e) => e.runId === runId)",
+            "explanation": "Filtering by run id is how you reconstruct one run out of many interleaved ones."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: redaction, truncation and a failing tool (runnable offline)",
+        "code": "const SECRET_KEYS = /token|password|authorization|api_?key/i;\nconst MAX_CHARS = 60;\n\nfunction redact(value) {\n  if (typeof value === \"string\") {\n    const masked = value.replace(/[\\w.+-]+@[\\w-]+\\.[\\w.]+/g, \"[email]\");\n    return masked.length > MAX_CHARS ? masked.slice(0, MAX_CHARS) + \"...[truncated]\" : masked;\n  }\n  if (Array.isArray(value)) return value.map(redact);\n  if (value && typeof value === \"object\") {\n    return Object.fromEntries(\n      Object.entries(value).map(([k, v]) => [k, SECRET_KEYS.test(k) ? \"[redacted]\" : redact(v)])\n    );\n  }\n  return value;\n}\n\nconst store = [];\nfunction traceTool(runId, name, args, fn) {\n  const event = { runId, name, args: redact(args) };\n  try {\n    event.result = redact(fn(args));\n    return event.result;\n  } catch (err) {\n    event.error = String(err.message);\n    throw err;\n  } finally {\n    store.push(event);\n  }\n}\n\ntry {\n  traceTool(\"run-2\", \"send_receipt\", { to: \"ann@example.com\", apiKey: \"sk-123\", note: \"x\".repeat(100) }, () => {\n    throw new Error(\"SMTP timeout\");\n  });\n} catch (err) {\n  console.log(\"agent saw:\", err.message);\n}\nconsole.log(JSON.stringify(store, null, 1));",
+        "explanation": "The tool throws, the agent still sees the error, and the stored span has the error, a masked email, a redacted key and a truncated note. Redacting at the single write point means no tool author can forget to do it."
       }
     ],
-    "howItWorks": "Wrap the model call and the tool call so each writes an event. Store the events and view them per run id.",
-    "whyItExists": "Without traces, an agent is a black box and bugs cannot be reproduced.",
-    "whenToUse": "In every real deployment.",
-    "whenNotToUse": "Skip personal data in traces; log ids instead.",
+    "howItWorks": "1. Create a run id at the entry point (request, job or conversation turn).\n2. Wrap the model call and each tool call in a span helper that records inputs, outputs, timing, tokens and errors, using `finally`.\n3. Redact and truncate inside the helper, before anything is stored.\n4. Buffer spans and export them asynchronously to storage, where they are queryable by run id.\n5. A viewer or script rebuilds the timeline, and an evaluation job can score or replay stored runs.",
+    "whyItExists": "Agents choose their own path, so the same input can fail one day and pass the next. Without a record of each step you cannot reproduce a bug, explain a decision to a customer, or see why a run cost ten times the average.",
+    "whenToUse": "In every real deployment, from the first prototype that touches customer data. Add it before launch, not after the first incident. Plain structured logs are enough at small scale; a tracing product pays off once many runs and teams are involved.",
+    "whenNotToUse": "Do not store raw prompts and tool results by default where regulation or contract forbids it; log ids, hashes and metrics and keep full payloads only for a short, access-controlled window.",
     "commonMistakes": [
-      "Logging secrets or customer data.",
-      "No run id linking the steps.",
-      "Only logging errors, not normal steps."
+      "Logging secrets or customer personal data in tool arguments and prompts, then shipping them to a third-party log service.",
+      "No run id that links steps, so parallel calls and retries become unrelated fragments.",
+      "Writing the span only on success, so failures leave no trace.",
+      "Logging only errors; the normal runs are the baseline you need to see what changed.",
+      "Synchronous export in the agent loop, so a slow log service slows every user."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Add a duration field to each event."
+        "prompt": "Draw a trace for a refund agent run that does one model call, two tool calls and a final answer. Label the run id and which fields each span needs, and mark which fields are sensitive."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write a function that prints a readable timeline for one runId."
+        "prompt": "Extend the span helper to record an attempt number, so a retried tool call appears as two spans with attempt 1 and 2, and print a timeline that shows them nested under the step."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Project: add tracing to a small support-bot script with three tools. Write the traces as JSON lines to a file and write a script that prints the slowest span and total tokens for a given run id."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: make a tool throw, return a 1 MB payload, and receive an API key in its arguments, and make the exporter fail. Show the agent still finishes, no secret is stored, and the payload is truncated."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page tracing policy for a customer deployment: fields captured, redaction rules, retention period, who can read traces, how to delete a user's traces on request, and how you test for leaks."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What does a trace contain?",
-        "answer": "Ordered events for a run: model calls, tool calls, arguments, results, timing and tokens."
+        "question": "What is the difference between a trace and a span?",
+        "answer": "A trace is the whole record of one run; a span is one timed step inside it, such as a model call or tool call. Spans share a run or trace id so you can reassemble the run."
       },
       {
-        "question": "What should be removed from traces?",
-        "answer": "Secrets and personal data."
+        "question": "Why must spans be written in a finally block?",
+        "answer": "Failures are when you need the trace most. If the span is only written on success, a thrown error leaves no record of what was attempted, how long it took or what went wrong."
+      },
+      {
+        "question": "A customer reports the agent leaked an email address into your logs. What do you do?",
+        "answer": "Contain first: stop the export or purge the affected traces per the retention policy. Then fix at the single write point with redaction rules, add a test that seeds fake secrets and emails and asserts they never appear, and check which downstream systems received copies."
+      },
+      {
+        "question": "How would you debug an agent that is correct in tests but wrong for one customer?",
+        "answer": "Pull that customer's traces by run id and read the exact prompts and tool results at the first wrong step. Usually the cause is data (an unusual record) or a tool returning something unexpected, not the model. Then turn that run into a regression case for evaluation."
+      },
+      {
+        "question": "How do traces relate to evaluation?",
+        "answer": "Stored traces are the raw material: you can score real runs, replay them against a new prompt or model version, and promote bad runs to test cases. Without traces, evaluation only covers the cases you imagined."
+      },
+      {
+        "question": "How do you keep tracing from hurting latency or reliability?",
+        "answer": "Buffer spans in memory and export asynchronously, bound payload sizes, sample high-volume low-risk runs, and treat exporter failure as non-fatal: log it and move on. The agent's job must never depend on the log service being up."
       }
     ],
     "relatedTopics": [
       "agent-evaluation",
-      "agent-execution-loop"
+      "agent-execution-loop",
+      "agent-guardrails",
+      "agent-failure-recovery"
     ],
     "keywords": [
       "tracing",
-      "logging",
+      "spans",
       "observability",
+      "redaction",
+      "run id",
+      "audit",
       "debugging"
     ]
   },
@@ -1806,54 +2793,117 @@ export const phase11Topics: Topic[] = [
     "id": "agent-orchestration-frameworks",
     "title": "Agent orchestration frameworks",
     "level": "beginner",
-    "description": "Phase 11 (AI agent engineering): Libraries that give you agent loops, tools and state so you do not build them from scratch.",
-    "explanation": "A **framework** packages the common parts: the loop, tool calling, memory, state saving and tracing. Examples include LangGraph, the OpenAI Agents SDK and others.\n\nThey save time but add a layer to learn, and sometimes hide what is going on. A good habit is to build one small loop by hand first so you understand what the framework does.\n\nChoose by fit: do you need saved state, branching flows, human approval, or just a simple loop?",
-    "analogy": "A kitchen appliance: faster than doing it by hand, but you should know how to cook first.",
+    "description": "Phase 11 (AI agent engineering): What agent frameworks wrap (loop, tools, state, checkpoints, tracing), what they cost you, and how to choose.",
+    "explanation": "An **orchestration framework** is a library that packages the parts every agent needs: the loop that calls the model and runs tools, a tool interface, conversation and state storage, retries, tracing, and often a way to define flows as a **graph** of steps. Examples include LangGraph and the OpenAI Agents SDK; the landscape changes quickly, so judge by capability.\n\nMental model: a framework is mostly the loop you would write by hand (see the first example) plus four extras:\n- **State and checkpoints:** save progress after each step so a crash, a deploy or a human approval can pause and resume the run.\n- **Control flow:** branches, loops and parallel steps declared as a graph instead of tangled `if` statements.\n- **Hooks:** callbacks around each step for logging, guardrails and cost limits.\n- **Integrations:** model providers, tool protocols and tracing exporters.\n\nThe trade-off is control versus speed. A framework gets you checkpointing, approvals and tracing in days. In return you take on its abstractions, its release churn and a layer between you and the actual prompt, which makes bugs harder to see. A senior habit: build one loop by hand first, then adopt a framework knowingly,.\n\n**What actually goes wrong in production:**\n- **Hidden prompts and retries.** The framework adds system text or silently retries a model call, so cost and behaviour differ from what you tested. Fix: log the final request the framework sends, and set retry limits explicitly.\n- **Upgrade breakage.** A minor release changes state shape, and old checkpoints no longer load. Fix: pin versions and test resuming an old checkpoint before upgrading.\n- **Resume repeats side effects.** A run crashes after the refund tool but before the checkpoint, so resume refunds twice. Fix: make tools idempotent with an idempotency key.\n- **Lock-in.** Business logic is written in framework-specific nodes everywhere. Fix: keep tools and domain logic as plain functions and let the framework only wire them.",
+    "analogy": "A kitchen appliance: faster and more consistent than doing it by hand, but you should know how to cook first, or you will not notice when it burns the food.",
     "examples": [
       {
-        "title": "What a framework wraps",
-        "code": "function createAgent({ callModel, tools, maxSteps = 8 }) {\n  return async function run(goal) {\n    const messages = [{ role: \"user\", content: goal }];\n    for (let i = 0; i < maxSteps; i++) {\n      const reply = await callModel(messages);\n      if (!reply.toolCall) return reply.text;\n      messages.push({ role: \"tool\", content: JSON.stringify(await tools[reply.toolCall.name](reply.toolCall.args)) });\n    }\n    throw new Error(\"step limit\");\n  };\n}",
-        "explanation": "Frameworks are mostly this loop, plus state, retries, tracing and nicer APIs."
+        "title": "What a framework wraps: a loop with a hook (runnable offline)",
+        "code": "function createAgent({ callModel, tools, maxSteps = 5, onStep = () => {} }) {\n  return function run(goal) {\n    const messages = [{ role: \"user\", content: goal }];\n    for (let step = 1; step <= maxSteps; step++) {\n      const reply = callModel(messages);\n      onStep({ step, reply });\n      if (!reply.toolCall) return reply.text;\n      const { name, args } = reply.toolCall;\n      const result = tools[name](args);\n      messages.push({ role: \"assistant\", toolCall: reply.toolCall });\n      messages.push({ role: \"tool\", name, content: JSON.stringify(result) });\n    }\n    throw new Error(\"step limit reached\");\n  };\n}\n\nconst script = [\n  { toolCall: { name: \"get_order\", args: { id: \"A1\" } } },\n  { text: \"Order A1 has shipped.\" },\n];\nlet turn = 0;\nconst run = createAgent({\n  callModel: () => script[turn++],\n  tools: { get_order: ({ id }) => ({ id, status: \"shipped\" }) },\n  onStep: ({ step, reply }) => console.log(\"step\", step, reply.toolCall ? \"-> \" + reply.toolCall.name : \"-> final\"),\n});\nconsole.log(run(\"Where is order A1?\"));",
+        "explanation": "A scripted fake model replaces the real one so this runs without a network. The step limit, the tool dispatch and the onStep hook are the skeleton of every framework agent.",
+        "walkthrough": [
+          {
+            "code": "function createAgent({ callModel, tools, maxSteps = 5, onStep = () => {} })",
+            "explanation": "Dependencies are injected: the model, the tool table, a hard step limit and a hook. Frameworks expose the same four knobs."
+          },
+          {
+            "code": "const reply = callModel(messages);\nonStep({ step, reply });",
+            "explanation": "Call the model with the full history, then notify the hook; this is where logging, tracing and cost limits attach."
+          },
+          {
+            "code": "if (!reply.toolCall) return reply.text;",
+            "explanation": "No tool request means the model is done, so return its answer."
+          },
+          {
+            "code": "const result = tools[name](args);\nmessages.push(...)",
+            "explanation": "Run the requested tool and append both the request and result to the history so the next call sees them."
+          },
+          {
+            "code": "throw new Error(\"step limit reached\");",
+            "explanation": "A loop must always terminate."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: a graph with checkpoints, a crash and a resume (runnable offline)",
+        "code": "const checkpoints = new Map();\n\nconst nodes = {\n  lookup: (s) => ({ ...s, order: { id: s.orderId, paid: 2 } }),\n  decide: (s) => ({ ...s, refund: s.order.paid > 1 }),\n  refund: (s) => {\n    if (s.crashOnce) throw new Error(\"payments API down\");\n    return { ...s, done: \"refunded\" };\n  },\n};\nconst edges = { lookup: \"decide\", decide: (s) => (s.refund ? \"refund\" : null), refund: null };\n\nfunction runGraph(threadId, start, initial) {\n  let saved = checkpoints.get(threadId);\n  let node = saved ? saved.next : start;\n  let state = saved ? saved.state : initial;\n  while (node) {\n    state = nodes[node](state);\n    const edge = edges[node];\n    node = typeof edge === \"function\" ? edge(state) : edge;\n    checkpoints.set(threadId, { state, next: node });\n    console.log(\"saved after\", node ? \"step before \" + node : \"end\");\n  }\n  return state;\n}\n\ntry {\n  runGraph(\"t1\", \"lookup\", { orderId: \"A1\", crashOnce: true });\n} catch (err) {\n  console.log(\"crashed:\", err.message, \"| resume at:\", checkpoints.get(\"t1\").next);\n}\nconst resumed = checkpoints.get(\"t1\");\nresumed.state.crashOnce = false;\nconsole.log(runGraph(\"t1\", \"lookup\").done);",
+        "explanation": "State is saved after every node. The refund node fails, the run stops with the checkpoint pointing at it, and resuming continues from there without redoing lookup and decide."
       }
     ],
-    "howItWorks": "You declare tools and a flow (often a graph of steps). The framework runs the loop, manages messages and state, and calls hooks you provide.",
-    "whyItExists": "Teams were rewriting the same loop, memory and tracing code every time.",
-    "whenToUse": "When you need saved state, branching, approvals or tracing out of the box.",
-    "whenNotToUse": "For a small agent, a plain loop is clearer and easier to debug.",
+    "howItWorks": "1. You declare tools and a flow: nodes (model step, tool step, human approval) and edges (fixed or chosen by a function of state).\n2. The runtime keeps a **state** object, runs a node, merges its output into state, picks the next node, and writes a **checkpoint** keyed by a thread or run id.\n3. On a crash, pause or approval, the run stops; a later call with the same thread id loads the checkpoint and continues from the saved next node.\n4. Hooks and a tracer observe every step.",
+    "whyItExists": "Teams kept rewriting the same loop, state storage, retry and tracing code, and getting the hard parts (pause, resume, approval, parallel steps) subtly wrong. Frameworks standardise those parts so you focus on tools and domain logic.",
+    "whenToUse": "When runs must survive restarts or wait for a human, when the flow has branches or parallel steps, or when several engineers need a shared structure and tracing out of the box.",
+    "whenNotToUse": "For a small agent with one loop and a few tools, a plain function is clearer and easier to debug. Do not adopt one before you can explain the loop it replaces.",
     "commonMistakes": [
-      "Adopting a framework before understanding the loop.",
-      "Locking all logic inside framework specifics.",
-      "Not reading what the framework sends to the model."
+      "Adopting a framework before building a loop by hand, so nobody can tell framework behaviour from model behaviour.",
+      "Putting domain logic inside framework-specific classes, making a later switch a rewrite.",
+      "Never inspecting the actual prompt and messages the framework sends to the model.",
+      "Assuming resume is free of side effects; non-idempotent tools run twice after a crash.",
+      "Not pinning versions or versioning saved state, so an upgrade breaks in-flight runs."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "List three features you would need from a framework for a refund agent."
+        "prompt": "List which of these a refund agent needs from a framework and why: durable state, human approval, branching, parallel tool calls, tracing. Mark one you would not need for a one-shot FAQ bot."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Take the createAgent sketch and add an onStep callback used for logging."
+        "prompt": "Take the createAgent loop and add a per-run token budget in the onStep hook that stops the run when exceeded, then test it with a scripted model that never finishes."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Project: build an order-refund flow as a three-node graph with checkpoints stored in a JSON file, and add an approval node that pauses until a flag file exists."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: crash after a tool's side effect but before the checkpoint save, resume, and show the duplicate. Then fix it with an idempotency key and show the second run is a no-op."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page decision record choosing between a hand-written loop, a framework and a workflow engine for a specific customer: requirements, options, trade-offs, chosen option, and a migration or exit plan."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Why build a loop by hand first?",
-        "answer": "It teaches what frameworks do, which makes debugging them much easier."
+        "question": "What does an agent framework actually do for you?",
+        "answer": "It packages the loop, tool dispatch, message and state handling, retries, tracing hooks and often checkpointed graph execution."
       },
       {
-        "question": "What should drive framework choice?",
-        "answer": "The features you need, such as state saving, branching, approvals and tracing."
+        "question": "Why build a loop by hand before using a framework?",
+        "answer": "It shows what the framework does, so when a run misbehaves you can tell whether the cause is the model, your tools or the framework. It also tells you whether you need a framework at all."
+      },
+      {
+        "question": "How would you choose between LangGraph-style graphs and a plain loop?",
+        "answer": "If runs need durable state, human approval or branching, a graph runtime earns its cost. If it is one loop with a few tools and short runs, a plain function is simpler. Decide on those needs and on team familiarity, not popularity."
+      },
+      {
+        "question": "A resumed run charged the customer twice. What happened and how do you prevent it?",
+        "answer": "The run crashed after the side effect but before the checkpoint was saved, so resume repeated the step. Make the tool idempotent with a key derived from run id and step, and have the downstream system dedupe on that key. Also checkpoint around side effects."
+      },
+      {
+        "question": "How do you limit lock-in to a framework?",
+        "answer": "Keep tools and domain logic as plain functions with typed inputs, keep prompts in your own files, and let the framework only connect them. Then replacing it means rewriting the wiring, not the business logic."
+      },
+      {
+        "question": "What would you check before upgrading the framework in production?",
+        "answer": "Read the changelog for state and API changes, run the evaluation suite on the new version, and load several old checkpoints to confirm in-flight runs resume. Roll out gradually and keep the old version pinned for rollback."
       }
     ],
     "relatedTopics": [
       "agent-execution-loop",
-      "when-to-use-workflows-instead-of-agents"
+      "when-to-use-workflows-instead-of-agents",
+      "agent-state-management",
+      "human-in-the-loop-workflows",
+      "agent-tracing"
     ],
     "keywords": [
       "framework",
-      "LangGraph",
       "orchestration",
-      "SDK"
+      "LangGraph",
+      "checkpoint",
+      "state graph",
+      "agent loop",
+      "idempotency"
     ]
   },
   {

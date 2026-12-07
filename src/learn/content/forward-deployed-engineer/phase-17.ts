@@ -6,54 +6,118 @@ export const phase17Topics: Topic[] = [
     "title": "Production release management",
     "level": "beginner",
     "description": "Phase 17 (Production operations): shipping changes to customers in a controlled, repeatable and reversible way.",
-    "explanation": "Release management is the process of getting code from a developer's machine into production safely. A good release is small, tested, announced and easy to undo.\n\n- Ship small changes often. Small releases are easier to understand and roll back.\n- Use a pipeline that builds, tests and deploys the same way every time.\n- Separate **deploy** (code is live) from **release** (users see it) with **feature flags**.\n- Have a rollback plan before you start.\n- Write release notes and tell the customer about risky changes.",
-    "analogy": "It is like a flight checklist: the same steps every time, and a plan for turning back.",
+    "explanation": "A **release** is the act of making a change available to real users. Release management is the set of habits that makes it boring: a repeatable pipeline, small changes, a way to turn a change off, and a plan to go back. As a forward deployed engineer you often ship into a customer's environment, so you also own the coordination: who is told, when, and who can approve.\n\nThe key idea is separating two things people blur together. A **deploy** puts new code on servers. A **release** exposes it to users. A **feature flag** (a runtime switch read from config) lets you deploy dark code, then release it to 1 percent, then 100 percent, then turn it off in seconds without a new deploy. Rollback of a flag is far faster and safer than rolling back a build.\n\nA sound release flow commonly looks like this:\n1. Merge small change; CI builds one **immutable artifact** (a versioned image or package) once.\n2. The same artifact is promoted through staging to production; config differs, code does not.\n3. Run **smoke tests** (a handful of critical checks) right after deploy.\n4. Watch error rate, latency and business metrics for a set window.\n5. Roll back or flag off on the first bad signal; decide cause later.\n\nSenior details: keep a **release record** (version, time, owner, changes, rollback command); agree a **freeze window** for risky times such as month-end for a finance customer; make rollback a tested path, not a theory; and know which changes cannot be rolled back (data migrations, sent emails, external side effects) and give those extra review.\n\n**What actually goes wrong in production:**\n- **Rollback that does not work.** The old build cannot read data the new build wrote. Fix: make schema changes backward compatible and release them separately from code.\n- **Works in staging, fails in prod.** Config or data differs. Fix: promote the same artifact, diff config, and run smoke tests against production after deploy.\n- **Big-bang Friday release.** Many changes ship together, nobody can tell which broke things. Fix: small batches, ship early in the week, and one named owner watching.",
+    "analogy": "It is like a flight checklist: the same steps every time, a watched takeoff, and an agreed way to turn back.",
     "examples": [
       {
-        "title": "A feature flag check",
-        "code": "const flags = { newReportPage: false };\n\nfunction renderReport(user) {\n  return flags.newReportPage ? \"new page for \" + user : \"old page for \" + user;\n}\n\nconsole.log(renderReport(\"ana\"));",
-        "language": "javascript",
-        "explanation": "The new code can be deployed turned off, then switched on later without another deploy."
+        "title": "Percentage flag with a kill switch",
+        "code": "const flags = { newCheckout: { enabled: true, percent: 25 } };\n\nfunction bucket(userId) {\n  let hash = 0;\n  for (const char of userId) hash = (hash * 31 + char.charCodeAt(0)) % 100;\n  return hash;\n}\n\nfunction isOn(flagName, userId) {\n  const flag = flags[flagName];\n  if (!flag || !flag.enabled) return false;\n  return bucket(userId) < flag.percent;\n}\n\nconst users = [\"ana\", \"bo\", \"chen\", \"dia\", \"eli\", \"fay\", \"gus\", \"hal\"];\nconsole.log(users.map((u) => u + \":\" + isOn(\"newCheckout\", u)).join(\" \"));\nflags.newCheckout.enabled = false;\nconsole.log(users.some((u) => isOn(\"newCheckout\", u)));",
+        "explanation": "Runs as is. The same user always lands in the same bucket, so a 25 percent rollout is stable, and flipping enabled to false turns the feature off for everyone with no deploy.",
+        "walkthrough": [
+          {
+            "code": "const flags = { newCheckout: { enabled: true, percent: 25 } };",
+            "explanation": "Flag state is data, not code, so it can change without a deploy. In real systems it is loaded from a config service."
+          },
+          {
+            "code": "hash = (hash * 31 + char.charCodeAt(0)) % 100;",
+            "explanation": "Turn the user id into a stable number from 0 to 99. Same id, same bucket, every request."
+          },
+          {
+            "code": "if (!flag || !flag.enabled) return false;",
+            "explanation": "The kill switch comes first. Unknown flags default to off, the safe direction."
+          },
+          {
+            "code": "return bucket(userId) < flag.percent;",
+            "explanation": "Only users whose bucket is below the percentage see the feature. Raising percent adds users and never removes earlier ones."
+          },
+          {
+            "code": "flags.newCheckout.enabled = false;",
+            "explanation": "Releasing to nobody again is one config change. The final line prints false: no user sees the feature."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: smoke test triggers rollback",
+        "code": "let current = \"v1\";\n\nfunction deploy(version, smokeTest) {\n  const previous = current;\n  current = version;\n  if (!smokeTest(version)) {\n    current = previous;\n    return { ok: false, reason: \"smoke test failed\", servingNow: previous };\n  }\n  return { ok: true, servingNow: version };\n}\n\nconst smokeTest = (version) => version !== \"v3\";\n\nconsole.log(deploy(\"v2\", smokeTest));\nconsole.log(deploy(\"v3\", smokeTest));\nconsole.log(current);",
+        "explanation": "Runs as is. v2 passes the check and stays live; v3 fails it and the previous version is restored automatically. Real pipelines do the same with a health endpoint and the platform's rollback command."
       }
     ],
-    "howItWorks": "A change is merged, the pipeline builds and tests it, it is deployed to staging and then production, and the team watches key metrics. If they worsen, you roll back or turn the flag off.",
-    "whyItExists": "Most outages follow a change, so controlling change controls risk.",
-    "whenToUse": "Use it for every production change, with more ceremony for riskier ones.",
-    "whenNotToUse": "Do not add heavy approval steps to tiny low-risk changes. That slows the team without adding safety.",
+    "howItWorks": "A change moves through gates. Each gate either passes it forward or stops it, and every stage after deploy has an exit back to the previous version. Config and flags are the fast levers; redeploying the old artifact is the slower one.",
+    "diagram": "commit -> CI build -> artifact v42 (immutable)\n                          |\n          staging deploy -> smoke tests\n                          |\n          prod deploy (flag OFF)\n                          |\n          smoke tests -> flag 1% -> 25% -> 100%\n                          |\n          bad signal at any step: flag off,\n          or redeploy artifact v41",
+    "whyItExists": "Most outages follow a change, so the release process is where reliability is won. Customers also expect predictability: they plan around your releases. The alternative, manual copy-and-restart deploys, is cheap at first but unrepeatable and unreviewable.",
+    "whenToUse": "Use disciplined releases for anything customers depend on, and use flags when a change is risky, needs gradual exposure, or must be switchable by someone who cannot deploy. Use release notes and customer notice whenever behavior or an integration contract changes.",
+    "whenNotToUse": "Do not wrap every trivial change in a flag; each flag is code paths you must test and later delete. For a throwaway prototype or an internal script, a full gated pipeline is overhead. Prefer a simple deploy with a quick revert in those cases.",
     "commonMistakes": [
-      "Big releases that bundle many changes and are hard to debug.",
-      "No tested rollback path.",
-      "Releasing on Friday evening with nobody watching."
+      "Bundling many changes in one release so a failure cannot be traced to a cause.",
+      "Rebuilding the artifact per environment, so production runs something nobody tested.",
+      "Never testing rollback, then discovering during an incident that it needs a manual database fix.",
+      "Leaving old feature flags in the code for years until nobody knows what they do.",
+      "Releasing right before a weekend or the customer's busiest period with nobody watching.",
+      "Skipping release notes, so the customer's team learns about a behavior change from an incident."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Write a release checklist for a service: tests, migration check, rollback step, who to notify, what to watch afterward."
+        "prompt": "Explain in your own words the difference between deploy and release, and draw a pipeline from commit to production marking where each happens. Name one thing a flag can do that a rollback cannot."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Add a feature flag to a small app read from an environment variable, and show the behavior flip without a code change."
+        "prompt": "Extend the flag example so percent can be set per customer id and so unknown flags log a warning. Add three assertions covering stable bucketing, kill switch and default-off."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: write a deploy script for a small service that records version and timestamp to a file, runs a health check, and restores the previous version automatically on failure."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: ship a version whose health check passes but whose database write fails, and a version that needs a new column. Show which of these rollback fixes and which it does not, and add a check that would have caught each."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page release runbook: pre-release checklist, owner and approver, watch window and metrics, rollback triggers with exact commands, customer communication template, and freeze rules."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is the difference between deploy and release?",
-        "answer": "Deploy puts the code on production servers. Release makes the feature visible to users. Feature flags let you separate the two."
+        "question": "What is the difference between a deploy and a release?",
+        "answer": "A deploy puts code on servers; a release makes it visible to users. Separating them with feature flags lets you ship dark, expose gradually and turn off instantly, which lowers the blast radius of each step."
       },
       {
-        "question": "How do you make releases safer?",
-        "answer": "Keep them small, automate tests and deployment, use flags or gradual rollouts, monitor after release, and keep a quick rollback."
+        "question": "Why promote one artifact through environments instead of rebuilding?",
+        "answer": "A rebuild can pull different dependency versions or inputs, so what ran in staging is not what runs in production. One immutable, versioned artifact with environment-specific config makes tests meaningful and rollback exact."
+      },
+      {
+        "question": "A release caused errors 10 minutes after deploy. What do you do?",
+        "answer": "Stop the investigation and restore service first: flag off or roll back, then confirm metrics recover. Communicate status, and only afterwards find the root cause and write it up. Debugging live on a burning release prolongs customer impact."
+      },
+      {
+        "question": "When is rollback not enough?",
+        "answer": "When the change had irreversible effects: a destructive migration, data written in a new format, emails or payments sent. Then you roll forward with a fix, or restore data. Avoid this by making data changes backward compatible and releasing them separately from code."
+      },
+      {
+        "question": "How would you release a risky change into a customer's regulated environment?",
+        "answer": "Agree a window and approver in advance, rehearse in a staging copy, use a flag or canary so exposure is gradual, keep a named person watching, and give the customer a rollback decision point. Trade-off: slower, but the customer keeps control."
+      },
+      {
+        "question": "What are the costs of feature flags?",
+        "answer": "Every flag doubles a code path to test and creates config that can be wrong. Stale flags become hidden bugs. Treat flags as temporary: owner, purpose and removal date, and delete them once fully rolled out."
       }
     ],
     "relatedTopics": [
+      "zero-downtime-deployments",
       "canary-releases",
-      "zero-downtime-deployments"
+      "blue-green-deployments",
+      "incident-response",
+      "runbooks"
     ],
     "keywords": [
       "release",
-      "feature flags",
+      "deploy",
+      "feature flag",
       "rollback",
-      "pipeline"
+      "smoke test",
+      "artifact",
+      "CI/CD"
     ]
   },
   {
@@ -61,54 +125,118 @@ export const phase17Topics: Topic[] = [
     "title": "Backward compatibility",
     "level": "beginner",
     "description": "Phase 17 (Production operations): changing a system without breaking the clients that already depend on it.",
-    "explanation": "A change is **backward compatible** if existing clients keep working without any update. This matters because you cannot upgrade every customer system at the same time.\n\n- Adding an optional field or a new endpoint is usually safe.\n- Removing or renaming a field, changing a type, or making an optional field required is breaking.\n- Clients should ignore fields they do not know.\n- When you must break something, **version** the API and give a deprecation period.",
-    "analogy": "It is like a phone charger port: new phones can add features, but the old cables should still fit.",
+    "explanation": "A change is **backward compatible** when clients written against the old version keep working unchanged. It applies to anything with consumers you do not control: HTTP APIs, webhooks, message formats, database schemas, file formats, CLI flags. In a customer engagement the consumer is often a system you cannot see or redeploy on demand, so compatibility is how you avoid coordinated upgrades.\n\nTwo directions matter. **Backward compatible**: new server, old client. **Forward compatible**: old server, new client or data. During any rolling deploy, rollback or message replay, both versions coexist, so you need both. The working rule is **be conservative in what you send and liberal in what you accept**, called the **tolerant reader**: ignore unknown fields, apply defaults for missing optional ones, and validate only what you actually use.\n\nCommonly safe changes: adding an optional field, adding an endpoint, adding an enum value only if clients handle unknown values, widening accepted input. Commonly breaking: removing or renaming a field, changing a type or unit, making an optional field required, tightening validation, changing error codes or ordering that clients depend on, and changing the meaning of a value while keeping its name.\n\nWhen you must break something, use **expand then contract**: add the new shape alongside the old, migrate consumers, watch usage until the old one is unused, then remove it. Announce a **deprecation** with a date, emit a warning header or log, and track who still calls the old path. Versioning (`/v2`) is the last resort because you then maintain both.\n\n**What actually goes wrong in production:**\n- **Silent semantic change.** `amount` switches from dollars to cents; schemas still match, totals are wrong. Fix: new field name, contract tests with real examples.\n- **Strict client rejects a new field.** A customer's parser fails on an unknown key. Fix: document that clients must ignore extras, and test against the oldest client you support.\n- **Rollback reads new data.** Old code meets rows or messages written by new code. Fix: deploy readers before writers, and keep old code able to read the new format.",
+    "analogy": "It is like a phone charger port: newer phones can add features, but the old cables should still fit.",
     "examples": [
       {
         "title": "Tolerant reader",
-        "code": "function readUser(payload) {\n  return {\n    id: payload.id,\n    name: payload.name ?? payload.full_name ?? \"unknown\",\n  };\n}\n\nconsole.log(readUser({ id: 1, full_name: \"Ana Silva\", extra: true }));",
-        "language": "javascript",
-        "explanation": "It accepts the old and new field name and ignores unknown fields, so either server version works."
+        "code": "function readOrder(payload) {\n  const order = JSON.parse(payload);\n  if (typeof order.id !== \"string\") throw new Error(\"order.id is required\");\n  return {\n    id: order.id,\n    total: Number(order.total ?? 0),\n    currency: order.currency ?? \"USD\",\n  };\n}\n\nconst old = '{\"id\":\"A1\",\"total\":\"19.5\"}';\nconst newer = '{\"id\":\"A2\",\"total\":20,\"currency\":\"EUR\",\"giftWrap\":true}';\nconsole.log(readOrder(old));\nconsole.log(readOrder(newer));\ntry {\n  readOrder('{\"total\":5}');\n} catch (error) {\n  console.log(\"rejected:\", error.message);\n}",
+        "explanation": "Runs as is. The reader accepts an old payload without currency, a newer one with an extra giftWrap field, and fails clearly only when the one field it truly needs is missing.",
+        "walkthrough": [
+          {
+            "code": "const order = JSON.parse(payload);",
+            "explanation": "Parse once, then pick only what this reader needs."
+          },
+          {
+            "code": "if (typeof order.id !== \"string\") throw new Error(\"order.id is required\");",
+            "explanation": "Validate the minimum required field and fail with a clear message at the edge."
+          },
+          {
+            "code": "total: Number(order.total ?? 0),",
+            "explanation": "Missing optional values get a default, and old clients that send a numeric string still work."
+          },
+          {
+            "code": "currency: order.currency ?? \"USD\",",
+            "explanation": "A field added later has a default, so payloads from before it existed are still valid."
+          },
+          {
+            "code": "giftWrap: true",
+            "explanation": "The newer payload carries a field this reader does not know. It is ignored instead of rejected, so producers can evolve first."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: a breaking-change detector (Python)",
+        "code": "def breaking_changes(old, new):\n    problems = []\n    for name, spec in old.items():\n        if name not in new:\n            problems.append(\"removed field \" + name)\n        elif new[name][\"type\"] != spec[\"type\"]:\n            problems.append(\"type of \" + name + \" changed\")\n    for name, spec in new.items():\n        if name not in old and spec[\"required\"]:\n            problems.append(\"new required field \" + name)\n    return problems\n\nv1 = {\"id\": {\"type\": \"string\", \"required\": True}, \"qty\": {\"type\": \"int\", \"required\": True}}\nv2 = {\"id\": {\"type\": \"string\", \"required\": True}, \"qty\": {\"type\": \"string\", \"required\": True},\n      \"region\": {\"type\": \"string\", \"required\": True}}\nv3 = dict(v1, note={\"type\": \"string\", \"required\": False})\nprint(breaking_changes(v1, v2))\nprint(breaking_changes(v1, v3))",
+        "language": "python",
+        "explanation": "Runs as is. It compares two schema versions and flags removed fields, type changes and new required fields. The optional note field in v3 is reported as safe. Wire something like this into CI to catch accidents."
       }
     ],
-    "howItWorks": "Make additive changes first, keep old behavior while both versions run, move clients over, then remove the old behavior later. This is often called expand, then contract.",
-    "whyItExists": "Customers run many versions of clients and integrations, and a breaking change can stop their business.",
-    "whenToUse": "Use it for any API, event format, file format or database column that others rely on.",
-    "whenNotToUse": "A private, single-owner interface that you can update everywhere in one release does not need long compatibility windows.",
+    "howItWorks": "Compatibility is judged from the consumer's side: does every request or message a deployed client can still produce get handled, and does every response still parse. You protect it with additive-only schema rules, defaults, tolerant parsing, and tests that replay old payloads against new code.",
+    "diagram": "old client --v1 payload--> new server   must still work\nnew client --v2 payload--> old server   during rollout/rollback\n\nexpand:   add new field, keep old\nmigrate:  move consumers, watch usage\ncontract: remove old after zero use",
+    "whyItExists": "You cannot upgrade every consumer simultaneously, and during deployments two versions run side by side anyway. Compatibility turns a risky all-at-once migration into independent, reversible steps. The alternative is lockstep releases with every customer, which does not scale.",
+    "whenToUse": "Treat every public or cross-team interface as a compatibility contract: APIs, webhooks, events, database columns read by several services, exported files. Apply it especially to anything a customer integrated against.",
+    "whenNotToUse": "A private function or an internal module with one caller in the same repo can change freely. Do not freeze a bad design forever for a client that is gone; with usage data and a deprecation window, a clean break is better than permanent shims.",
     "commonMistakes": [
-      "Renaming a field because the old name looks ugly.",
-      "Changing the meaning of a value while keeping its name.",
-      "Removing something without checking who still uses it."
+      "Renaming a field because the name is nicer, instead of adding the new one and deprecating the old.",
+      "Making a new field required, which rejects every existing client.",
+      "Changing units or meaning while keeping the same field name and type.",
+      "Adding an enum value without checking that clients handle unknown values.",
+      "Removing the old path based on a guess instead of measured zero usage.",
+      "Treating a version number as a free pass and never testing the old version again."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Given a JSON API response, list three changes that are safe and three that break clients."
+        "prompt": "Classify each as safe or breaking and say why: add optional field, rename field, change int to string, add endpoint, tighten max length, add enum value, change a default."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Rename a field from `name` to `fullName` in a small API by returning both for a while, update a client, then remove the old one."
+        "prompt": "Extend the schema checker to also flag a field changing from optional to required and an enum losing a value. Add a test case for each."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: take a small JSON API, add a field splitting name into first and last using expand then contract, and keep a fixtures folder of old payloads that must always parse."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: roll the new reader back while data written by the new writer exists, and send a payload with unknown fields and wrong types to the tolerant reader. Record what fails and add handling."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page deprecation policy: what counts as breaking, notice period, how usage is measured, warning mechanism, who approves removal, and a customer-facing notice template."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Is adding a field to an API response breaking?",
-        "answer": "Usually not, if clients ignore unknown fields. Removing, renaming or changing the type of a field is breaking."
+        "question": "What is a backward compatible change?",
+        "answer": "One where existing clients keep working without modification. Adding optional fields or endpoints usually qualifies; removing or renaming fields, changing types, or making optional fields required does not."
       },
       {
-        "question": "How do you retire an old API version?",
-        "answer": "Announce deprecation with a date, monitor who still calls it, help them migrate, and only then remove it."
+        "question": "What is the tolerant reader pattern and its downside?",
+        "answer": "Readers ignore unknown fields and default missing optional ones, so producers can evolve independently. The downside is that typos and real mistakes can pass silently, so you still validate the fields you rely on and monitor for unexpected input."
+      },
+      {
+        "question": "How do you rename a database column with zero downtime?",
+        "answer": "Expand then contract: add the new column, write both, backfill, switch reads, stop writing the old one, and drop it in a later release once nothing reads it. A direct rename breaks any running old version and makes rollback impossible."
+      },
+      {
+        "question": "A customer says their integration broke after your release, but the schema did not change. What could it be?",
+        "answer": "A semantic change: units, rounding, ordering, default values, error codes, rate limits or timing. Schemas do not capture behavior, so compare real before-and-after responses, restore the old behavior behind a flag, and add contract tests with recorded examples."
+      },
+      {
+        "question": "When is API versioning the right choice?",
+        "answer": "When a change cannot be expressed additively, such as a different resource model or semantics. Cost: you maintain and test both versions. So prefer additive evolution and keep versions for rare, planned breaks with a sunset date."
+      },
+      {
+        "question": "How do you decide when to remove a deprecated field?",
+        "answer": "Use data, not calendars alone: log callers of the old path, notify them directly, and remove when usage is zero or the agreed date passes with sign-off. Keep the removal in its own release so it is easy to revert."
       }
     ],
     "relatedTopics": [
       "database-migration-safety",
-      "zero-downtime-deployments"
+      "zero-downtime-deployments",
+      "production-release-management",
+      "long-term-maintenance"
     ],
     "keywords": [
-      "compatibility",
-      "versioning",
+      "backward compatibility",
+      "tolerant reader",
       "deprecation",
-      "API"
+      "expand and contract",
+      "API versioning",
+      "schema",
+      "contract test"
     ]
   },
   {
@@ -392,53 +520,119 @@ export const phase17Topics: Topic[] = [
     "title": "Blue-green deployments",
     "level": "beginner",
     "description": "Phase 17 (Production operations): running two identical environments and switching traffic between them.",
-    "explanation": "In a **blue-green deployment** you keep two identical production environments. Blue serves users now. You deploy the new version to green, test it, then switch traffic from blue to green all at once.\n\nIf green has problems, you switch back to blue immediately, which makes rollback very fast. The cost is running double the infrastructure during the switch, and shared things like the database must work with both versions.",
-    "analogy": "It is like having a spare stage ready: set up the next act behind the curtain, then swap stages in one move.",
+    "explanation": "In a **blue-green deployment** you run two complete, identical production environments. **Blue** serves users today. You install the new version in **green**, test it with no live traffic, then flip the router (load balancer, DNS record or service selector) so all traffic goes to green. Blue stays up, idle, as the instant way back.\n\nIts main strength is that the **switch is atomic and reversible**: users are never served by a half-deployed mix, and rollback is another flip, taking seconds rather than a rebuild. Its main costs are running about double the capacity during the window, and one thing it cannot do for you: shared state.\n\nThe hard part is the **database**. Blue and green normally share one datastore, so both versions must work with the same schema. That is why blue-green is paired with **expand then contract** migrations: add columns first (both versions tolerate them), switch traffic, and only much later remove old ones. Also consider sessions, caches, background workers, and queue consumers. If both colors consume the same queue, they briefly process jobs concurrently.\n\nPractical details: use a health check on green that exercises dependencies, not just a 200; warm caches and connection pools before the flip; drain in-flight requests on blue; keep blue for a soak period before reuse; and for DNS-based switching remember TTL and client caching mean a flip is not instant for everyone, so a load balancer or service-mesh switch is cleaner.\n\n**What actually goes wrong in production:**\n- **Rollback hits an incompatible schema.** Green ran a destructive migration, so blue cannot start. Fix: additive-only migrations until blue is retired.\n- **Green is healthy but cold.** First real traffic overloads it. Fix: warm-up, or shift gradually after the flip.\n- **Double processing.** Both colors run the same scheduled job or consumer. Fix: leader election or run jobs only on the live color.",
+    "analogy": "It is like a spare stage: set up the next act behind the curtain, then swap stages in one move, keeping the old one ready.",
     "examples": [
       {
         "title": "Switching a pointer",
-        "code": "const environments = { blue: \"v1\", green: \"v2\" };\nlet live = \"blue\";\n\nfunction switchTo(name) {\n  live = name;\n  return \"serving \" + environments[live];\n}\n\nconsole.log(switchTo(\"green\"));\nconsole.log(switchTo(\"blue\"));",
-        "language": "javascript",
-        "explanation": "The switch is just changing which environment the router points to, and switching back is the same step."
+        "code": "const pools = {\n  blue: { version: \"v1\", healthy: true },\n  green: { version: \"v2\", healthy: false },\n};\nlet live = \"blue\";\n\nfunction handle(request) {\n  return request + \" served by \" + pools[live].version;\n}\n\nfunction switchTo(target) {\n  if (!pools[target].healthy) throw new Error(target + \" failed health check\");\n  live = target;\n}\n\nconsole.log(handle(\"req1\"));\ntry {\n  switchTo(\"green\");\n} catch (error) {\n  console.log(error.message);\n}\npools.green.healthy = true;\nswitchTo(\"green\");\nconsole.log(handle(\"req2\"));\nswitchTo(\"blue\");\nconsole.log(handle(\"req3\"));",
+        "explanation": "Runs as is. Traffic is just a pointer to a pool. The switch refuses an unhealthy target, succeeds after green is healthy, and rollback is the same one-line switch back to blue.",
+        "walkthrough": [
+          {
+            "code": "let live = \"blue\";",
+            "explanation": "The only thing that decides who serves traffic is this pointer, standing in for a load balancer target."
+          },
+          {
+            "code": "return request + \" served by \" + pools[live].version;",
+            "explanation": "Every request reads the pointer at call time, so changing it moves all new traffic at once."
+          },
+          {
+            "code": "if (!pools[target].healthy) throw new Error(target + \" failed health check\");",
+            "explanation": "Never flip to an environment that is not verified healthy. The first attempt is rejected here."
+          },
+          {
+            "code": "switchTo(\"green\");",
+            "explanation": "After green passes, the flip is one assignment. req2 is served by v2."
+          },
+          {
+            "code": "switchTo(\"blue\");",
+            "explanation": "Rollback is the same operation in reverse. req3 is served by v1 again, since blue was never touched."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: rollback after a destructive migration (Python)",
+        "code": "def run(migration):\n    rows = [{\"id\": 1, \"name\": \"Ada Lovelace\"}]\n    if migration == \"destructive\":\n        rows = [{\"id\": 1, \"first\": \"Ada\", \"last\": \"Lovelace\"}]\n    else:\n        rows[0].update(first=\"Ada\", last=\"Lovelace\")\n\n    def blue_read(row):\n        return row[\"name\"]\n\n    try:\n        return \"rollback ok: \" + blue_read(rows[0])\n    except KeyError as error:\n        return \"rollback broken, missing column \" + str(error)\n\nprint(\"rename in place:\", run(\"destructive\"))\nprint(\"add then drop later:\", run(\"additive\"))",
+        "language": "python",
+        "explanation": "Runs as is. When the migration replaces the name column in place, the blue version cannot read the data after rollback. Adding columns first and dropping the old one in a later release keeps blue working."
       }
     ],
-    "howItWorks": "Deploy to the idle environment, run smoke tests, change the load balancer or DNS to point at it, watch metrics, and keep the old one for a while as the fallback.",
-    "whyItExists": "It gives a fast, low-risk rollback and lets you test the new version in a production-like setting before users hit it.",
-    "whenToUse": "Use it when you want an instant switch and instant rollback, and can afford the extra capacity.",
-    "whenNotToUse": "Do not use it when a database change is not compatible with both versions, or when the cost of doubling is too high.",
+    "howItWorks": "A router points at one environment. You deploy to the idle one, run health and smoke checks against it directly, flip the pointer, watch metrics, and keep the old environment on standby until you are confident. Then the old color becomes the next release's target.",
+    "diagram": "            +---------+\nusers ----> | router  |\n            +----+----+\n        live     |     idle\n   +-------------+------------+\n   |  BLUE v1    |  GREEN v2  |\n   +------+------+------+-----+\n          \\            /\n           +-- shared DB --+",
+    "whyItExists": "Rolling updates leave a mix of versions serving users and make rollback slow. Blue-green gives an all-at-once cutover with a very fast undo, at the price of extra infrastructure. The alternative, in-place deploys, is cheaper but riskier.",
+    "whenToUse": "Use it when you need near-instant rollback and a clean cutover, for example a customer-facing API with strict uptime, a major version upgrade, or an infrastructure change you want to rehearse on production-like hardware. It suits stateless services best.",
+    "whenNotToUse": "It is a poor fit when doubling capacity is too costly, when the app holds heavy local state, or when schema changes are not backward compatible. A canary release gives gradual exposure with less spare capacity, and a rolling update is fine for low-risk internal services.",
     "commonMistakes": [
-      "Shared database changes that break the old environment, so rollback fails.",
-      "Environments that drift apart so green is not really identical.",
-      "Shutting down blue immediately."
+      "Running a destructive schema migration so blue cannot be a valid rollback target.",
+      "Flipping to green on a shallow health check that does not touch the database or dependencies.",
+      "Sending 100 percent of traffic to a cold green with empty caches and pools.",
+      "Letting both colors run the same scheduled jobs or queue consumers.",
+      "Relying on DNS changes for the flip and forgetting client and resolver caching.",
+      "Tearing down blue immediately, leaving no fast rollback."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Draw the steps of a blue-green release, marking where traffic switches and where rollback happens."
+        "prompt": "Draw blue-green with a shared database. Mark what is duplicated, what is shared, and which resource makes rollback hard."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Run two versions of a small server on different ports and a tiny proxy whose target you can flip between them with a command."
+        "prompt": "Extend the router example with a drain step: finish in-flight requests on the old pool before marking it idle, and a deploy function that targets whichever color is idle."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: with two copies of a small web app behind a local reverse proxy config, script the flip by rewriting one upstream line and reloading, plus a health check gate."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: add a migration that drops a column, flip, then roll back. Then redo it as expand, switch, contract and show rollback works. Also test a green with a failing dependency check."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a decision record comparing blue-green, rolling and canary for one real service: capacity cost, rollback time, state handling, and your recommendation with the conditions that would change it."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is the main benefit of blue-green?",
-        "answer": "Rollback is just switching traffic back to the old environment, so it is fast and low risk."
+        "question": "How does blue-green differ from a rolling update?",
+        "answer": "A rolling update replaces instances gradually, so old and new serve together and rollback means rolling again. Blue-green prepares a full second environment and cuts over at once, giving fast rollback but needing extra capacity."
       },
       {
-        "question": "What is the hardest part?",
-        "answer": "Data. Both versions share the database, so schema changes must be compatible with both, and in-flight sessions need care."
+        "question": "How do you handle the database in blue-green?",
+        "answer": "Assume both versions share it, so migrations must be backward compatible: add first, switch traffic, remove later in a separate release. Destructive changes wait until the old color is retired, otherwise rollback is not real."
+      },
+      {
+        "question": "Green passed health checks but errors spike after the flip. What now?",
+        "answer": "Flip back to blue immediately, since it is still running, then investigate with captured logs and a replay against green. Afterwards improve the check to cover what it missed, such as warm-up, dependency calls or real request shapes."
+      },
+      {
+        "question": "Why might DNS be a poor switch mechanism?",
+        "answer": "Resolvers and clients cache records beyond the TTL, so some users keep hitting the old color for minutes or longer, and rollback has the same delay. A load balancer or service selector switches centrally and reliably."
+      },
+      {
+        "question": "What state besides the database can break a cutover?",
+        "answer": "Sessions stored in memory, caches, uploaded files on local disk, scheduled jobs and queue consumers. Move session and files to shared stores, and make sure jobs run on one color only."
+      },
+      {
+        "question": "A customer cannot afford double infrastructure. What do you suggest?",
+        "answer": "A canary or a rolling update with a readiness gate and a fast flag or redeploy rollback, accepting a longer mixed-version period. You trade some rollback speed for cost, so compensate with good metrics and small batches."
       }
     ],
     "relatedTopics": [
       "canary-releases",
-      "zero-downtime-deployments"
+      "zero-downtime-deployments",
+      "database-migration-safety",
+      "production-release-management",
+      "backward-compatibility"
     ],
     "keywords": [
       "blue-green",
+      "cutover",
       "rollback",
-      "traffic switch"
+      "load balancer",
+      "expand and contract",
+      "zero downtime",
+      "environment"
     ]
   },
   {
@@ -446,53 +640,119 @@ export const phase17Topics: Topic[] = [
     "title": "Canary releases",
     "level": "beginner",
     "description": "Phase 17 (Production operations): sending a new version to a small share of traffic first to catch problems early.",
-    "explanation": "A **canary release** sends a small percentage of users (say 5 percent) to the new version while everyone else stays on the old one. You compare errors and latency between them. If it looks healthy, increase the share step by step. If not, send everyone back.\n\nIt limits how many people a bad release can hurt. It needs good monitoring, because you must be able to see the difference.",
+    "explanation": "A **canary release** sends a small slice of real traffic, say 1 to 5 percent, to the new version while everyone else stays on the old one. You compare the two groups on error rate, latency and business metrics. If the canary looks as good as the baseline you widen the slice in steps; if not, you send it all back. The name comes from the miners' canary: a small group meets the danger first.\n\nIt limits the **blast radius** (how many users a bad release can hurt) and it tests with real traffic, which staging cannot imitate. The price is that mixed versions run together, you need strong monitoring, and the decision needs enough data to be meaningful.\n\nMechanics: the router decides who is in the canary. For **sticky** behavior, hash a stable id (user or account) into a bucket from 0 to 99 and send buckets below the percentage to the canary, so the same user keeps the same experience and growing the percentage only adds users. Choose the unit carefully: per-request splitting can show one user two versions, per-customer suits B2B work.\n\nThe decision rule matters as much as the split. Define **before** release which signals count (error rate, p95 latency, saturation, a key business metric), the comparison (canary versus concurrent baseline, not versus last week), a **minimum sample size**, a soak time per step, and an automatic abort. Tools such as Argo Rollouts and Flagger automate this on Kubernetes, but the logic is the same.\n\n**What actually goes wrong in production:**\n- **Too little traffic to see the failure.** 1 percent of a quiet service gives a handful of requests, so zero errors means nothing. Fix: minimum request count, or canary by customer for longer.\n- **Bad cohort.** Canary users differ from baseline, such as one region. Fix: random hash buckets and compare against a concurrent control.\n- **Damage not visible in metrics.** Wrong data written but HTTP 200. Fix: business-level checks, and keep canary for writes that are reversible.",
     "analogy": "It is like canaries in a coal mine: a small group meets the danger first, so everyone else is warned.",
     "examples": [
       {
         "title": "Deterministic percentage rollout",
-        "code": "function inCanary(userId, percent) {\n  let hash = 0;\n  for (const char of String(userId)) {\n    hash = (hash * 31 + char.charCodeAt(0)) % 100;\n  }\n  return hash < percent;\n}\n\nconsole.log(inCanary(\"user-42\", 10), inCanary(\"user-42\", 100));",
-        "language": "javascript",
-        "explanation": "Hashing the user id means each user consistently gets the same version as the percentage grows."
+        "code": "const crypto = require(\"node:crypto\");\n\nfunction bucket(userId, salt) {\n  const digest = crypto.createHash(\"sha256\").update(salt + \":\" + userId).digest();\n  return digest.readUInt32BE(0) % 100;\n}\n\nfunction useCanary(userId, percent) {\n  return bucket(userId, \"release-42\") < percent;\n}\n\nconst users = Array.from({ length: 1000 }, (_, i) => \"user\" + i);\nfor (const percent of [1, 5, 25]) {\n  const inCanary = users.filter((u) => useCanary(u, percent));\n  console.log(percent + \"% ->\", inCanary.length, \"users\");\n}\nconst at5 = new Set(users.filter((u) => useCanary(u, 5)));\nconst at25 = users.filter((u) => useCanary(u, 25));\nconsole.log(\"5% users stay in 25%:\", [...at5].every((u) => at25.includes(u)));",
+        "explanation": "Runs as is. A hash of the user id gives a stable bucket, so counts land near the target percentage and everyone in the 5 percent canary is still in the canary at 25 percent. Adding a salt per release reshuffles who is in the group next time.",
+        "walkthrough": [
+          {
+            "code": "crypto.createHash(\"sha256\").update(salt + \":\" + userId).digest();",
+            "explanation": "Hash the salt plus the user id. Hashing spreads similar ids evenly instead of clustering them."
+          },
+          {
+            "code": "return digest.readUInt32BE(0) % 100;",
+            "explanation": "Reduce the hash to a bucket from 0 to 99. The same user and salt always produce the same bucket."
+          },
+          {
+            "code": "return bucket(userId, \"release-42\") < percent;",
+            "explanation": "A user is in the canary when their bucket is below the current percentage. The salt names this release."
+          },
+          {
+            "code": "for (const percent of [1, 5, 25]) {",
+            "explanation": "Ramping up is just raising the number. Counts printed are close to 10, 50 and 250 out of 1000."
+          },
+          {
+            "code": "[...at5].every((u) => at25.includes(u))",
+            "explanation": "Proves the ramp is monotonic: nobody drops out of the canary when it grows, so users do not flip between versions."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: promote, hold or roll back (Python)",
+        "code": "def decide(canary, baseline, min_requests=500, max_ratio=1.5, floor=0.005):\n    if canary[\"requests\"] < min_requests:\n        return \"hold: only %d requests, not enough data\" % canary[\"requests\"]\n    canary_rate = canary[\"errors\"] / canary[\"requests\"]\n    baseline_rate = baseline[\"errors\"] / baseline[\"requests\"]\n    if canary_rate > max(baseline_rate * max_ratio, floor):\n        return \"rollback: %.2f%% vs %.2f%%\" % (canary_rate * 100, baseline_rate * 100)\n    return \"promote: %.2f%% vs %.2f%%\" % (canary_rate * 100, baseline_rate * 100)\n\nbaseline = {\"requests\": 20000, \"errors\": 40}\nprint(decide({\"requests\": 120, \"errors\": 0}, baseline))\nprint(decide({\"requests\": 1000, \"errors\": 3}, baseline))\nprint(decide({\"requests\": 1000, \"errors\": 30}, baseline))",
+        "language": "python",
+        "explanation": "Runs as is. With only 120 requests the decision is hold, because zero errors proves little. A small difference passes, and a tenfold error rate triggers rollback. The floor stops tiny absolute noise from causing rollbacks when the baseline is nearly perfect."
       }
     ],
-    "howItWorks": "A router or flag system picks users for the new version. Dashboards compare error rate and latency of the two groups. Automation or a person increases the share or rolls back.",
-    "whyItExists": "Tests cannot find every problem. Real traffic can, and canaries limit the damage while you learn.",
-    "whenToUse": "Use it for risky changes to busy services where you have clear health metrics.",
-    "whenNotToUse": "Do not use it when you cannot measure health, or traffic is too low for the comparison to mean anything.",
+    "howItWorks": "You deploy the new version beside the old, route a small bucket-based share to it, and compare metrics against the concurrent baseline over a soak period. If checks pass and enough data exists, increase the share; otherwise abort by routing to zero.",
+    "diagram": "           +--------+  95%  +------------+\nusers ---> | router |------>| stable v1  |\n           |        |   5%  +------------+\n           +---+----+------>| canary v2  |\n               |           +------------+\n         compare errors, latency\n         step: 1% -> 5% -> 25% -> 100%\n         bad signal: back to 0%",
+    "whyItExists": "Staging never matches production traffic, so some bugs only appear for real users. A canary turns a full outage into a small incident that you can cancel. The alternative, an all-at-once release, is simpler but exposes everyone.",
+    "whenToUse": "Use it for high-traffic or high-stakes services, changes with performance risk, and risky logic you cannot fully test beforehand. It fits especially well when you can measure health automatically and rollback is cheap.",
+    "whenNotToUse": "It is weak for low-traffic services where metrics are too sparse, for changes that write irreversible data, and for incompatible schema or protocol changes because two versions must coexist. Blue-green or a flag with a scheduled cutover may be better there.",
     "commonMistakes": [
-      "No agreed success metrics, so nobody knows if the canary is good.",
-      "Random assignment per request, so one user flips between versions.",
-      "Ramping up faster than metrics can show a problem."
+      "Judging the canary on a few requests and promoting because zero errors were seen.",
+      "Comparing the canary to last week instead of to the concurrent baseline.",
+      "Splitting per request so one user sees both versions in one session.",
+      "Choosing success metrics after seeing the results.",
+      "Letting canary and stable versions write incompatible data to a shared store.",
+      "Ramping so fast that each step has no meaningful soak time."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Define three metrics and thresholds that would make you abort a canary for an API."
+        "prompt": "Explain why hashing a user id gives a better canary than random per-request routing, and what could go wrong with each."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Use the hash function to route 10 percent of 1000 fake users to v2, and check the actual share is close to 10 percent."
+        "prompt": "Extend the decision function to include p95 latency (abort if canary is more than 20 percent slower) and return a reason string for each outcome."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: build a tiny proxy in Node that sends a configurable percentage of requests, chosen by a cookie-hashed bucket, to two local servers and counts the status codes per version."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: run a canary at 1 percent of a low-traffic service, inject a rare failure, and show when the decision rule misses it. Then add a minimum sample size and a customer-level canary that catches it."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a canary runbook: metrics and thresholds, ramp steps and soak times, owner, abort command, how to handle incompatible writes, and the report you send the customer after a rollback."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "How does a canary differ from blue-green?",
-        "answer": "A canary shifts traffic gradually to learn from a small group, while blue-green switches all traffic at once and relies on fast rollback."
+        "question": "What is a canary release and what does it protect against?",
+        "answer": "It exposes a small share of real traffic to a new version and compares it with the stable version before widening. It protects against bugs that testing missed by limiting how many users are affected and giving a clear abort path."
       },
       {
-        "question": "What makes a canary decision good?",
-        "answer": "Pre-agreed health metrics, enough traffic to compare, and a quick automatic or manual rollback."
+        "question": "How do you split traffic fairly and consistently?",
+        "answer": "Hash a stable identifier with a per-release salt into a bucket from 0 to 99 and route buckets below the percentage to the canary. The same user stays on the same version, and raising the percentage only adds users."
+      },
+      {
+        "question": "The canary shows no errors after ten minutes at 1 percent. Do you promote?",
+        "answer": "Not on that alone. Check the request count is above the minimum sample size, the metrics cover the risky path, and enough soak time has passed. With sparse traffic, extend the window or canary by customer. Absence of evidence is weak at small samples."
+      },
+      {
+        "question": "What metrics do you watch during a canary?",
+        "answer": "Error rate, latency percentiles, saturation such as CPU and memory, and at least one business metric like checkout success. Compare to the concurrent baseline, since the system's normal level drifts through the day."
+      },
+      {
+        "question": "How does canary differ from blue-green?",
+        "answer": "Canary shifts traffic gradually and tests with real users, needing less spare capacity but tolerating mixed versions. Blue-green cuts over all at once with instant rollback and double capacity. Canary reduces blast radius; blue-green reduces rollback time."
+      },
+      {
+        "question": "How would you canary a change that writes data?",
+        "answer": "Make sure new and old versions write compatible data, limit the canary to reversible or low-risk writes, and add a data-level check, not only HTTP status. If writes are irreversible, use a shadow run or a flag with a tight audience first."
       }
     ],
     "relatedTopics": [
       "blue-green-deployments",
-      "production-release-management"
+      "production-release-management",
+      "zero-downtime-deployments",
+      "slos-and-slis",
+      "incident-response"
     ],
     "keywords": [
       "canary",
-      "gradual rollout",
-      "monitoring"
+      "progressive delivery",
+      "blast radius",
+      "rollout",
+      "bucket",
+      "error rate",
+      "soak time"
     ]
   },
   {
@@ -908,53 +1168,114 @@ export const phase17Topics: Topic[] = [
     "title": "Availability and reliability",
     "level": "beginner",
     "description": "Phase 17 (Production operations): keeping a system up and behaving correctly, even when parts fail.",
-    "explanation": "**Availability** is the share of time the system can serve requests. **Reliability** is how consistently it does the right thing. Parts will always fail, so the aim is to keep working anyway.\n\n- Remove **single points of failure** with redundancy (multiple instances, zones).\n- Use **timeouts, retries with backoff and circuit breakers** so one failing dependency does not drag everything down.\n- **Degrade gracefully**: show cached or partial data instead of an error.\n- Make retried requests safe with **idempotency**.",
-    "analogy": "It is like a hospital with a backup generator: one failure should not shut anything off.",
+    "explanation": "**Availability** is the share of time the system can serve requests, usually written as a percentage ('three nines' is 99.9%). **Reliability** is how consistently it does the *right* thing: a system that answers every request with wrong data is available but not reliable. Parts always fail (disks, networks, deploys, third-party APIs), so the goal is not 'never fail' but 'keep working anyway and recover fast'.\n\n**The math you must know.** Dependencies called in series multiply: if your app, database and payment provider are each 99.9%, 99.9% and 99.5%, the whole chain is about 99.3%, roughly 5 hours of downtime a month. Redundancy in parallel helps: two independent copies at 99.9% give about 99.9999% for that layer. The catch is 'independent': two copies on one host, one zone or one shared config are not independent.\n\n**The toolbox:**\n- **Redundancy** across instances and zones, behind a load balancer with **health checks**, so a dead node is removed automatically.\n- **Timeouts** on every outbound call.\n- **Retries with exponential backoff and jitter**, only for errors worth retrying and only on **idempotent** operations (safe to repeat).\n- **Circuit breakers**: after N failures, fail fast for a cooldown.\n- **Graceful degradation**: serve cached results instead of an error page.\n\n**What actually goes wrong in production:**\n1. **Retry storm.** A dependency slows down, every client retries three times, load triples and it never recovers. Fix: backoff with jitter, a retry budget and a circuit breaker.\n2. **Missing timeout.** A third-party API hangs instead of failing; your worker pool fills and your whole app looks down. Fix: explicit connect and read timeouts, plus a fallback path.\n3. **Hidden single point of failure.** Two app servers, but one database, one DNS provider or one expired certificate. Fix: list every dependency, ask 'what if this vanishes?', and test by turning it off.",
+    "analogy": "It is like a hospital with a backup generator and a rule that nobody waits forever at a locked door: one failure should not shut everything off, and a stuck request gets a clear answer instead of a silent hang.",
     "examples": [
       {
-        "title": "Retry with backoff",
-        "code": "async function retry(fn, attempts = 3) {\n  for (let i = 0; i < attempts; i++) {\n    try {\n      return await fn();\n    } catch (error) {\n      if (i === attempts - 1) throw error;\n      await new Promise((resolve) => setTimeout(resolve, 200 * 2 ** i));\n    }\n  }\n}",
+        "title": "Availability math: chains multiply, replicas help",
         "language": "javascript",
-        "explanation": "It waits longer after each failure and gives up after the last attempt by rethrowing the error."
+        "code": "const serial = (...parts) => parts.reduce((total, part) => total * part, 1);\nconst parallel = (...replicas) => 1 - replicas.reduce((down, r) => down * (1 - r), 1);\n\nconst monthMinutes = 30 * 24 * 60;\nconst downtime = (availability) => ((1 - availability) * monthMinutes).toFixed(1);\n\nconst app = 0.999;\nconst database = 0.999;\nconst payments = 0.995;\n\nconst chain = serial(app, database, payments);\nconsole.log(\"chain\", (chain * 100).toFixed(3) + \"%\", downtime(chain), \"min/month\");\n\nconst twoApps = parallel(app, app);\nconst redundant = serial(twoApps, database, payments);\nconsole.log(\"2 app copies\", (redundant * 100).toFixed(3) + \"%\", downtime(redundant), \"min/month\");",
+        "explanation": "9%. 5% payment provider is the ceiling, so fix the weakest hard dependency first.",
+        "walkthrough": [
+          {
+            "code": "const serial = (...parts) => parts.reduce((total, part) => total * part, 1);",
+            "explanation": "Components that must all work multiply their availabilities, so the result is always worse than the weakest part."
+          },
+          {
+            "code": "const parallel = (...replicas) => 1 - replicas.reduce((down, r) => down * (1 - r), 1);",
+            "explanation": "Redundant copies fail together only if every copy is down: multiply the failure probabilities, then subtract from 1."
+          },
+          {
+            "code": "const downtime = (availability) => ((1 - availability) * monthMinutes).toFixed(1);",
+            "explanation": "Convert a percentage into minutes per 30-day month, which is what customers actually feel."
+          },
+          {
+            "code": "const redundant = serial(twoApps, database, payments);",
+            "explanation": "Replicating only the app layer gains about 40 minutes a month; the database and payments are now the bottleneck."
+          }
+        ]
+      },
+      {
+        "title": "Circuit breaker: fail fast, then probe again (failure handling)",
+        "language": "javascript",
+        "code": "class CircuitBreaker {\n  constructor(call, { threshold = 3, cooldownMs = 1000, now = Date.now } = {}) {\n    Object.assign(this, { call, threshold, cooldownMs, now, failures: 0, openedAt: null });\n  }\n  async run() {\n    if (this.openedAt !== null) {\n      if (this.now() - this.openedAt < this.cooldownMs) throw new Error(\"circuit open: failing fast\");\n      this.openedAt = null;\n    }\n    try {\n      const result = await this.call();\n      this.failures = 0;\n      return result;\n    } catch (error) {\n      this.failures += 1;\n      if (this.failures >= this.threshold) this.openedAt = this.now();\n      throw error;\n    }\n  }\n}\n(async () => {\n  let clock = 0, healthy = false, realCalls = 0;\n  const api = async () => { realCalls += 1; if (!healthy) throw new Error(\"upstream 503\"); return \"ok\"; };\n  const breaker = new CircuitBreaker(api, { now: () => clock });\n  for (let i = 0; i < 6; i++) await breaker.run().catch((e) => console.log(i, e.message));\n  console.log(\"real calls while down:\", realCalls);\n  clock = 1500;\n  healthy = true;\n  console.log(\"after cooldown:\", await breaker.run());\n})();",
+        "explanation": "While the upstream is down, only 3 real calls are made; the rest fail instantly without loading the struggling service. After the cooldown the next call is let through, succeeds and closes the circuit."
       }
     ],
-    "howItWorks": "Replicate components, detect failures with health checks, route around bad parts, and limit how far a failure can spread.",
-    "whyItExists": "Customers depend on the system for their work, and every outage costs trust and money.",
-    "whenToUse": "Apply it in proportion to your SLOs. Critical paths get the most redundancy.",
-    "whenNotToUse": "Do not pay for multi-region redundancy for an internal tool that can be down for an hour.",
+    "howItWorks": "A breaker is a small state machine with three states: **closed** (calls flow, failures are counted), **open** (calls fail immediately until a cooldown ends) and **half-open** (one trial call decides whether to close or reopen). It sits next to a timeout and a bounded retry policy: the timeout limits how long one call can hurt, retries cover brief blips, the breaker covers sustained outages, and a fallback (cache, default, queue for later) decides what the user sees.",
+    "whyItExists": "Distributed systems have many parts, and the odds that at least one is broken at any moment approach 100%. Without deliberate design, a small failure cascades into a full outage.",
+    "whenToUse": "Apply timeouts, bounded retries and health checks to every production integration by default. Add circuit breakers and fallbacks for dependencies you do not control, such as customer ERPs and third-party APIs, and invest in multi-zone redundancy where an outage costs more than the extra infrastructure.",
+    "whenNotToUse": "Do not build multi-region active-active for an internal tool that can tolerate an hour of downtime; a backup and a runbook is cheaper and simpler. Do not retry non-idempotent writes blindly (double charges), and do not add a breaker where a clear error and a manual retry are fine.",
     "commonMistakes": [
-      "Retrying instantly and making an overload worse.",
-      "Retrying non-idempotent actions and creating duplicates.",
-      "Assuming a redundant setup works without ever testing a failure."
+      "Retrying immediately and without limit, which turns a brief slowdown into a retry storm; use exponential backoff, jitter and a cap.",
+      "Having no timeout on outbound calls, so one hung dependency exhausts all workers.",
+      "Counting redundancy that is not independent: two instances in one zone, or two services sharing one database.",
+      "Retrying non-idempotent operations such as 'create payment' without an idempotency key.",
+      "Health checks that only test 'process is running' instead of 'can reach the database', or that are so deep one flaky dependency takes every instance out of rotation."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Draw your service's dependencies and mark every single point of failure."
+        "prompt": "Explain in your own words the difference between availability and reliability."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Wrap a flaky function with retry and a timeout, and test it against a stub that fails twice then succeeds."
+        "prompt": "Extend the availability math example into a function that takes a list of layers, each with a replica count and per-replica availability, and prints the end-to-end number and monthly downtime. Show how much each layer's improvement moves the total."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: wrap a fake customer-ERP client with a timeout, retry with jittered backoff and the circuit breaker, plus a fallback that returns the last cached value."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: build a local service that fails 100% of the time, then 50%, then responds in 10 seconds. Compare the load it receives with naive retries versus backoff plus breaker."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page reliability note for a system you built: dependency graph, each dependency's timeout and fallback, the target availability and what staff do when each is down."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is a circuit breaker?",
-        "answer": "It stops calls to a failing dependency for a while so the system fails fast and the dependency can recover, then tries again carefully."
+        "question": "What is the difference between availability and reliability?",
+        "answer": "Availability is whether the system responds; reliability is whether it responds correctly and consistently over time. A service returning stale or wrong data is available but unreliable."
       },
       {
-        "question": "Why must retried operations be idempotent?",
-        "answer": "A retry may repeat a request that actually succeeded. Idempotency ensures doing it twice has the same effect as once."
+        "question": "Why do retries sometimes make an outage worse?",
+        "answer": "When a dependency is overloaded, each client retrying multiplies the load and prevents recovery. Mitigate with exponential backoff and jitter so retries spread out, a retry budget, a circuit breaker to stop calling, and by retrying only transient errors on idempotent operations."
+      },
+      {
+        "question": "Your app depends on three services at 99.9% each. What availability can you promise?",
+        "answer": "If all three are hard dependencies, the product of their availabilities is worse than any one of them, roughly 2 hours of downtime a month before counting your own code."
+      },
+      {
+        "question": "How does a circuit breaker work and when is it a bad idea?",
+        "answer": "It counts failures, opens after a threshold so calls fail fast, then lets a trial call through after a cooldown. It is a bad idea when thresholds are tuned badly (flapping on a few errors), when there is no fallback so failing fast just means errors anyway, or around calls that are rare enough that the state never carries meaning."
+      },
+      {
+        "question": "A customer wants 'five nines'. What do you do?",
+        "answer": "Ask what an hour of downtime costs them and which hours matter; five nines is about 5 minutes a year and usually needs multi-region, automated failover and mature operations. Propose a target that matches the business impact, show the cost of each tier, and agree an error budget and an incident process in writing."
+      },
+      {
+        "question": "How would you find single points of failure in a system you just inherited?",
+        "answer": "Draw the request path and list every dependency including DNS, certificates, secrets, the database, queues and third-party APIs. For each, ask what happens if it is slow or gone, then verify with a controlled test in staging, such as stopping the database or blocking the API."
       }
     ],
     "relatedTopics": [
       "slos-and-slis",
-      "disaster-recovery"
+      "incident-response",
+      "disaster-recovery",
+      "zero-downtime-deployments",
+      "production-debugging"
     ],
     "keywords": [
       "availability",
-      "redundancy",
+      "reliability",
+      "nines",
       "circuit breaker",
+      "retry backoff",
+      "timeout",
+      "redundancy",
       "graceful degradation"
     ]
   },
@@ -963,54 +1284,115 @@ export const phase17Topics: Topic[] = [
     "title": "Disaster recovery",
     "level": "beginner",
     "description": "Phase 17 (Production operations): the plan and practice for bringing a system back after a major failure.",
-    "explanation": "Disaster recovery (DR) covers large failures such as losing a data center, a region, or data to corruption or ransomware.\n\nTwo numbers drive the plan:\n- **RPO** (recovery point objective): how much data you can afford to lose, measured in time.\n- **RTO** (recovery time objective): how long you can be down.\n\nShorter RPO and RTO cost more. Common options go from cheap backup and restore, to a warm standby, to running active copies in two regions. A plan only counts if you have practiced it.",
-    "analogy": "It is like a fire drill: the plan exists, and everyone has actually walked the route.",
+    "explanation": "**Disaster recovery (DR)** is how you get a system and its data back after a large failure: a lost region, a deleted database, ransomware, a bad migration, or an operator mistake. Unlike high availability, which rides through small failures automatically, DR assumes the primary is gone.\n\nTwo numbers drive every DR plan, chosen by the business:\n- **RPO** (recovery point objective): how much data you can lose, measured as time. RPO of 15 minutes means the newest data you can recover is at most 15 minutes old.\n- **RTO** (recovery time objective): how long you can be down before the damage becomes unacceptable.\nShorter RPO and RTO cost sharply more. Your real numbers are what the last drill measured.\n\n**Strategies, from cheap to expensive** (names are common, details vary by cloud):\n- **Backup and restore**: copies stored elsewhere; recovery takes hours; RPO equals backup interval.\n- **Pilot light**: data replicated continuously, minimal infrastructure kept off or tiny, scaled up on disaster.\n- **Warm standby**: a scaled-down running copy elsewhere.\n- **Active-active**: several regions serve traffic; near-zero RTO but the hardest to build (data conflicts, cost, testing).\n\n**What actually goes wrong in production:**\n1. **Replication lag loses acknowledged writes.** With asynchronous replication the replica is behind; promoting it silently drops the last seconds of data that clients were told succeeded. Fix: know the lag, and use synchronous replication where loss is unacceptable.\n2. **Backups die with the primary.** Backups live in the same account or region, or an attacker with admin access deletes them too. Fix: copies in another account and region, versioned, with separate credentials.\n3. **The plan only exists in one person's head.** The runbook needs access the on-call person lacks, or the restore takes three times the RTO. Fix: a written runbook and a game day that actually fails over and times it.",
+    "analogy": "It is like a fire drill for a building: the exit map is useless unless everyone has actually walked the route and timed how long it takes.",
     "examples": [
       {
-        "title": "Check RPO from the latest backup",
-        "code": "const rpoMinutes = 15;\nconst lastBackup = new Date(Date.now() - 22 * 60 * 1000);\nconst ageMinutes = (Date.now() - lastBackup) / 60000;\n\nconsole.log(ageMinutes <= rpoMinutes ? \"within RPO\" : \"RPO violated: \" + Math.round(ageMinutes) + \" min\");",
+        "title": "Check a recovery against RPO and RTO",
         "language": "javascript",
-        "explanation": "Comparing the age of the last backup with the RPO tells you whether you could meet your promise now."
+        "code": "const minutes = (iso) => new Date(iso).getTime() / 60000;\n\nfunction assessDisaster({ backups, disasterAt, restoreMinutes, rpoMinutes, rtoMinutes }) {\n  const usable = backups.filter((b) => minutes(b) <= minutes(disasterAt));\n  if (usable.length === 0) return { verdict: \"no backup before the disaster\" };\n  const latest = Math.max(...usable.map(minutes));\n  const dataLossMinutes = minutes(disasterAt) - latest;\n  return {\n    dataLossMinutes,\n    restoreMinutes,\n    meetsRpo: dataLossMinutes <= rpoMinutes,\n    meetsRto: restoreMinutes <= rtoMinutes,\n  };\n}\n\nconsole.log(assessDisaster({\n  backups: [\"2026-03-01T00:00Z\", \"2026-03-01T01:00Z\", \"2026-03-01T02:00Z\"],\n  disasterAt: \"2026-03-01T02:50Z\",\n  restoreMinutes: 95,\n  rpoMinutes: 15,\n  rtoMinutes: 60,\n}));",
+        "explanation": "The newest backup before the disaster was 50 minutes old, so with a 15-minute RPO you would lose too much data, and a 95-minute restore misses a 60-minute RTO. Running this against real backup timestamps and measured restore times turns the objectives into pass or fail.",
+        "walkthrough": [
+          {
+            "code": "const minutes = (iso) => new Date(iso).getTime() / 60000;",
+            "explanation": "Convert ISO timestamps to minutes so they can be subtracted."
+          },
+          {
+            "code": "const usable = backups.filter((b) => minutes(b) <= minutes(disasterAt));",
+            "explanation": "Only backups taken before the disaster count; one taken after could already contain the damage or not exist."
+          },
+          {
+            "code": "const latest = Math.max(...usable.map(minutes));",
+            "explanation": "The newest usable backup defines the recovery point."
+          },
+          {
+            "code": "meetsRpo: dataLossMinutes <= rpoMinutes,\n    meetsRto: restoreMinutes <= rtoMinutes,",
+            "explanation": "Compare both numbers to the promise."
+          }
+        ]
+      },
+      {
+        "title": "Failover drill: asynchronous replication loses acknowledged writes (failure case)",
+        "language": "javascript",
+        "code": "function promote(primaryLog, replicaApplied) {\n  const lost = primaryLog.slice(replicaApplied.length);\n  return { newPrimary: [...replicaApplied], lost };\n}\n\nfunction failover({ primaryLog, replicaApplied, acknowledgedToClients }) {\n  const { newPrimary, lost } = promote(primaryLog, replicaApplied);\n  const acknowledgedButLost = lost.filter((id) => acknowledgedToClients.has(id));\n  if (acknowledgedButLost.length) {\n    console.log(\"DATA LOSS, clients were told these succeeded:\", acknowledgedButLost);\n  }\n  return newPrimary;\n}\n\nconst primaryLog = [\"order-1\", \"order-2\", \"order-3\", \"order-4\", \"order-5\"];\nconst replicaApplied = [\"order-1\", \"order-2\", \"order-3\"];\nconst acknowledged = new Set(primaryLog);\n\nconst after = failover({ primaryLog, replicaApplied, acknowledgedToClients: acknowledged });\nconsole.log(\"new primary has:\", after.length, \"of\", primaryLog.length, \"orders\");\nconsole.log(\"fix: reconcile with upstream sources, or use synchronous replication for this data\");",
+        "explanation": "The replica had applied only 3 of 5 orders when it was promoted. Orders 4 and 5 were acknowledged to customers and are now gone, which is a worse failure than downtime because nobody is alerted."
       }
     ],
-    "howItWorks": "Data is copied to another location on a schedule or continuously. When disaster hits, you start the recovery environment, restore data, switch traffic and verify.",
-    "whyItExists": "Some failures take down everything in one place, and redundancy inside that place does not help.",
-    "whenToUse": "Use it for any system whose loss would hurt the customer badly. Set RPO and RTO with the business first.",
-    "whenNotToUse": "Do not build expensive hot standbys when the business is fine with a few hours of downtime.",
+    "howItWorks": "A DR program runs on a loop: classify systems by business impact, set RPO and RTO per tier, choose a strategy that meets them, implement replication and backups across a failure boundary (another zone, region or account), write the runbook, then **rehearse**. During a real event the flow is: detect and declare, freeze writes if needed, restore or promote, verify with smoke tests and data checks, switch traffic (DNS, load balancer), communicate, then plan fail-back.",
+    "whyItExists": "Some failures wipe out the primary and its in-place redundancy at once, and for many businesses that means lost orders, legal exposure or a closed shop. DR exists to turn an unbounded disaster into a known cost in lost data and downtime.",
+    "whenToUse": "Every production system with data the customer cares about needs at least a tested backup-and-restore plan with stated RPO and RTO. Move to warm standby or multi-region only where the cost of downtime exceeds the cost of the standby, for example customer-facing transactions or regulated workloads.",
+    "whenNotToUse": "Do not pay for active-active across regions for batch reports or internal tools that can be rebuilt from source data overnight; a documented restore is enough. Do not write a plan nobody will rehearse.",
     "commonMistakes": [
-      "Having a plan that was never rehearsed.",
-      "Keeping backups only in the same region or account as production.",
-      "Setting RPO and RTO without asking the business."
+      "Setting RPO and RTO in engineering without asking the business what downtime and data loss actually cost.",
+      "Keeping backups in the same account and region as production, so one incident or one compromised admin destroys both.",
+      "Never testing the restore or the failover, then discovering missing permissions, expired keys or a 12-hour restore during the real event.",
+      "Forgetting the non-data pieces: DNS, certificates, secrets, identity provider, and infrastructure definitions needed to rebuild.",
+      "Treating replication as backup: a replica faithfully copies a dropped table or ransomware encryption within seconds."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "For an order system, propose an RPO and RTO and pick a DR option with a one-line reason."
+        "prompt": "Define RPO and RTO and give the values you would pick for three systems: a payments database, an internal wiki and an analytics dashboard."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write a step-by-step recovery runbook for restoring a database from backup in a new environment and time a practice run."
+        "prompt": "Extend the RPO/RTO checker to read a list of drills (backup times, measured restore minutes) and report the worst case over the last quarter instead of a single event."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: for a small app with a Postgres database, set up a nightly dump copied to a second storage location with a different credential, and script a restore into a fresh database that records the time taken."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Run a game day: delete the staging database, restore from backup with only the runbook, and have someone who did not write it perform the steps. Record every gap and the measured RTO."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a DR runbook of about one page: scope and tiers, RPO/RTO per tier, who declares a disaster, numbered recovery steps, verification checks, fail-back steps, customer communication and the date of the last drill."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What are RPO and RTO?",
-        "answer": "RPO is the maximum acceptable data loss in time. RTO is the maximum acceptable downtime."
+        "question": "What is the difference between RPO and RTO?",
+        "answer": "RPO is the maximum acceptable data loss expressed in time, which depends on how often data is copied. RTO is the maximum acceptable downtime, which depends on how fast you can restore and switch over."
       },
       {
-        "question": "How do you know your DR plan works?",
-        "answer": "You test it regularly with real drills, measure the actual recovery time, and fix the gaps you find."
+        "question": "How is disaster recovery different from high availability?",
+        "answer": "HA uses redundancy to ride through common failures such as a node or a zone with no human action. DR covers rare, large failures such as a region loss, data corruption or deletion, usually involving a deliberate recovery process."
+      },
+      {
+        "question": "Your replica is promoted after the primary dies. What can go wrong with the data?",
+        "answer": "With asynchronous replication the replica may be missing the last acknowledged writes, so promotion silently loses them, and the old primary may later come back with writes that conflict. I would measure replication lag, decide acceptable loss per dataset, use synchronous replication where loss is unacceptable, fence the old primary, and reconcile from upstream systems."
+      },
+      {
+        "question": "A customer says 'we back up every night, we are covered'. What questions do you ask?",
+        "answer": "Where are the backups stored and who can delete them? Has a restore ever been done, how long did it take and was the data verified? What is the real RPO of nightly backups (up to 24 hours) versus what the business needs? Do we also have infrastructure definitions, secrets and DNS access to rebuild the environment?"
+      },
+      {
+        "question": "How would you choose between backup-and-restore and a warm standby?",
+        "answer": "Compare the cost of the standby against the cost of downtime at the required RTO. If the business tolerates hours of recovery, backup and restore is far cheaper and simpler."
+      },
+      {
+        "question": "How do you make sure a DR plan still works six months later?",
+        "answer": "Rehearse on a schedule, with a person who did not write the runbook, and treat the measured RTO and data gap as the real numbers. Keep infrastructure as code so the environment can be rebuilt, alert on stale or failing backups, and update the runbook after every drill and after significant architecture changes."
       }
     ],
     "relatedTopics": [
       "backup-verification",
-      "availability-and-reliability"
+      "availability-and-reliability",
+      "runbooks",
+      "incident-response",
+      "slos-and-slis"
     ],
     "keywords": [
       "disaster recovery",
       "RPO",
       "RTO",
-      "failover"
+      "failover",
+      "replication lag",
+      "pilot light",
+      "warm standby",
+      "game day"
     ]
   },
   {
@@ -1018,54 +1400,115 @@ export const phase17Topics: Topic[] = [
     "title": "Backup verification",
     "level": "beginner",
     "description": "Phase 17 (Production operations): proving that backups can really be restored before you need them.",
-    "explanation": "A backup you have never restored is only a hope. Verification means regularly restoring it and checking the result.\n\n- Automate backups and alert if one fails or is late.\n- Restore into a separate environment on a schedule.\n- Run checks: row counts, recent records present, app smoke test.\n- Keep copies in a different account or region and protect them from deletion.\n- Time the restore so you know your real recovery time.",
-    "analogy": "It is like testing a spare tire before the road trip, not on the side of the highway.",
+    "explanation": "A backup you have never restored is a hope, not a backup. **Backup verification** is the routine that proves a backup is present, recent, intact and *usable*, by restoring it somewhere safe and checking the result.\n\n**Verify in layers**, from cheap to thorough:\n1. **Presence and freshness**: the file or snapshot exists and is newer than the RPO allows.\n2. **Size and checksum**: not suspiciously small, and the stored checksum still matches (detects truncation and bit rot).\n3. **Restore test**: restore into a separate, disposable environment on a schedule.\n4. **Content checks**: engine integrity check, row counts within an expected range, newest record present, a few known business queries returning plausible results.\n5. **Application smoke test**: point a copy of the app at the restored data and exercise a login and a key workflow.\n\n**Protecting the backups themselves.** Follow the common 3-2-1 idea: at least three copies, on two kinds of storage, one off-site. Store them in a separate account or region with separate credentials, use versioning or write-once (immutable) retention so ransomware or a mistaken delete cannot erase history, and encrypt them while keeping the keys recoverable independently of the thing being backed up.\n\n**What actually goes wrong in production:**\n1. **Silent failure.** The job started failing months ago (full disk, expired credential) and nobody noticed. Fix: alert on 'no successful backup in X hours', not only on errors, since a job that never runs raises no error.\n2. **Backup is complete but unusable.** The dump omits a schema, was taken without a consistent snapshot (a database copied file by file while running), or needs an encryption key that lived on the lost server. Fix: restore tests with content checks.\n3. **Restore is too slow.** It works but takes 14 hours against a 4-hour RTO because the data grew. Fix: time every restore test and compare it to the RTO.",
+    "analogy": "It is like testing a spare tire before the road trip: finding out it is flat on the side of the highway is much too late.",
     "examples": [
       {
-        "title": "Compare restored data to the source",
-        "code": "function verifyRestore(source, restored) {\n  const problems = [];\n  if (restored.rowCount !== source.rowCount) problems.push(\"row count differs\");\n  if (restored.latestId !== source.latestId) problems.push(\"latest record missing\");\n  return problems.length ? problems : [\"restore verified\"];\n}\n\nconsole.log(verifyRestore({ rowCount: 100, latestId: 9 }, { rowCount: 100, latestId: 9 }));",
-        "language": "javascript",
-        "explanation": "Simple sanity checks catch empty, partial or stale restores."
+        "title": "Restore a backup and compare it with the source",
+        "language": "python",
+        "code": "import hashlib\nimport sqlite3\n\nsource = sqlite3.connect(\":memory:\")\nsource.execute(\"CREATE TABLE orders (id INTEGER PRIMARY KEY, total REAL)\")\nsource.executemany(\"INSERT INTO orders (total) VALUES (?)\", [(10.0,), (25.5,), (99.9,)])\nsource.commit()\n\nbackup = sqlite3.connect(\"backup.db\")\nsource.backup(backup)\nbackup.close()\n\nrestored = sqlite3.connect(\"backup.db\")\n\n\ndef fingerprint(conn):\n    rows = conn.execute(\"SELECT id, total FROM orders ORDER BY id\").fetchall()\n    return len(rows), rows[-1][0], hashlib.sha256(repr(rows).encode()).hexdigest()[:12]\n\n\nprint(\"integrity:\", restored.execute(\"PRAGMA integrity_check\").fetchone()[0])\nprint(\"source  :\", fingerprint(source))\nprint(\"restored:\", fingerprint(restored))\nprint(\"verified:\", fingerprint(source) == fingerprint(restored))",
+        "explanation": "Uses only the Python standard library: SQLite's backup API takes a consistent copy, then the restored file is opened as a new database and compared by integrity check, row count, latest id and a content hash. With a real database the same shape applies: restore to a scratch instance, then run the same checks against it.",
+        "walkthrough": [
+          {
+            "code": "source.backup(backup)",
+            "explanation": "SQLite's online backup API copies a consistent snapshot even if writers are active, unlike copying the file by hand."
+          },
+          {
+            "code": "restored = sqlite3.connect(\"backup.db\")",
+            "explanation": "Open the backup as a fresh database."
+          },
+          {
+            "code": "restored.execute(\"PRAGMA integrity_check\")",
+            "explanation": "The engine's own structural check catches corruption inside the file."
+          },
+          {
+            "code": "print(\"verified:\", fingerprint(source) == fingerprint(restored))",
+            "explanation": "One boolean for a scheduler to turn into a pass or a page."
+          }
+        ]
+      },
+      {
+        "title": "Detect stale, truncated and missing backups (failure case)",
+        "language": "python",
+        "code": "import hashlib\nimport os\nimport time\nMAX_AGE_SECONDS = 24 * 3600\ndef sha256_of(path):\n    digest = hashlib.sha256()\n    with open(path, \"rb\") as handle:\n        for chunk in iter(lambda: handle.read(8192), b\"\"):\n            digest.update(chunk)\n    return digest.hexdigest()\ndef check_backup(path, expected_sha256, min_bytes):\n    problems = []\n    if not os.path.exists(path):\n        return [\"backup file missing\"]\n    if time.time() - os.path.getmtime(path) > MAX_AGE_SECONDS:\n        problems.append(\"backup is stale\")\n    if os.path.getsize(path) < min_bytes:\n        problems.append(\"backup is suspiciously small\")\n    if sha256_of(path) != expected_sha256:\n        problems.append(\"checksum mismatch: corrupt or truncated\")\n    return problems or [\"ok\"]\nwith open(\"nightly.dump\", \"wb\") as handle:\n    handle.write(b\"x\" * 5000)\ngood = sha256_of(\"nightly.dump\")\nprint(\"healthy  :\", check_backup(\"nightly.dump\", good, 1000))\nwith open(\"nightly.dump\", \"wb\") as handle:\n    handle.write(b\"x\" * 40)\nos.utime(\"nightly.dump\", (time.time() - 3 * 86400,) * 2)\nprint(\"truncated:\", check_backup(\"nightly.dump\", good, 1000))\nprint(\"missing  :\", check_backup(\"gone.dump\", good, 1000))",
+        "explanation": "A healthy file passes. The truncated, three-day-old file trips three checks at once, and a missing file is reported rather than crashing the job."
       }
     ],
-    "howItWorks": "A scheduled job restores the latest backup to a scratch environment, runs checks, records the result and restore time, and alerts on failure.",
-    "whyItExists": "Backups fail silently: wrong paths, expired credentials, corrupt files. You find out only when you restore.",
-    "whenToUse": "Use it for every backup that protects important data.",
-    "whenNotToUse": "Not needed for data you can regenerate cheaply, like caches.",
+    "howItWorks": "A verification pipeline runs after each backup or on a schedule: (1) the backup job writes the artifact and records metadata (time, size, checksum) in a separate place; (2) a verifier checks freshness, size and checksum; (3) a restore job spins up a disposable environment from the artifact, runs integrity and business checks, records restore duration and tears the environment down; (4) results go to monitoring with an alert on any failure *or on absence of a result*. The restore duration trend feeds back into the RTO conversation.",
+    "whyItExists": "Backups fail quietly, and the only moment their quality matters is the worst moment of the year. Verification moves the discovery of a broken backup from the disaster to a quiet Tuesday.",
+    "whenToUse": "Any system with data you cannot recreate needs automated freshness and checksum checks plus a periodic real restore test, and a manual restore before any handover or major migration. Test frequency should follow how much the data changes and how bad losing it would be.",
+    "whenNotToUse": "Do not run full production-size restore tests every hour for a small, easily rebuilt cache; a daily freshness check is enough. Do not verify by restoring over production, and do not treat verification as a substitute for a DR plan, since it only proves the data, not the whole recovery.",
     "commonMistakes": [
-      "Checking that the backup job ran, but never that it restores.",
-      "Storing backups next to the data they protect.",
-      "Not tracking how long a restore takes."
+      "Alerting only on job errors, so a job that silently stops running never pages anyone.",
+      "Checking that the backup file exists and is non-empty, but never opening or restoring it.",
+      "Keeping backups, and the credentials that delete them, in the same account as production.",
+      "Restoring the test copy into production or sharing production secrets with the test environment.",
+      "Losing the encryption key together with the server, which makes every backup unreadable."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Back up a small SQLite or Postgres database and restore it into a new database."
+        "prompt": "List the five verification layers in order from cheapest to most thorough, and say which kinds of failure each one catches that the previous layers miss."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write a script that restores the latest dump, runs three count checks and prints pass or fail with the restore duration."
+        "prompt": "Extend the SQLite example to back up a database with two tables, restore it, and compare a per-table row count and hash."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: for a Postgres or MySQL database in Docker, write a script that dumps it, restores the dump into a second throwaway container, runs three business queries on both and prints pass or fail with the restore duration."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: truncate a backup, flip a byte, delete the newest one, expire the credential and stop the cron job. For each, show which check alerts and how long until a human knows."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page backup and restore README: what is backed up, where copies live, retention, who owns verification, the restore commands, expected restore time, the checks that define success and how to read the alert."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Why test restores and not just backups?",
-        "answer": "A backup can complete but be unusable. Only a restore proves the data is complete and the process works."
+        "question": "Why is 'the backup job succeeded' not enough?",
+        "answer": "It only shows that a process ran, not that the data is complete, consistent or restorable. Backups can be empty, truncated, taken inconsistently, encrypted with a lost key or missing a schema."
       },
       {
-        "question": "Where should backups be stored?",
-        "answer": "In a separate location or account from production, with access limits and retention, so one incident cannot destroy both."
+        "question": "What would you check after restoring a database backup?",
+        "answer": "The engine integrity check, row counts against an expected range, presence of the newest records, a hash or aggregate on key tables, a few real business queries, and an application smoke test against the restored copy. I would also record how long the restore took."
+      },
+      {
+        "question": "How do you alert on a backup that never runs?",
+        "answer": "Alert on the absence of success: monitor 'time since last verified-good backup' against the RPO and page when it exceeds it. Error-based alerts cannot fire if the scheduler itself is dead, so a dead-man's-switch style heartbeat is the safer pattern."
+      },
+      {
+        "question": "How would you protect backups from ransomware or an admin mistake?",
+        "answer": "Store copies in a separate account or region with separate credentials, enable versioning or immutable retention, restrict delete permissions, and keep at least one copy offline or write-once. Then test a restore from that protected copy, because protection you never exercised may block your own recovery."
+      },
+      {
+        "question": "A nightly restore test now takes 9 hours and your RTO is 4. What do you do?",
+        "answer": "Treat it as a finding, not a surprise: the system can no longer meet its promise. Options are faster storage, snapshot-based or incremental restore, a warm replica, reducing data size by archiving, or renegotiating the RTO with the business."
+      },
+      {
+        "question": "You are handing a system to a customer. What do you leave about backups?",
+        "answer": "A documented, scheduled verification job with its alert routed to a named owner, the restore runbook, a recorded restore test performed with the customer team, retention and where copies and keys live. The handover is incomplete if the customer cannot restore without me."
       }
     ],
     "relatedTopics": [
       "disaster-recovery",
-      "database-migration-safety"
+      "runbooks",
+      "production-handover",
+      "availability-and-reliability",
+      "long-term-maintenance"
     ],
     "keywords": [
-      "backup",
-      "restore",
-      "verification",
-      "retention"
+      "backup verification",
+      "restore test",
+      "checksum",
+      "3-2-1 rule",
+      "immutable backups",
+      "integrity check",
+      "RPO",
+      "dead-man's switch"
     ]
   },
   {
@@ -1073,218 +1516,460 @@ export const phase17Topics: Topic[] = [
     "title": "Performance optimization",
     "level": "beginner",
     "description": "Phase 17 (Production operations): finding and fixing the real bottleneck in a slow production system.",
-    "explanation": "Performance work follows a loop: **measure, find the bottleneck, change one thing, measure again**.\n\n- Look at **latency percentiles** (p50, p95, p99), not just the average. Slow tail requests hurt real users.\n- Typical causes: slow database queries (missing index, N+1 queries), too many network calls, heavy work in a request, no caching.\n- Fixes: add indexes, batch calls, cache results, move heavy work to background jobs.",
-    "analogy": "It is like fixing a slow commute: find the one bad intersection instead of buying a faster car.",
+    "explanation": "Performance work is a loop: **measure, find the bottleneck, change one thing, measure again**. Guessing is the main failure mode, because the slow part is rarely where intuition says. Two ideas to keep straight: **latency** is how long one request takes, and **throughput** is how many requests per second the system handles. Fixes for one can hurt the other.\n\n**Use percentiles, not averages.** p50 is the median, p95 and p99 are the latency that 5% and 1% of requests exceed. The average hides the slow tail: in the first example one slow request in a hundred leaves p50 near 22 ms while the mean is more than double and p99 is 900 ms. Real users hit the tail, and a page that makes ten backend calls feels the slowest of ten.\n\n**Find the bottleneck systematically.** Break a slow request into stages (network, app, database, external calls) with traces or timers. Then look at the usual suspects:\n- **Database**: missing index, full table scan, **N+1 queries** (one query for a list plus one per item), huge result sets, lock contention.\n- **Too many network calls** or chatty APIs; serial calls that could be parallel or batched.\n- **Heavy work inside the request**: image processing, report generation, big JSON serialization. Move it to a background job.\n- **No caching**, or a cache with bad hit rates.\n- **Resource limits**: connection pool exhausted, CPU saturated, memory pressure causing garbage-collection pauses or swapping.\n\n**Fixes and their costs.** Add an index (faster reads, slower writes, more storage). Batch or join to kill N+1. Cache (fast, but now you own invalidation and stale data). Paginate and limit. Do work asynchronously (faster response, but results arrive later and failure handling gets harder). Scale out (works only if the bottleneck is scalable; adding app servers will not fix a saturated database). Always prefer the change that removes work over the change that spreads it.\n\n**What actually goes wrong in production:**\n1. **Works in dev, melts with real data.** A query fast on 1,000 rows scans millions in production, or an N+1 loop that cost 3 queries now costs 3,000. Fix: test on realistic volumes and check query plans (`EXPLAIN`).\n2. **Cache stampede.** A hot cache entry expires and hundreds of requests recompute it at once, knocking over the database. Fix: staggered expiry, request coalescing so one caller recomputes, and serving slightly stale data while refreshing.\n3. **Optimizing the wrong thing.** A week spent shaving a function that is 2% of request time. Fix: profile first and agree a target such as 'p95 under 500 ms' so you know when to stop.",
+    "analogy": "It is like fixing a slow commute: time each leg of the trip, find the one bad intersection, and fix that instead of buying a faster car.",
     "examples": [
       {
-        "title": "Time an operation and report percentiles",
-        "code": "function percentile(values, p) {\n  const sorted = [...values].sort((a, b) => a - b);\n  return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];\n}\n\nconst timesMs = [20, 22, 25, 21, 24, 23, 400, 22, 26, 21];\nconsole.log(\"p50\", percentile(timesMs, 50), \"p95\", percentile(timesMs, 95));",
+        "title": "Why averages lie: percentiles of a latency sample",
         "language": "javascript",
-        "explanation": "The average hides the one 400 ms request, but p95 shows it."
+        "code": "function percentile(values, p) {\n  const sorted = [...values].sort((a, b) => a - b);\n  const rank = Math.ceil((p / 100) * sorted.length);\n  return sorted[Math.max(0, rank - 1)];\n}\n\nconst latenciesMs = Array.from({ length: 100 }, (_, i) => (i < 97 ? 20 + (i % 5) : 900));\nconst mean = latenciesMs.reduce((a, b) => a + b, 0) / latenciesMs.length;\n\nconsole.log(\"mean\", mean.toFixed(1));\nconsole.log(\"p50\", percentile(latenciesMs, 50));\nconsole.log(\"p95\", percentile(latenciesMs, 95));\nconsole.log(\"p99\", percentile(latenciesMs, 99));",
+        "explanation": "97 requests take 20 to 24 ms and 3 take 900 ms. The mean (48 ms) describes nobody, p50 and p95 look healthy, and only p99 exposes the slow tail.",
+        "walkthrough": [
+          {
+            "code": "const sorted = [...values].sort((a, b) => a - b);",
+            "explanation": "Copy before sorting so the caller's array is not changed, and sort numerically; the default sort is alphabetical."
+          },
+          {
+            "code": "const rank = Math.ceil((p / 100) * sorted.length);",
+            "explanation": "Nearest-rank method: the p-th percentile is the value at that position in the sorted list."
+          },
+          {
+            "code": "return sorted[Math.max(0, rank - 1)];",
+            "explanation": "Convert the 1-based rank to an array index, guarding against p of 0."
+          },
+          {
+            "code": "console.log(\"p95\", percentile(latenciesMs, 95));",
+            "explanation": "p95 still looks fine here, which is why you also look at p99 and at the maximum before declaring victory."
+          }
+        ]
+      },
+      {
+        "title": "N+1 queries: count the round trips (failure case)",
+        "language": "javascript",
+        "code": "function makeDb() {\n  const users = new Map([[1, \"Asha\"], [2, \"Ben\"], [3, \"Chen\"]]);\n  const orders = [{ id: 10, userId: 1 }, { id: 11, userId: 2 }, { id: 12, userId: 1 }, { id: 13, userId: 3 }];\n  const db = {\n    queries: 0,\n    getUser(id) { db.queries += 1; return users.get(id); },\n    getUsers(ids) { db.queries += 1; return new Map(ids.map((id) => [id, users.get(id)])); },\n    listOrders() { db.queries += 1; return orders; },\n  };\n  return db;\n}\n\nfunction slow(db) {\n  return db.listOrders().map((order) => ({ id: order.id, user: db.getUser(order.userId) }));\n}\n\nfunction fast(db) {\n  const orders = db.listOrders();\n  const byId = db.getUsers([...new Set(orders.map((o) => o.userId))]);\n  return orders.map((order) => ({ id: order.id, user: byId.get(order.userId) }));\n}\n\nfor (const [name, fn] of [[\"N+1\", slow], [\"batched\", fast]]) {\n  const db = makeDb();\n  const result = fn(db);\n  console.log(name, \"queries:\", db.queries, \"rows:\", result.length, JSON.stringify(result[2]));\n}",
+        "explanation": "A fake database counts queries. The slow version asks for each order's user separately (1 + 4 queries for 4 orders, growing with data); the batched version fetches the distinct users once (2 queries total)."
       }
     ],
-    "howItWorks": "Use monitoring, traces and profilers to see where time goes. Fix the largest piece first, confirm the improvement, and stop when you meet the target.",
-    "whyItExists": "Slow systems frustrate users and cost more to run. The slowest parts are usually few.",
-    "whenToUse": "Use it when metrics miss the SLO, users complain, or costs rise with load.",
-    "whenNotToUse": "Do not optimize code that is not on the slow path, or trade clarity for tiny gains.",
+    "howItWorks": "Start with a user-visible goal (for example p95 under 500 ms for the search page). Instrument the path with timers, logs or distributed traces to see where time goes per stage.",
+    "whyItExists": "Slow systems lose users and breach the agreements customers care about, and they get expensive when the fix is 'more servers'. Disciplined measurement exists because intuition about bottlenecks is often wrong, and blind optimization adds complexity without gain.",
+    "whenToUse": "Optimize when measurements show a user-visible target is missed, when load tests or growth projections show you will miss it soon, or when cost per request is driven by one hot path. Work on the biggest measured slice first.",
+    "whenNotToUse": "Do not tune code that is not on the critical path or already meets its target; the added caching and complexity cost more than they save. Do not scale out to hide a bad query, and do not optimize before correctness and observability exist, since you could not tell whether you helped.",
     "commonMistakes": [
-      "Optimizing without measuring.",
-      "Watching the average instead of p95 or p99.",
-      "Changing many things at once, so you cannot tell what helped."
+      "Optimizing from intuition instead of profiling or tracing the actual request.",
+      "Judging by averages and missing the p95 and p99 latency that real users experience.",
+      "Testing with tiny datasets or a single repeated request, so indexes, N+1 loops and cache misses never show up.",
+      "Changing several things at once, so nobody knows which change helped or hurt.",
+      "Adding a cache without an invalidation plan, producing stale data and stampedes."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Take a query that is slow on a 100k row table, run EXPLAIN, and add an index to make it fast."
+        "prompt": "Explain why p99 matters more than the mean for a page that makes ten backend calls,."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write an endpoint with an N+1 query pattern, measure it, then rewrite it with one joined query and compare the timings."
+        "prompt": "Change the percentile example to read latencies from a log file of one number per line and print p50, p95, p99 and max; add a check that fails when p95 exceeds a target you pass in."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: build a small API with a list endpoint that has an N+1 problem against SQLite. Time it with 10, 1,000 and 10,000 rows, fix it with a join, and report the before and after numbers."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: add a cache with a short TTL in front of a slow query, hit it with concurrent requests when the entry expires, and observe the stampede. Then add request coalescing or stale-while-revalidate and compare database load."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page performance investigation record: the target, how you measured, the breakdown by stage, the chosen change and why, before and after percentiles, and the alert or test that now guards it."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "Why look at p99 latency?",
-        "answer": "Averages hide slow outliers. The p99 shows what the unluckiest 1 percent of users experience, which often reveals real problems."
+        "question": "Why look at p95 and p99 instead of the average?",
+        "answer": "The average blends fast and slow requests into a number that describes none of them and hides the tail users actually complain about. Percentiles show how bad the slow requests are, and with many calls per page the chance of hitting a slow one is high."
       },
       {
-        "question": "What is an N+1 query problem?",
-        "answer": "Running one query for a list and then one more per item. It is fixed by loading the data in a single joined or batched query."
+        "question": "What is an N+1 query and how do you fix it?",
+        "answer": "It is fetching a list with one query and then running one extra query per item, so query count grows with data. Fix it by fetching related data in bulk: a join, an IN query or batching, or eager loading in an ORM."
+      },
+      {
+        "question": "An endpoint is slow in production but fast locally. How do you investigate?",
+        "answer": "First get data: traces or timers by stage and the slowest query plans from production. Then compare data volume, indexes, network distance and concurrency with local."
+      },
+      {
+        "question": "When is caching the wrong fix?",
+        "answer": "When the data must be fresh or personalized, when the hit rate would be low, or when the underlying query or N+1 is simply bad and should be fixed instead. A cache also adds invalidation bugs and stampede risk."
+      },
+      {
+        "question": "The customer says 'the system is slow'. What do you ask and do?",
+        "answer": "Ask which screen or API, since when, for whom, how slow (seconds), and what changed recently. Then check dashboards for latency percentiles, error rate and saturation to see whether it is real and where."
+      },
+      {
+        "question": "Would you just add more servers to fix a latency problem?",
+        "answer": "Only if measurement shows the app tier is saturated and scales horizontally. If the database, a lock or a third-party call is the bottleneck, more servers add load without helping and cost more."
       }
     ],
     "relatedTopics": [
       "resource-utilization",
-      "production-debugging"
+      "production-debugging",
+      "slos-and-slis",
+      "non-functional-requirements",
+      "cloud-cost-management"
     ],
     "keywords": [
-      "latency",
-      "percentiles",
+      "latency percentiles",
+      "p99",
+      "N+1 queries",
       "profiling",
-      "N+1"
+      "caching",
+      "bottleneck",
+      "throughput",
+      "cache stampede"
     ]
   },
   {
     "id": "resource-utilization",
     "title": "Resource utilization",
     "level": "beginner",
-    "description": "Phase 17 (Production operations): watching CPU, memory, disk and network to size systems and spot trouble early.",
-    "explanation": "Resource utilization is how much of the CPU, memory, disk and network the system is using. It tells you when to scale and when something is wrong.\n\n- A steady climb in memory suggests a **leak**.\n- Constantly high CPU means you need more capacity or better code.\n- A full disk or exhausted connection pool can cause outages.\n- Very low usage means you may be paying for too much.\n\nTrack the trend, set alerts before limits are reached, and plan **headroom** for spikes.",
-    "analogy": "It is like a car dashboard: fuel and temperature gauges warn you before the engine stops.",
+    "description": "Phase 17 (Production operations): read CPU, memory, disk and network signals to size systems, find leaks and act before users notice.",
+    "explanation": "**Resource utilization** is how much of a finite resource (CPU time, memory, disk space, network bandwidth, connections, file handles) your system is consuming. **Saturation** is the work that is waiting because the resource is full, such as a run queue or a connection-pool wait list. Check both, plus errors, for every resource (the USE method).\n\nWhy averages mislead: a service at 50% average CPU can sit at 100% for seconds at a time, and those seconds are when requests time out. Look at **percentiles (p95/p99) and peaks**, not means, and check container limits as well as host numbers: a container can hit its own cap while the host looks idle.\n\nEach resource fails differently:\n- **CPU**: high usage slows everything gradually; a container CPU limit causes throttling, seen as latency with no obvious cause.\n- **Memory**: near the limit is fine if it is cache; a floor that keeps rising is a **leak**, and the process is eventually killed (out-of-memory, OOM).\n- **Disk**: running out is a cliff, not a slope. Also watch **inodes** (file count limits) and IOPS.\n- **Network and connections**: exhausted pools, ports and file descriptors look like random timeouts.\n\nTwo jobs: **capacity planning** (measure at peak, keep headroom so a spike or failover fits, extrapolate the trend) and **early warning** (alert on trend or time-to-full, such as \"disk fills in 6 hours\", not only a fixed threshold).\n\n**What actually goes wrong in production**\n- **Slow memory leak**: memory looks fine for days, then the process is OOM-killed at 3am. Fix: track the floor (minimum per window after garbage collection), alert on its slope, and schedule restarts as a stopgap.\n- **Disk full from logs**: a debug flag or retry storm writes gigabytes. Fix: log rotation and size caps, alert on time-to-full, and keep the data volume separate from the log volume.\n- **Autoscaling hides the problem**: CPU is high, autoscaling adds nodes, the bill grows, and the real cause (an N+1 query or a hot loop) stays. Fix: profile before adding capacity.",
+    "analogy": "Like the gauges on a car dashboard: fuel and temperature tell you about trouble well before the engine stops, but only if you read the trend and not one glance.",
     "examples": [
       {
-        "title": "Read memory use in Node",
-        "code": "const used = process.memoryUsage();\nconst heapMb = Math.round(used.heapUsed / 1024 / 1024);\nconsole.log(\"heap used MB:\", heapMb);\n\nif (heapMb > 500) {\n  console.log(\"warning: heap above threshold\");\n}",
+        "title": "Summarize samples: average hides the spike, p95 shows it",
         "language": "javascript",
-        "explanation": "Sampling these numbers over time reveals whether memory grows without bound."
+        "code": "const samples = [\n  { cpu: 35, mem: 52, disk: 61 },\n  { cpu: 48, mem: 55, disk: 61 },\n  { cpu: 92, mem: 58, disk: 62 },\n  { cpu: 41, mem: 60, disk: 62 },\n  { cpu: 97, mem: 63, disk: 63 },\n  { cpu: 44, mem: 66, disk: 63 },\n];\nconst limits = { cpu: 80, mem: 85, disk: 90 };\n\nfunction p95(values) {\n  const sorted = [...values].sort((a, b) => a - b);\n  return sorted[Math.ceil(sorted.length * 0.95) - 1];\n}\n\nfor (const name of Object.keys(limits)) {\n  const values = samples.map((s) => s[name]);\n  const avg = values.reduce((a, b) => a + b, 0) / values.length;\n  const peak = p95(values);\n  const verdict = peak >= limits[name] ? \"ALERT\" : \"ok\";\n  console.log(name, \"avg\", avg.toFixed(1), \"p95\", peak, \"limit\", limits[name], verdict);\n}",
+        "explanation": "Runs with Node. CPU averages 59.5 percent but p95 is 97, so it saturates in bursts. Limits are examples.",
+        "walkthrough": [
+          {
+            "code": "const limits = { cpu: 80, mem: 85, disk: 90 };",
+            "explanation": "Decide the alert thresholds up front per resource. Many teams also alert on time-to-full."
+          },
+          {
+            "code": "const sorted = [...values].sort((a, b) => a - b);",
+            "explanation": "Copy before sorting so the samples are not reordered."
+          },
+          {
+            "code": "return sorted[Math.ceil(sorted.length * 0.95) - 1];",
+            "explanation": "Nearest-rank p95: the value 95 percent of samples are at or below. With few samples it is close to the max, which is the point."
+          },
+          {
+            "code": "const avg = values.reduce((a, b) => a + b, 0) / values.length;",
+            "explanation": "The mean is printed next to p95 so you can see the gap between them."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: detect a memory leak from the floor, not the peak",
+        "language": "javascript",
+        "code": "function slope(points) {\n  const n = points.length;\n  const meanX = (n - 1) / 2;\n  const meanY = points.reduce((a, b) => a + b, 0) / n;\n  let num = 0;\n  let den = 0;\n  points.forEach((y, x) => {\n    num += (x - meanX) * (y - meanY);\n    den += (x - meanX) ** 2;\n  });\n  return num / den;\n}\n\nfunction windowMinimums(points, size) {\n  const mins = [];\n  for (let i = 0; i + size <= points.length; i += size) {\n    mins.push(Math.min(...points.slice(i, i + size)));\n  }\n  return mins;\n}\n\nfunction checkLeak(name, memoryMb, limitMb) {\n  const mins = windowMinimums(memoryMb, 4);\n  if (mins.length < 3) throw new Error(\"need at least 12 samples\");\n  const perWindow = slope(mins);\n  const windowsLeft = perWindow > 0 ? (limitMb - mins[mins.length - 1]) / perWindow : Infinity;\n  console.log(name, \"floor\", mins.join(\",\"), \"growth/window\", perWindow.toFixed(1), \"windows to limit\", Math.floor(windowsLeft));\n}\n\nconst healthy = [300, 420, 510, 310, 305, 430, 520, 300, 310, 415, 505, 305];\nconst leaking = [300, 420, 510, 310, 340, 470, 560, 360, 390, 520, 610, 410];\ncheckLeak(\"healthy\", healthy, 1024);\ncheckLeak(\"leaking\", leaking, 1024);\ntry {\n  checkLeak(\"short\", [300, 310], 1024);\n} catch (error) {\n  console.log(\"rejected:\", error.message);\n}",
+        "explanation": "Runs as-is. Garbage collection makes memory saw up and down, so take the minimum of each window (the floor). The healthy floor is flat (about 2.5 MB per window of noise); the leaking one climbs 45 MB per window and hits 1024 MB in about 14 windows. Too little data is rejected, not guessed."
       }
     ],
-    "howItWorks": "Agents or the platform collect metrics every few seconds into a monitoring system. Dashboards show trends, and alerts fire when values cross thresholds or grow abnormally.",
-    "whyItExists": "Capacity problems build up slowly and then cause sudden outages. Metrics give early warning.",
-    "whenToUse": "Use it on every production service, and review it when load changes.",
-    "whenNotToUse": "Do not alert on every small spike. Alert on sustained levels or trends that matter.",
+    "howItWorks": "1. **Collect**: an agent samples CPU, resident memory, disk, network and connection counters every 10-60 seconds.\n2. **Store** as time series with labels (host, service, environment), so you can slice by who owns what.\n3. **Summarize** with percentiles and windowed minimums, not only means; compare to the limit that actually applies (container limit, not host size).\n4. **Alert** on sustained saturation and trends (time-to-full, floor slope); page only on what threatens users soon.\n5. **Act**: tune, fix the code, or add capacity, then re-measure. A change is only done when the graph confirms it.",
+    "whyItExists": "Every system has a finite resource that will run out before anything else, and you want to know which one and when. Utilization data turns \"it got slow\" into a specific, fixable cause and turns capacity from a guess into a number. The alternative, reacting to outages, costs far more in lost trust than the monitoring does.",
+    "whenToUse": "Always for production: set up basic host and container metrics before launch, and review them at peak load tests and after each significant release. Use trend-based alerts for slow-moving resources like disk and memory.",
+    "whenNotToUse": "Do not chase low utilization as a goal; headroom is intended. Do not judge health by averages alone, and do not alert on every brief spike, which trains people to ignore pages.",
     "commonMistakes": [
-      "Alerting at 100 percent, when it is already too late.",
-      "Watching CPU but ignoring memory, disk and connection pools.",
-      "Sizing for average load rather than peak."
+      "Looking at average CPU and missing the p99 bursts that cause timeouts.",
+      "Watching host metrics while the container limit is what is hit.",
+      "Alerting at a fixed 90% disk threshold on a disk that fills in an hour; use time-to-full.",
+      "Treating memory growth as a leak without checking whether it is a cache that is meant to fill up; check the floor after garbage collection.",
+      "Scaling out instead of profiling, hiding a code defect behind a larger bill."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Log process memory every second for a minute while a loop appends to an array, and observe the growth."
+        "prompt": "For CPU, memory, disk and network, write one line each on what \"utilization\" and \"saturation\" mean and how each typically fails. Then explain why a 50% average CPU can still cause timeouts."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write a script that samples CPU and memory and prints a warning when a value is above 80 percent for three samples in a row."
+        "prompt": "Extend the p95 script to read a CSV of samples, add network, and print the time-to-full for disk given two readings an hour apart. Handle empty input with a clear error."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: for a small service you run (even a local one), expose CPU, resident memory and open connections, graph them under a simple load test, and write down the headroom you would keep and why."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: leak an array, fill a temp directory, and open sockets without closing. For each, record whether and when your alerts caught it and what the user saw first."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page capacity runbook: signals, thresholds and why, who is paged for what, first three diagnostic commands, and the stopgap per resource."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "How can you tell a memory leak from normal use?",
-        "answer": "Normal use rises and falls with load. A leak keeps rising over time and never drops back, even when load is low."
+        "question": "What is the difference between utilization and saturation?",
+        "answer": "Utilization is how busy a resource is; saturation is how much work is queued because it is full. A resource at 100% with no queue is just efficient; one at 70% with a growing queue may already be hurting latency. The USE method checks both, plus errors, for each resource."
       },
       {
-        "question": "What is headroom?",
-        "answer": "Spare capacity above normal load, so the system can absorb spikes without failing."
+        "question": "CPU averages 40% but users report timeouts. What do you check?",
+        "answer": "Look at p95/p99 and short-window peaks, not the mean. Then check container CPU throttling, a single hot thread, run-queue length, and lock or pool waits. "
+      },
+      {
+        "question": "How do you tell a memory leak from normal cache growth?",
+        "answer": "Look at the floor of memory after garbage collection or cache eviction. A cache fills and then plateaus at its configured size; a leak's floor keeps rising with no plateau, and often correlates with traffic or a specific code path. Confirm with a heap profile or snapshot diff."
+      },
+      {
+        "question": "How much headroom should you keep?",
+        "answer": "It depends on how fast load can spike, how quickly you can add capacity, and what happens on a node failure. Commonly teams size so a spike or the loss of one node still fits, then validate with load tests and revisit with real traffic data."
+      },
+      {
+        "question": "Costs jumped after autoscaling kicked in. What do you do?",
+        "answer": "First find why demand rose: real traffic, a retry storm, or a code regression. Profile the hot path before adding more nodes. Autoscaling is a safety net, not a fix for an inefficient query. Set a maximum so a bug cannot scale the bill without bound."
+      },
+      {
+        "question": "A customer's disk filled and their service crashed overnight. What changes do you make so it cannot repeat?",
+        "answer": "Fix the immediate cause (rotate or cap logs), then add a time-to-full alert, separate log and data volumes, set size limits on temp and log paths, and document the cleanup steps in a runbook."
       }
     ],
     "relatedTopics": [
       "performance-optimization",
-      "cloud-cost-management"
+      "cloud-cost-management",
+      "slos-and-slis",
+      "production-debugging"
     ],
     "keywords": [
-      "CPU",
-      "memory",
-      "capacity",
-      "headroom"
+      "utilization",
+      "saturation",
+      "USE method",
+      "p95",
+      "memory leak",
+      "capacity planning",
+      "headroom",
+      "OOM"
     ]
   },
   {
     "id": "cloud-cost-management",
     "title": "Cloud cost management",
     "level": "beginner",
-    "description": "Phase 17 (Production operations): understanding what the cloud bill is made of and removing waste.",
-    "explanation": "Cloud bills grow quietly. Cost management means knowing who spends what and why.\n\n- **Tag** resources by team, project and environment so costs can be traced.\n- Find waste: idle servers, oversized instances, unattached disks, old snapshots, forgotten test environments.\n- Right-size instances to match real utilization.\n- Use schedules to turn off non-production resources at night.\n- Set **budgets and alerts** so surprises are caught early.\n- Watch data transfer, which is often an unexpected cost.",
-    "analogy": "It is like a household electricity bill: turning off unused lights saves more than haggling over the rate.",
+    "description": "Phase 17 (Production operations): trace the cloud bill to owners, remove waste, and stop surprise spikes without hurting reliability.",
+    "explanation": "**Cloud cost management** (often called FinOps) is making spend visible, owned and proportional to value. Cloud billing is pay-as-you-go: anyone can create a resource, and it keeps costing money until someone deletes it. The goal is not the lowest bill; it is that every dollar is traceable to a team and a purpose, and waste is removed.\n\nKnow what a bill is made of. Typical cost drivers are **compute** (instances, containers, functions), **storage** (disks, object storage, snapshots), **data transfer** (traffic out of a region or the cloud, between zones, and through NAT gateways, commonly a surprise), **managed services** (databases, queues, load balancers, often billed by the hour even when idle), and **observability** (log and metric volume). Pricing varies by provider and region.\n\nFour habits do most of the work:\n- **Tag** every resource with owner, project and environment (and enforce it, because untagged spend cannot be assigned).\n- **Right-size**: match instance size to measured utilization, not to a guess made at launch.\n- **Remove idle things**: stopped-but-billed volumes, old snapshots, unattached IPs, forgotten dev and test environments (schedule them off at night).\n- **Commit where it is stable**: providers commonly discount steady baseline usage in return for a commitment (reserved capacity or savings plans), and spot or preemptible capacity is cheaper but can be taken away, so it suits interruptible work only.\n\nAdd guardrails: per-team **budgets and alerts**, daily **anomaly detection**, and retention rules. Track a unit cost (per customer or request): a bill rising with growth is fine, one rising with flat usage is not.\n\n**What actually goes wrong in production**\n- **Cost spike from a loop**: a bug retries a failing call and generates huge request, log or data-transfer charges. Fix: daily anomaly alerts, backoff, and budget alerts.\n- **Orphaned resources**: a customer pilot ends, the environment keeps running for months. Fix: expiry tags and a recurring cleanup report.\n- **Over-optimizing reliability away**: cutting redundancy or backups to save money, then paying in an outage. Fix: never cut below the availability target.",
+    "analogy": "Like a household electricity bill: switching off lights nobody uses saves far more than haggling over the unit price, and you only find the culprit if each room has its own meter.",
     "examples": [
       {
-        "title": "Find untagged resources",
-        "code": "const resources = [\n  { id: \"vm-1\", tags: { team: \"data\" } },\n  { id: \"vm-2\", tags: {} },\n  { id: \"disk-9\", tags: { team: \"web\" } },\n];\n\nconst untagged = resources.filter((r) => !r.tags.team).map((r) => r.id);\nconsole.log(\"untagged:\", untagged);",
-        "language": "javascript",
-        "explanation": "Untagged resources cannot be assigned to an owner, so they are the first to review."
+        "title": "Allocate the bill by tag and surface untagged spend",
+        "language": "python",
+        "code": "from collections import defaultdict\n\nline_items = [\n    {\"resource\": \"vm-1\", \"cost\": 410.0, \"tags\": {\"team\": \"data\", \"env\": \"prod\"}},\n    {\"resource\": \"vm-2\", \"cost\": 395.0, \"tags\": {\"team\": \"data\", \"env\": \"dev\"}},\n    {\"resource\": \"db-1\", \"cost\": 820.0, \"tags\": {\"team\": \"api\", \"env\": \"prod\"}},\n    {\"resource\": \"disk-9\", \"cost\": 60.0, \"tags\": {}},\n    {\"resource\": \"vm-7\", \"cost\": 280.0, \"tags\": {\"env\": \"dev\"}},\n]\n\nby_team = defaultdict(float)\nfor item in line_items:\n    by_team[item[\"tags\"].get(\"team\", \"UNTAGGED\")] += item[\"cost\"]\n\ntotal = sum(by_team.values())\nfor team, cost in sorted(by_team.items(), key=lambda pair: -pair[1]):\n    print(f\"{team:10} {cost:8.2f} {cost / total:6.1%}\")\n\nuntagged = by_team[\"UNTAGGED\"] / total\nprint(\"untagged share:\", f\"{untagged:.1%}\", \"FIX TAGGING\" if untagged > 0.05 else \"ok\")",
+        "explanation": "Runs with the Python standard library. 17.3 percent of spend has no team tag; drive that down first, because untagged spend has no owner to ask. The 5 percent threshold is an example policy.",
+        "walkthrough": [
+          {
+            "code": "by_team = defaultdict(float)",
+            "explanation": "A dictionary that starts every team at 0.0, so we can add costs without checking for the key first."
+          },
+          {
+            "code": "item[\"tags\"].get(\"team\", \"UNTAGGED\")",
+            "explanation": "Missing tags are grouped under UNTAGGED instead of crashing or being dropped silently."
+          },
+          {
+            "code": "total = sum(by_team.values())",
+            "explanation": "The grand total is needed to compute each share."
+          },
+          {
+            "code": "sorted(by_team.items(), key=lambda pair: -pair[1])",
+            "explanation": "Largest spend first; start the cost conversation at the top."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: detect a daily cost spike against a rolling median",
+        "language": "python",
+        "code": "from statistics import median\n\ndaily_cost = [102, 99, 105, 101, 98, 103, 100, 104, 231, 240, 236]\n\n\ndef find_spikes(costs, window=7, factor=1.5):\n    if len(costs) <= window:\n        raise ValueError(\"need more than one window of history\")\n    spikes = []\n    for day in range(window, len(costs)):\n        baseline = median(costs[day - window:day])\n        if costs[day] > baseline * factor:\n            spikes.append((day, costs[day], baseline))\n    return spikes\n\n\nfor day, cost, baseline in find_spikes(daily_cost):\n    print(f\"day {day}: {cost} vs median {baseline} (+{cost - baseline:.0f}/day)\")\n\ntry:\n    find_spikes([100, 101])\nexcept ValueError as error:\n    print(\"rejected:\", error)",
+        "explanation": "Runs as-is. Daily cost sits near 100, then jumps past 230 from day 8. The rolling median of the last 7 days resists outliers better than the mean. It keeps flagging while the spike lasts and rejects history too short for a baseline."
       }
     ],
-    "howItWorks": "Billing reports are broken down by tag. You review top spenders, compare cost with utilization, remove or shrink waste, and track the result.",
-    "whyItExists": "It is easy to create resources and forget them, and customers care about the running cost of what you build.",
-    "whenToUse": "Use it regularly, and design for cost from the start of a project.",
-    "whenNotToUse": "Do not cut costs in ways that break reliability or your SLOs.",
+    "howItWorks": "1. **Collect** tagged billing exports daily.\n2. **Allocate**: group by team, project and environment; track the untagged share as a metric.\n3. **Analyze**: compare cost with utilization (low use plus high cost equals right-size), find idle resources, and compute unit costs.\n4. **Act**: delete, schedule off, resize, add lifecycle rules, buy commitments for the stable baseline.\n5. **Guard**: budgets, anomaly alerts and a monthly review with owners so savings stick.",
+    "whyItExists": "Cloud makes spending effortless and invisible, so cost grows with every experiment unless someone owns it. In a customer engagement, a surprise bill damages trust as much as an outage. Cost management makes spend predictable and keeps the solution affordable after you leave.",
+    "whenToUse": "From day one: tagging and budgets are cheap early and painful to retrofit. Do a deeper review after launch, after each large feature, and before handover so the customer inherits a system they can afford to run.",
+    "whenNotToUse": "Do not spend engineer-weeks saving a few dollars on a small bill; the effort costs more than the saving. Do not trade away backups, redundancy or security to cut cost, and do not put customer-facing latency-sensitive workloads on interruptible spot capacity.",
     "commonMistakes": [
-      "Leaving test environments running all weekend.",
-      "No tags, so nobody knows who owns a cost.",
-      "Ignoring data transfer and logging costs."
+      "Optimizing prices (commitments, spot) before removing waste, so you commit to capacity you did not need.",
+      "Not enforcing tags, so a third of spend is unassigned and no one acts on it.",
+      "Ignoring data transfer and NAT or cross-zone traffic until it appears as a large line item.",
+      "Leaving dev and test environments running 24/7 or forgetting them after a pilot.",
+      "Setting log and metric retention to forever; observability can become a top cost."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "List five common sources of cloud waste and how to detect each one."
+        "prompt": "List the five main categories of cloud cost and, for each, name one common source of waste. Mark which ones tend to surprise people."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write a script over a list of fake resources that flags those with no owner tag or under 5 percent average CPU."
+        "prompt": "Extend the tag script to read a CSV of line items, report the top 3 resources by cost, and exit with a non-zero status when untagged spend is over 5 percent."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: take a small customer-style environment (or a free-tier account), tag everything with owner, project and env, set a budget alert, and produce a one-page cost breakdown with three proposed savings."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Simulate a runaway retry loop, then confirm your anomaly alert fires within a day and backoff caps the damage. Estimate the uncapped cost."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page cost runbook for handover: tagging rules, budgets and alert owners, monthly review checklist, savings taken or rejected (and why), account owner."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is right-sizing?",
-        "answer": "Matching instance size to actual usage, so you are not paying for capacity you do not use."
+        "question": "Where do you look first when the cloud bill jumps?",
+        "answer": "Break the bill down by service, then by tag or account, and compare day by day to find when it changed. Then correlate with deployments and traffic. Common culprits are data transfer, a runaway job or retry loop, new always-on resources and log volume."
       },
       {
-        "question": "Why tag cloud resources?",
-        "answer": "Tags attribute cost to teams or projects and make it possible to find owners and clean up unused resources."
+        "question": "What are reserved capacity and spot instances, and when would you use each?",
+        "answer": "Reserved or committed-use options trade a commitment for a discount, which suits steady baseline load. Spot or preemptible capacity is cheaper but can be reclaimed, so use it for interruptible, retry-safe work such as batch jobs. Details and discount levels vary by provider."
+      },
+      {
+        "question": "How do you right-size an instance safely?",
+        "answer": "Measure CPU, memory and I/O over a representative period including peaks, pick a smaller size that keeps your headroom target, change one thing at a time, and watch latency and saturation after. Keep a quick way to roll back. Do not size from average usage alone."
+      },
+      {
+        "question": "A manager asks you to cut the bill by 30 percent. What do you do?",
+        "answer": "Ask what the target protects, then get data: allocate cost by owner, remove clear waste first, then right-size and commit. Present options with the reliability and effort trade-off of each, and be explicit about what I will not cut (backups, redundancy). A blanket cut without analysis tends to cause an incident."
+      },
+      {
+        "question": "Why does tagging matter more than most optimizations?",
+        "answer": "Without ownership data, nobody can be asked to act and savings cannot be verified. Tags also enable unit-cost and per-team reporting. Enforce them in infrastructure-as-code or policy so new resources cannot skip them."
+      },
+      {
+        "question": "How do you stop a customer's cost from growing after handover?",
+        "answer": "Set budgets and anomaly alerts routed to their owners, document the cost drivers and the monthly review, add lifecycle and retention rules, and make sure expiry tags exist for temporary resources. Hand over billing access and a short list of the five things most likely to inflate the bill."
       }
     ],
     "relatedTopics": [
-      "resource-utilization"
+      "resource-utilization",
+      "performance-optimization",
+      "availability-and-reliability",
+      "long-term-maintenance"
     ],
     "keywords": [
-      "cloud cost",
+      "FinOps",
       "tagging",
       "right-sizing",
-      "budgets"
+      "data transfer",
+      "reserved capacity",
+      "spot instances",
+      "budget alerts",
+      "anomaly detection"
     ]
   },
   {
     "id": "production-debugging",
     "title": "Production debugging",
     "level": "beginner",
-    "description": "Phase 17 (Production operations): investigating live problems using logs, metrics and traces without making things worse.",
-    "explanation": "Debugging in production is different: you usually cannot attach a debugger or change the system freely. You rely on **observability**: logs, metrics and traces.\n\n- Start from the symptom and a time window. What changed? Check recent deployments first.\n- **Logs** show events, **metrics** show trends, and **traces** show the path of one request across services.\n- Use a **correlation id** on each request so you can follow it through logs.\n- Form a hypothesis, test it with data, and change one thing at a time.\n- Protect user data: never log secrets or personal information.",
-    "analogy": "It is like a detective working from security footage and receipts, since you cannot ask the crime to happen again.",
+    "description": "Phase 17 (Production operations): find the cause of a live problem from logs, metrics and traces, without making the incident worse.",
+    "explanation": "**Production debugging** is finding why a live system misbehaves when you cannot freely stop it, attach a debugger or reproduce the problem on demand. The tools are **observability** signals: **metrics** (numbers over time, good for \"is something wrong, and since when\"), **logs** (events, good for \"what happened\") and **traces** (one request's path across services, good for \"where did the time go\"). A **correlation id** or trace id carried through every service lets you stitch one request's logs together.\n\nThe method: 1) **State the symptom precisely**: who, what they see, since when. 2) **Mitigate first if users are hurting** (roll back, flag off, shed load). 3) **Ask what changed**: deploy, config, flag, traffic, dependency, certificate expiry, date boundary. 4) **Form one hypothesis** and run the cheapest check that could disprove it. 5) **Narrow by splitting**: version, region, customer, endpoint, host.\n\nSafe habits: prefer **read-only** actions; change one thing at a time and note each step with its time; capture evidence (heap dump, thread dump, logs) before restarting unless damage is growing; never run unreviewed commands on a customer database. Logs often hold personal data and secrets, so access and redaction matter.\n\nPatterns: errors starting at a deploy point to the release; errors on one version point to the code; gradual slowdown points to resource growth; errors across all versions point to a dependency or data change.\n\n**What actually goes wrong in production**\n- **Log gaps**: the one log line you need was never written or is sampled out. Fix: structured logs with ids at boundaries before launch, plus a debug flag scoped to one tenant.\n- **Confirmation bias**: you decide it is the database and ignore evidence against it. Fix: write the check that would disprove your hypothesis; ask a second person to challenge it.\n- **Fixing in place**: someone edits a live server, the problem disappears and nobody knows why or whether it returns. Fix: ship changes through the pipeline and log every manual action.",
+    "analogy": "Like a detective working from security footage and receipts: you cannot ask the crime to happen again, so you rely on the records you had the foresight to keep.",
     "examples": [
       {
-        "title": "Structured log with correlation id",
-        "code": "function log(level, message, fields) {\n  console.log(JSON.stringify({ time: new Date().toISOString(), level, message, ...fields }));\n}\n\nconst requestId = \"req-123\";\nlog(\"info\", \"payment started\", { requestId, orderId: 42 });\nlog(\"error\", \"payment failed\", { requestId, reason: \"card_declined\" });",
+        "title": "Compare error rate and latency by version from structured logs",
         "language": "javascript",
-        "explanation": "JSON logs with a shared request id can be searched and followed across a whole request."
+        "code": "const logs = [\n  '{\"t\":\"10:00:01\",\"version\":\"v41\",\"path\":\"/pay\",\"status\":200,\"ms\":120}',\n  '{\"t\":\"10:00:02\",\"version\":\"v41\",\"path\":\"/pay\",\"status\":200,\"ms\":130}',\n  '{\"t\":\"10:05:01\",\"version\":\"v42\",\"path\":\"/pay\",\"status\":500,\"ms\":2100}',\n  '{\"t\":\"10:05:02\",\"version\":\"v42\",\"path\":\"/pay\",\"status\":200,\"ms\":1900}',\n  '{\"t\":\"10:05:03\",\"version\":\"v42\",\"path\":\"/pay\",\"status\":500,\"ms\":2300}',\n  '{\"t\":\"10:05:04\",\"version\":\"v41\",\"path\":\"/pay\",\"status\":200,\"ms\":125}',\n];\n\nconst stats = {};\nfor (const line of logs) {\n  const entry = JSON.parse(line);\n  const s = (stats[entry.version] ??= { count: 0, errors: 0, totalMs: 0 });\n  s.count += 1;\n  s.totalMs += entry.ms;\n  if (entry.status >= 500) s.errors += 1;\n}\n\nfor (const [version, s] of Object.entries(stats)) {\n  console.log(version, \"requests\", s.count, \"error rate\", (s.errors / s.count * 100).toFixed(0) + \"%\", \"avg ms\", Math.round(s.totalMs / s.count));\n}",
+        "explanation": "Runs with Node on JSON-line logs. v42 shows a 67 percent error rate and about 2100 ms average latency while v41 is clean, so roll back v42 (mitigate), then diff the release. Three requests per version is a toy sample; check counts before trusting a percentage.",
+        "walkthrough": [
+          {
+            "code": "const entry = JSON.parse(line);",
+            "explanation": "Structured (JSON) logs can be parsed directly; free-text logs force fragile regexes."
+          },
+          {
+            "code": "const s = (stats[entry.version] ??= { count: 0, errors: 0, totalMs: 0 });",
+            "explanation": "Create the bucket for a version the first time we see it; this is the split-by-dimension step."
+          },
+          {
+            "code": "s.count += 1; s.totalMs += entry.ms;",
+            "explanation": "Accumulate request count and total latency per version."
+          },
+          {
+            "code": "if (entry.status >= 500) s.errors += 1;",
+            "explanation": "Count server errors only; 4xx is usually the caller's problem, not an outage signal."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: stitch a trace across services despite junk log lines",
+        "language": "javascript",
+        "code": "const raw = [\n  '{\"trace\":\"a1\",\"svc\":\"gateway\",\"t\":0,\"ms\":5}',\n  '{\"trace\":\"a1\",\"svc\":\"orders\",\"t\":5,\"ms\":40}',\n  'java.lang.NullPointerException at Foo.bar',\n  '{\"trace\":\"a1\",\"svc\":\"payments\",\"t\":45,\"ms\":1900}',\n  '{\"trace\":\"b2\",\"svc\":\"gateway\",\"t\":0,\"ms\":4}',\n  '{\"svc\":\"orders\",\"t\":9,\"ms\":3}',\n];\n\nfunction stitch(lines) {\n  const traces = new Map();\n  let skipped = 0;\n  for (const line of lines) {\n    let entry;\n    try {\n      entry = JSON.parse(line);\n    } catch (error) {\n      skipped += 1;\n      continue;\n    }\n    if (!entry.trace) {\n      skipped += 1;\n      continue;\n    }\n    if (!traces.has(entry.trace)) traces.set(entry.trace, []);\n    traces.get(entry.trace).push(entry);\n  }\n  return { traces, skipped };\n}\n\nconst { traces, skipped } = stitch(raw);\nconsole.log(\"skipped lines:\", skipped);\nfor (const [id, spans] of traces) {\n  const slowest = spans.reduce((a, b) => (b.ms > a.ms ? b : a));\n  console.log(id, spans.map((s) => s.svc).join(\" -> \"), \"slowest:\", slowest.svc, slowest.ms + \"ms\");\n}",
+        "explanation": "Runs as-is. Real logs include non-JSON stack-trace lines and lines missing a trace id. The script counts and skips them, never silently, then groups spans by trace id. Trace a1 shows payments is slowest at 1900 ms."
       }
     ],
-    "howItWorks": "Narrow down where the problem is with metrics, find example requests through logs by id, follow the trace to the slow or failing step, then reproduce it in a safe environment.",
-    "whyItExists": "Some bugs only appear with real data and real load, and you must find them without breaking live users.",
-    "whenToUse": "Use it when a live issue cannot be reproduced locally.",
-    "whenNotToUse": "Do not experiment directly on production when you can reproduce the problem in staging.",
+    "howItWorks": "1. **Detect**: an alert or a customer report gives the symptom; write down the time it started.\n2. **Scope**: use metrics to find who and what is affected (which endpoint, region, version, customer).\n3. **Mitigate**: roll back, flag off, scale up or fail over if users are hurt; this buys time.\n4. **Locate**: follow a failing request by trace id to the slow or failing component.\n5. **Explain and confirm**: reproduce in a safe environment if you can, fix through the normal pipeline, verify the metric recovers, and write up the cause.",
+    "whyItExists": "Production has real traffic, data and dependencies that no test environment fully copies, so some bugs appear only there. A disciplined method stops an incident turning into guesswork and keeps your investigation from causing damage.",
+    "whenToUse": "When live behavior differs from expected and tests cannot show why: error spikes, slow requests, one customer's wrong data. Invest in observability before you need it; you cannot add logs to a past incident.",
+    "whenNotToUse": "Do not investigate live when you can reproduce the issue locally or in staging; that is safer and faster. Do not keep digging while users are down and a rollback is available: mitigate first and analyze after.",
     "commonMistakes": [
-      "Changing several things at once while guessing.",
-      "Logging secrets or personal data.",
-      "No correlation ids, so requests cannot be tied together."
+      "Investigating before mitigating, leaving users broken while you read logs.",
+      "Changing several things at once, so you cannot tell what helped.",
+      "Restarting a process first and losing the heap dump, thread dump and logs that held the answer.",
+      "Trusting a total instead of splitting by version, region, customer and endpoint.",
+      "Pasting customer data or secrets from logs into chat, tickets or screenshots."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Add a request id to every log line in a small server and return it in a response header."
+        "prompt": "Explain metrics, logs and traces in one sentence each, and say which you reach for first for: a sudden error spike, one customer's wrong data, and a slow checkout."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Given a log file in JSON lines, write a script that finds all lines for one request id and prints the time between the first and last."
+        "prompt": "Extend the version comparison script to also group by region and print the worst group. Make it tolerate lines with missing fields by counting them separately."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: add a request id to a small two-service app, log it as JSON at both ends, and write a script that prints the full path and timings of any request id you give it."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it on purpose: inject a slow dependency, a bad deploy and a config typo into a test setup. Time how long each takes to diagnose from logs and metrics alone, and name the missing log line that would have helped most."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page debugging guide for a customer team: first five questions, allowed read-only commands, evidence capture before restarts, redaction rules, note template."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is the difference between logs, metrics and traces?",
-        "answer": "Logs are individual events, metrics are numeric measurements over time, and traces follow one request through many services."
+        "question": "What are the first things you do when a customer reports that production is broken?",
+        "answer": "Confirm the symptom and scope: who, what, since when. If users are impacted, mitigate (rollback, flag off) before deep investigation. Then check what changed recently, and keep notes with timestamps of everything I do."
       },
       {
-        "question": "What do you check first when something suddenly breaks?",
-        "answer": "What changed recently, such as a deployment, config change or traffic spike, then use metrics and logs to confirm."
+        "question": "Why do you ask what changed?",
+        "answer": "Most incidents follow a change: a deploy, config, flag, dependency, data or traffic shift. Aligning the start of the symptom with a change is the fastest way to a hypothesis. A time boundary such as a certificate expiry or month end counts as a change too."
+      },
+      {
+        "question": "How would you debug a problem that only affects one customer?",
+        "answer": "Split by tenant: compare their config, data size and feature flags with unaffected customers, and follow one of their requests by trace id. Enable extra logging for that tenant only, with read-only, audited access."
+      },
+      {
+        "question": "A process is leaking memory in production and will crash soon. What do you do?",
+        "answer": "Capture evidence first, such as a heap snapshot or profile if it is safe and cheap, then restart or shift traffic to protect users. Schedule restarts as a stopgap and keep investigating offline. Restarting without a capture usually loses the answer."
+      },
+      {
+        "question": "What would you add to a new service so it is debuggable later?",
+        "answer": "Structured logs with a correlation id at every boundary, request-rate, error and latency metrics per endpoint, traces across service calls, the version in every log line, and a way to raise log level for one tenant temporarily. Redaction rules for personal data are part of the design."
+      },
+      {
+        "question": "How do you avoid confirmation bias during an incident?",
+        "answer": "State the hypothesis and the observation that would disprove it before checking. Look for evidence against it, not for it. Share the theory so someone can challenge it."
       }
     ],
     "relatedTopics": [
+      "incident-response",
       "root-cause-analysis",
-      "runbooks"
+      "runbooks",
+      "resource-utilization"
     ],
     "keywords": [
       "observability",
-      "logs",
-      "traces",
-      "correlation id"
+      "structured logging",
+      "trace id",
+      "correlation id",
+      "mitigation",
+      "rollback",
+      "hypothesis",
+      "heap dump"
     ]
   },
   {
@@ -1431,164 +2116,352 @@ export const phase17Topics: Topic[] = [
     "id": "on-call-fundamentals",
     "title": "On-call fundamentals",
     "level": "beginner",
-    "description": "Phase 17 (Production operations): being reachable to respond to production problems, sustainably and calmly.",
-    "explanation": "On-call means being the person who responds when an alert fires outside normal work. Done well, it is calm and fair.\n\n- Page only for things that need a human **now**. Everything else becomes a ticket for working hours.\n- Rotate the duty so no one carries it all, with a backup person.\n- Know the escalation path and ask for help early.\n- Use runbooks and keep a log of what you did.\n- Hand over clearly at the end of a shift and reduce noisy alerts afterward.",
-    "analogy": "It is like being the duty doctor: ready to respond, with colleagues to call and clear rules on what counts as an emergency.",
+    "description": "Phase 17 (Production operations): carry the pager sustainably with clear alerts, escalation paths and a calm routine for when it rings.",
+    "explanation": "**On-call** means one named person is reachable and ready to respond when an alert signals a production problem outside normal hours. It exists because systems fail at night and someone must own the first response. A good on-call setup is **sustainable**: people rotate, are paid or compensated fairly, and are not woken for things that can wait.\n\nThe building blocks: a **rotation** (who is primary and secondary this week, with a handoff), an **escalation policy** (if the primary does not acknowledge in a set time, page the secondary, then a manager or incident commander), **alerts** worth waking someone for, **runbooks** (step-by-step response guides), and a **severity scale** that says how urgent each level is and who must be told. The **acknowledge** step tells the system a human has the page, which stops it escalating.\n\nThe most important rule is the alert quality rule: **page only for what is urgent, actionable and affecting users (or about to)**. If a human cannot do anything useful, delete the alert. If it can wait until morning, make it a ticket. Alerts based on symptoms users feel (high error rate, slow checkout) are generally better than alerts on causes (one CPU spike), because causes do not always hurt anyone. Link each page to a runbook.\n\nWhen the page comes: acknowledge quickly, assess impact, **mitigate before diagnosing** (rollback, flag off), communicate status to stakeholders on a regular cadence, escalate early when unsure (asking for help is expected, not a failure), and write notes as you go. Afterwards, hand over unresolved items and run a blameless review focused on how the system and process failed, not on who.\n\nFor an FDE, on-call often straddles two organizations: agree before launch **who is on call for what**, response times, contacts and 3am access. Unclear ownership is a common reason a page goes unanswered.\n\n**What actually goes wrong in production**\n- **Alert fatigue**: dozens of noisy pages teach people to ignore them and the real one is missed. Fix: review every page weekly; delete, tune or downgrade anything that was not actionable.\n- **Single point of human failure**: the primary's phone is off and there is no escalation. Fix: automatic escalation, and test the pager on day one of each rotation.\n- **Hero burnout**: one expert takes every hard page. Fix: runbooks, shadowing and fair rotation.",
+    "analogy": "Like being the duty doctor: ready to respond, with colleagues to call, clear rules on what counts as an emergency, and a handover when the shift ends.",
     "examples": [
       {
-        "title": "Decide whether an alert should page",
-        "code": "function route(alert) {\n  if (alert.userImpact && alert.severity <= 2) return \"page now\";\n  if (alert.userImpact) return \"notify channel\";\n  return \"create ticket\";\n}\n\nconsole.log(route({ userImpact: true, severity: 1 }));\nconsole.log(route({ userImpact: false, severity: 3 }));",
-        "language": "javascript",
-        "explanation": "Paging only on user impact keeps alerts meaningful and protects people's sleep."
+        "title": "Route alerts: page, ticket or delete",
+        "language": "python",
+        "code": "alerts = [\n    {\"name\": \"disk 92% full\", \"customer_impact\": False, \"actionable\": True},\n    {\"name\": \"checkout 5xx > 5%\", \"customer_impact\": True, \"actionable\": True},\n    {\"name\": \"cpu spike 30s\", \"customer_impact\": False, \"actionable\": False},\n    {\"name\": \"api p95 > 2s for 10m\", \"customer_impact\": True, \"actionable\": True},\n    {\"name\": \"nightly job slow\", \"customer_impact\": False, \"actionable\": True},\n]\n\n\ndef route(alert):\n    if alert[\"customer_impact\"] and alert[\"actionable\"]:\n        return \"PAGE\"\n    if alert[\"actionable\"]:\n        return \"TICKET\"\n    return \"DELETE\"\n\n\ncounts = {}\nfor alert in alerts:\n    decision = route(alert)\n    counts[decision] = counts.get(decision, 0) + 1\n    print(f\"{decision:6} {alert['name']}\")\nprint(counts)",
+        "explanation": "Runs with the Python standard library. It applies the quality rule: page only with customer impact and a possible action; actionable but non-urgent becomes a ticket; non-actionable is deleted. Two of five page, the shape you want.",
+        "walkthrough": [
+          {
+            "code": "alerts = [{ \"name\": ..., \"customer_impact\": ..., \"actionable\": ... }, ...]",
+            "explanation": "Each alert is judged on two questions: does it hurt users, and can a person do something about it now."
+          },
+          {
+            "code": "if alert[\"customer_impact\"] and alert[\"actionable\"]:",
+            "explanation": "Both must be true to wake someone up."
+          },
+          {
+            "code": "return \"PAGE\"",
+            "explanation": "Urgent, real and fixable: this is the only case that should interrupt sleep."
+          },
+          {
+            "code": "if alert[\"actionable\"]: return \"TICKET\"",
+            "explanation": "Real work, but it can wait for working hours."
+          }
+        ]
+      },
+      {
+        "title": "Failure case: escalation when the primary does not answer",
+        "language": "python",
+        "code": "chain = [(\"primary\", 5), (\"secondary\", 5), (\"manager\", 10)]\n\n\ndef page(acks_after):\n    elapsed = 0\n    for role, wait in chain:\n        reply = acks_after.get(role)\n        if reply is not None and reply <= wait:\n            return f\"{role} acknowledged at minute {elapsed + reply}\"\n        elapsed += wait\n    return f\"NOBODY acknowledged by minute {elapsed}: incident commander paged\"\n\n\nprint(page({\"primary\": 2}))\nprint(page({\"primary\": 9, \"secondary\": 3}))\nprint(page({}))",
+        "explanation": "Runs as-is. Each role gets some minutes to acknowledge; a late primary hands the page to the secondary, and if nobody answers an incident commander is paged instead of failing silently. The 5, 5 and 10 minute waits are examples; set yours from severity and the customer agreement."
       }
     ],
-    "howItWorks": "A paging tool alerts the person on the schedule. If they do not acknowledge, it escalates to the backup. After the shift, noisy or unclear alerts are fixed.",
-    "whyItExists": "Production runs around the clock, and someone must be able to respond quickly.",
-    "whenToUse": "Use it for any service customers rely on outside business hours.",
-    "whenNotToUse": "Do not make a single person permanently on call, or page for issues that can wait until morning.",
+    "howItWorks": "1. **Alert fires** from monitoring and goes to the paging tool, which looks up the current primary from the rotation.\n2. **Page and acknowledge**: the primary gets a push, SMS or call. If there is no acknowledgement within the timeout, the policy escalates to the next level.\n3. **Respond**: open the runbook, assess impact, mitigate, post a status update, and escalate for help early if needed.\n4. **Resolve and hand over**: record what happened, what was changed and what is left; pass open items to the next shift.\n5. **Review**: weekly alert review and a blameless post-incident review feed improvements into alerts, runbooks and the system.",
+    "whyItExists": "Incidents do not wait for office hours, and customers expect a defined response. On-call turns \"someone should look at that\" into a clear owner and a clear time to respond. Done badly it burns people out, so the process and the alert quality matter as much as the schedule.",
+    "whenToUse": "For any production system where downtime or data issues have real cost, with a response time agreed in the customer contract or SLA. Use follow-the-sun or business-hours-only coverage to match the actual need.",
+    "whenNotToUse": "Do not put a human on 24/7 call for systems where an outage can wait until morning, or where automation (self-healing, auto-restart) is enough. Do not run a one-person rotation without a backup; that is a single point of failure and a burnout risk.",
     "commonMistakes": [
-      "Alerts that fire often and mean nothing, causing alert fatigue.",
-      "Struggling alone instead of escalating.",
-      "No handover notes, so the next person starts blind."
+      "Paging on causes (CPU 80 percent) instead of user-facing symptoms, creating noise.",
+      "No escalation path, or one that was never tested, so a missed page becomes a silent outage.",
+      "Alerts without a runbook link, forcing the person on call to rediscover the response each time.",
+      "Skipping the weekly alert review, so noisy alerts accumulate until the pager is ignored.",
+      "Letting one expert absorb all hard incidents instead of sharing knowledge and shadowing."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "List five alerts for a service and mark each as page now, notify, or ticket."
+        "prompt": "Classify ten example alerts (disk 85 percent, checkout errors, a single slow query, certificate expires in 3 days, etc.) as page, ticket or delete, and justify each in one line."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write a handover note template and fill it in for a pretend shift with one incident and one open issue."
+        "prompt": "Extend the escalation script to take a 4-person weekly rotation and a start date, print who is primary and secondary on a given day, and reject an empty rotation with a clear error."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: set up a free alert-to-phone flow (for example a script that posts to a chat webhook or email) for a small service, with an acknowledge step and an escalation after a timeout, and test it by failing your own health check."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Run a game-day with three fake pages (noisy, real, primary silent). Record time to acknowledge and mitigate, what the runbook lacked, and which alerts to delete."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page on-call guide: severity levels and response times, who covers what, escalation contacts, night access, handover template, weekly alert-review checklist."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What is alert fatigue?",
-        "answer": "When too many unimportant alerts make people ignore or mute them, so real problems get missed. Fix it by removing or tuning noisy alerts."
+        "question": "What makes an alert worth paging someone for?",
+        "answer": "It is urgent, it needs a human, and it affects users or is about to. If it is not actionable, it should be deleted; if it can wait, it should be a ticket. Symptom-based alerts such as error rate and latency usually beat cause-based ones."
       },
       {
-        "question": "What should you do if you do not know how to fix an issue?",
-        "answer": "Escalate early to a teammate or the owner, share what you have checked so far, and keep communicating."
+        "question": "What is an escalation policy and why test it?",
+        "answer": "It defines who gets paged next, and after how long, if the first person does not acknowledge. A policy that has never been tested may hide a wrong phone number or a misconfigured schedule. Test at the start of each rotation so a real page is not the first trial."
+      },
+      {
+        "question": "You are paged at 3am and do not know the system. What do you do?",
+        "answer": "Acknowledge, open the runbook, check impact and the latest change, and mitigate if the runbook or a rollback offers a safe step. If I cannot make progress within a short time, escalate to the secondary or a subject expert; early escalation is expected. I keep notes for the review."
+      },
+      {
+        "question": "How do you reduce alert fatigue?",
+        "answer": "Review every page weekly and sort them into useful, tune, downgrade to ticket, or delete. Group duplicates, add short delays for flapping alerts, and base alerts on user impact such as SLO burn rate. Track pages per shift and treat a rising number as a defect to fix."
+      },
+      {
+        "question": "How would you structure on-call between your team and a customer's team?",
+        "answer": "Agree in writing, before launch, who covers what, with response times by severity, named contacts, and shared access. Run a joint test page. Define handoffs, such as who communicates with end users. Review the arrangement after the first real incident."
+      },
+      {
+        "question": "What do you do after the incident ends?",
+        "answer": "Hand over open items, write a timeline, and hold a blameless review: what failed in detection, response and system design, and which concrete actions will prevent or shorten a repeat. Update the runbook and alerts, assign owners and dates, and share a summary with the customer."
       }
     ],
     "relatedTopics": [
+      "incident-response",
       "runbooks",
-      "incident-response"
+      "slos-and-slis",
+      "customer-incident-communication",
+      "production-debugging"
     ],
     "keywords": [
       "on-call",
-      "paging",
-      "escalation",
-      "alert fatigue"
+      "pager",
+      "escalation policy",
+      "alert fatigue",
+      "runbook",
+      "severity",
+      "blameless review",
+      "handover"
     ]
   },
   {
     "id": "customer-incident-communication",
     "title": "Customer incident communication",
     "level": "beginner",
-    "description": "Phase 17 (Production operations): telling customers what is happening during and after an outage, clearly and honestly.",
-    "explanation": "During an incident, customers mostly want to know: is it broken, does it affect me, what are you doing, and when will you update me again?\n\n- Acknowledge quickly, even before you know the cause.\n- Use plain language about customer impact, not internal jargon.\n- Give regular updates on a promised schedule, even if the update is 'no change'.\n- Do not guess at the cause or give a firm time to fix unless you are confident.\n- After resolution, send a summary with what happened and what you are changing.",
-    "analogy": "It is like a pilot announcement during a delay: short, honest, and regular, so passengers stay calm.",
+    "description": "Phase 17 (Production operations): telling customers what is happening during and after an outage, with a fixed update shape, a cadence you keep, and no guessing.",
+    "explanation": "**Incident communication** is everything you tell customers while something is broken and after it is fixed. The fix is engineering; the communication decides whether the customer keeps trusting you. Customers usually forgive an outage they were told about early, plainly and on schedule; they do not forgive guessing or wrong claims.\n\nA good update answers four questions, always in the same order:\n1. **Status**: what stage are we in (Investigating, Identified, Monitoring, Resolved).\n2. **Impact**: who is affected and what they cannot do, in their words, not yours.\n3. **Action**: what we are doing now, at the level a customer can follow.\n4. **Next update**: a clock time, not 'soon'.\nThe fixed shape matters.\n\nThree rules do most of the work:\n- **Acknowledge fast, even with no cause.** 'We see it and are investigating' is a complete first message.\n- **Promise a cadence and keep it.** Only commit to times you control: the next *update*, not the next *fix*. If nothing changed, post 'no change' on time.\n- **State what you know, label what you do not.** Never publish a guessed cause or a firm fix time. A wrong guess costs more than a vague update.\n\n**Who says what.** One communications lead, separate from the engineers fixing it, owns the customer channel. As an FDE you often also write the short note the customer forwards to their own boss.\n\nAfter resolution, send a **post-incident summary** within a promised window (commonly a few working days): what happened, who was affected and for how long, the confirmed cause, what you are changing, and by when. Keep it blameless and concrete: 'we added a canary stage to the upload deploy, done by the 15th', not 'we will be more careful'.\n\n**What actually goes wrong in production:**\n- **Silence while debugging.** The first message goes out after 90 minutes and the customer escalates. Fix: a timer; acknowledge within minutes.\n- **A wrong early cause.** 'Caused by the database' goes out; it was a bad config. Fix: describe symptoms until the cause is confirmed.\n- **Missed ETA.** 'Fixed in 30 minutes' passes silently. Fix: promise update times, not fix times.\n- **Jargon and blame.** 'A pod hit OOM; the vendor's bug' tells the customer nothing. Fix: describe impact and keep blame for the internal review.",
+    "analogy": "It is a pilot's announcement during a delay: say you know, say what is happening, say when you will speak again, and keep that promise even if the news is 'still waiting'.",
     "examples": [
       {
-        "title": "Status update template",
-        "code": "const update = {\n  status: \"Investigating\",\n  impact: \"Some users cannot upload files.\",\n  actions: \"We rolled back a recent change and are watching results.\",\n  nextUpdate: \"In 30 minutes, or sooner if things change.\",\n};\n\nconsole.log(Object.values(update).join(\"\\n\"));",
-        "language": "javascript",
-        "explanation": "Every update answers the same four questions: status, impact, action and when the next update comes."
+        "title": "A status update builder that refuses incomplete updates (runnable)",
+        "code": "const REQUIRED = [\"status\", \"impact\", \"actions\", \"nextUpdateMinutes\"];\n\nfunction formatUpdate(update, now) {\n  const missing = REQUIRED.filter((key) => update[key] === undefined || update[key] === \"\");\n  if (missing.length) throw new Error(\"Update not ready, missing: \" + missing.join(\", \"));\n  const next = new Date(now.getTime() + update.nextUpdateMinutes * 60000);\n  return [\n    \"[\" + update.status + \"] \" + now.toISOString().slice(11, 16) + \" UTC\",\n    \"Impact: \" + update.impact,\n    \"What we are doing: \" + update.actions,\n    \"Next update by: \" + next.toISOString().slice(11, 16) + \" UTC\",\n  ].join(\"\\n\");\n}\n\nconst now = new Date(\"2030-01-01T14:05:00Z\");\nconsole.log(formatUpdate({\n  status: \"Investigating\",\n  impact: \"Some customers cannot upload files. Downloads work.\",\n  actions: \"We rolled back a recent change and are watching error rates.\",\n  nextUpdateMinutes: 30,\n}, now));\n\ntry {\n  formatUpdate({ status: \"Investigating\", impact: \"Uploads fail\" }, now);\n} catch (error) {\n  console.log(error.message);\n}",
+        "explanation": "Runnable with node. The builder throws if an answer is missing; the second call shows that failure.",
+        "walkthrough": [
+          {
+            "code": "const REQUIRED = [\"status\", \"impact\", \"actions\", \"nextUpdateMinutes\"];",
+            "explanation": "The four questions every update must answer, written down once."
+          },
+          {
+            "code": "const missing = REQUIRED.filter((key) => update[key] === undefined || update[key] === \"\");",
+            "explanation": "Finds which answers are absent or empty, before anything is formatted."
+          },
+          {
+            "code": "if (missing.length) throw new Error(\"Update not ready, missing: \" + missing.join(\", \"));",
+            "explanation": "Fail fast, naming what to fix."
+          },
+          {
+            "code": "const next = new Date(now.getTime() + update.nextUpdateMinutes * 60000);",
+            "explanation": "Turns 'in 30 minutes' into a clock time customers can plan around."
+          },
+          {
+            "code": "formatUpdate({ status: \"Investigating\", impact: \"Uploads fail\" }, now);",
+            "explanation": "Failing call: no actions or cadence, so it is rejected."
+          }
+        ]
+      },
+      {
+        "title": "Lint a draft update for guesses, firm ETAs, jargon and blame (runnable)",
+        "code": "const RULES = [\n  { name: \"guessed cause\", pattern: /\\b(probably|i think|might be caused|likely caused)\\b/i },\n  { name: \"firm ETA\", pattern: /\\b(fixed (in|within|by)|resolved (in|within|by)|will be (fixed|back) (in|within|by))\\b/i },\n  { name: \"internal jargon\", pattern: /\\b(pod|shard|kube|oom|node pool|sev[0-9])\\b/i },\n  { name: \"blame\", pattern: /\\b(vendor's fault|their bug|someone pushed)\\b/i },\n];\n\nfunction lintUpdate(text) {\n  return RULES.filter((rule) => rule.pattern.test(text)).map((rule) => rule.name);\n}\n\nconst drafts = [\n  \"Uploads are failing because a pod hit OOM. Probably fixed within 10 minutes.\",\n  \"Some customers cannot upload files. We are investigating and will update you by 14:35 UTC.\",\n];\n\nfor (const draft of drafts) {\n  const problems = lintUpdate(draft);\n  console.log(problems.length ? \"BLOCKED: \" + problems.join(\", \") : \"OK to send\", \"|\", draft);\n}",
+        "explanation": "Runnable with node. Failure case: the first draft has a guessed cause, a firm fix time and jargon, so it is blocked. Patterns are a starting list; a human still reads every update."
       }
     ],
-    "howItWorks": "A named communicator posts to a status page and contacts affected customers, taking facts from the incident lead. Updates follow a fixed rhythm until resolved, then a follow-up report is shared.",
-    "whyItExists": "Silence makes outages feel worse. Honest, steady communication keeps customer trust even when things break.",
-    "whenToUse": "Use it for any incident that customers can notice.",
-    "whenNotToUse": "Do not announce internal issues that have no customer impact, or share unconfirmed technical theories.",
+    "howItWorks": "A communications track runs in parallel with the engineering track. A lead is named, posts the first acknowledgement, then runs a timer: at each promised time they ask the incident commander for confirmed facts and publish them in the four-part shape.\n\nStatus moves through stages: **Investigating** (we know there is a problem), **Identified** (we know the cause and are fixing), **Monitoring** (a fix is in, we are watching), **Resolved**. Each stage change is an update. Severity sets the cadence, commonly tighter for a full outage. Review drafts for guessing, promising and jargon before posting.",
+    "whyItExists": "During an outage your words are the customer's only window into your system. Without discipline, engineers say nothing or say things that turn out wrong, and the damage outlasts the outage. A fixed shape and cadence also stop customers pinging support for status.",
+    "whenToUse": "Every customer-visible incident, including degraded performance and partial failures, and for planned maintenance with downtime. Scale the effort: a minor issue gets one post and a resolution note; a major outage gets a named lead, tight cadence, direct messages and a written summary.",
+    "whenNotToUse": "Do not broadcast failures caught before customer impact; an internal note is enough. Do not post speculation to look responsive; 'investigating' beats a confident wrong cause. Send sensitive details directly to named contacts, not the public page.",
     "commonMistakes": [
-      "Going silent while engineers work.",
-      "Blaming a vendor or a person in public.",
-      "Promising a fix time and missing it."
+      "Waiting for the cause before saying anything; acknowledge impact first, cause later.",
+      "Promising a fix time instead of an update time, then missing it and losing credibility.",
+      "Posting a guessed root cause that proves wrong.",
+      "Writing in internal terms (pod, shard, queue depth) instead of what the customer cannot do.",
+      "Letting the engineer who is debugging also write the updates, so both suffer.",
+      "Skipping the post-incident summary, or writing vague actions with no owner or date."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Rewrite this update in plain language: 'The Kafka consumer lag caused a partition rebalance storm.'"
+        "prompt": "Take a public outage post-mortem. Mark which of the four answers (status, impact, action, next update) each customer message contained."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write the full set of messages for a 2-hour outage: first notice, one progress update, resolution and a short follow-up report."
+        "prompt": "Extend the builder with a severity that caps the next-update time (for example 15 minutes for a full outage, 60 for degraded) and rejects anything later."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: write the comms plan for an invoice-export feature you delivered: channels, communications lead, first-message and 'resolved' templates."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Run a 30-minute tabletop drill: a teammate plays an angry customer and feeds changing facts (wrong cause, then the real one, a missed ETA). Post updates on time, then review which broke the rules."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page incident-communication runbook: roles, timers per severity, the four-part template, the banned-phrases list, who approves a post-incident summary, and its deadline."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "What should an incident update contain?",
-        "answer": "Current status, customer impact, what you are doing, and when the next update will arrive."
+        "question": "What must every customer update during an incident contain?",
+        "answer": "Status, customer impact, what you are doing, and when the next update will come. Meet the clock time even if the update is 'no change'."
       },
       {
-        "question": "Should you share the cause before you are sure?",
-        "answer": "No. Say you are investigating. A wrong explanation that you later retract damages trust more than waiting."
+        "question": "A customer demands to know the root cause and a fix time 10 minutes into an incident. What do you say?",
+        "answer": "Give confirmed facts: impact, what is being done, and the next update time. Say the cause is under investigation and you will share it once confirmed. A wrong cause or missed ETA hurts more than an honest 'not yet'."
+      },
+      {
+        "question": "Why separate the communications lead from the engineers fixing the incident?",
+        "answer": "Debugging needs focus and good updates need time; if one person does both, updates slip. A separate lead also keeps one voice."
+      },
+      {
+        "question": "Your early update named the database as the cause, and it was wrong. What now?",
+        "answer": "Correct it plainly in the next update: say the earlier statement was wrong and give what is now confirmed. Quietly editing it would cost more trust than the mistake."
+      },
+      {
+        "question": "What makes a post-incident summary good?",
+        "answer": "Impact timeline, who was affected, confirmed cause, why detection or recovery took as long as it did, and actions with owners and dates. Blameless, no vague promises."
+      },
+      {
+        "question": "As an FDE, how does your role differ from a vendor status page?",
+        "answer": "A status page informs everyone at once; you hold the direct relationship: targeted messages to named contacts, impact translated for their stakeholders, follow-up on their questions."
       }
     ],
     "relatedTopics": [
       "incident-response",
-      "root-cause-analysis"
+      "root-cause-analysis",
+      "runbooks",
+      "on-call-fundamentals",
+      "slos-and-slis"
     ],
     "keywords": [
+      "incident communication",
       "status page",
-      "customer updates",
-      "transparency"
+      "post-incident summary",
+      "update cadence",
+      "communications lead",
+      "customer trust",
+      "blameless"
     ]
   },
   {
     "id": "long-term-maintenance",
     "title": "Long-term maintenance",
     "level": "beginner",
-    "description": "Phase 17 (Production operations): keeping a delivered system healthy, secure and understandable for years.",
-    "explanation": "Shipping is the start. Systems must be kept healthy after handover, often by a team that did not build them.\n\n- **Update dependencies** regularly, especially security fixes, in small steps.\n- Keep **docs and runbooks** current, with architecture notes and the reasons behind decisions.\n- Keep tests and a CI pipeline so changes stay safe.\n- Track **technical debt** and pay it down on a schedule.\n- Plan for expiring things: certificates, API keys, runtime and library end-of-life dates.\n- Define clear ownership: who maintains it and how to contact them.",
-    "analogy": "It is like owning a house: regular small repairs are cheaper than letting the roof fail.",
+    "description": "Phase 17 (Production operations): keeping a delivered system healthy, secure and understandable for years, with clear owners, expiry tracking and a scheduled upkeep rhythm.",
+    "explanation": "**Maintenance** is the work that keeps a delivered system working as the world around it changes: libraries get security fixes, certificates expire, cloud APIs are retired, traffic grows, people leave. Software does not wear out, but its environment moves, so an untouched system becomes unsafe, then broken. As an FDE you hand systems to a team that did not build them.\n\nThink of maintenance as five recurring jobs:\n- **Dependencies**: update in small steps, security fixes first. Small steps are easier to test and roll back.\n- **Expiring things**: TLS certificates, API keys and tokens, licenses, and runtime or library **end-of-life (EOL)** dates, after which no security fixes are published.\n- **Safety net**: tests and CI on every change.\n- **Knowledge**: current README, architecture notes, runbooks, and the *reasons* for decisions.\n- **Ownership**: a named team (not a person who may leave) that owns each system, with a contact route.\n\nThe key idea: **unowned and unscheduled work does not happen.** Everyone agrees dependencies should be updated, and nobody does it because no one is responsible and no date exists. So make maintenance concrete: put it in a list with an owner and a due date, run automated checks that fail loudly, and reserve capacity for it.\n\nTrack **technical debt** deliberately. Debt is a shortcut you chose and will pay for later (a hard-coded value, a skipped test, a pinned old library). Record it with its cost and a trigger ('revisit when volume doubles'). Plan early how the system is eventually retired.\n\n**What actually goes wrong in production:**\n- **The expired certificate.** Renewal was manual and nobody owns it. Fix: automated renewal plus an expiry alert weeks ahead that names an owner.\n- **The big-bang upgrade.** A runtime went EOL and years of dependencies must change at once. Fix: small regular updates and CI that proves each safe.\n- **The knowledge gap.** The one engineer who knew the integration left. Fix: docs updated in the same change as code, and a second person who has run the runbook.\n- **The silent decay.** A nightly job fails quietly for weeks. Fix: alert on missing success, not only on errors.",
+    "analogy": "It is like owning a house: small, regular repairs and a list of what expires (the boiler service, the roof) cost far less than one emergency when the roof leaks.",
     "examples": [
       {
-        "title": "Flag certificates that expire soon",
-        "code": "const certs = [\n  { name: \"api.example.com\", expires: \"2030-01-10\" },\n  { name: \"admin.example.com\", expires: \"2030-01-30\" },\n];\n\nconst today = new Date(\"2030-01-01\");\nfor (const cert of certs) {\n  const days = Math.round((new Date(cert.expires) - today) / 86400000);\n  if (days < 30) console.log(cert.name, \"expires in\", days, \"days\");\n}",
-        "language": "javascript",
-        "explanation": "Checking expiry dates on a schedule avoids the classic outage caused by an expired certificate."
+        "title": "Report everything expiring soon, with its owner (runnable)",
+        "code": "const DAY = 86400000;\n\nfunction expiryReport(items, today, warnDays) {\n  return items\n    .map((item) => ({ ...item, days: Math.round((new Date(item.expires) - today) / DAY) }))\n    .filter((item) => item.days <= warnDays)\n    .sort((a, b) => a.days - b.days)\n    .map((item) => (item.days < 0 ? \"EXPIRED \" : \"\") + item.name + \" (\" + item.kind + \"): \" + item.days + \" days, owner \" + item.owner);\n}\n\nconst today = new Date(\"2030-01-01\");\nconst items = [\n  { name: \"api.example.com\", kind: \"tls cert\", expires: \"2030-01-10\", owner: \"platform\" },\n  { name: \"billing-api-key\", kind: \"api key\", expires: \"2029-12-28\", owner: \"payments\" },\n  { name: \"node 18 runtime\", kind: \"runtime eol\", expires: \"2030-03-30\", owner: \"platform\" },\n  { name: \"admin.example.com\", kind: \"tls cert\", expires: \"2031-01-01\", owner: \"platform\" },\n];\n\nfor (const line of expiryReport(items, today, 90)) console.log(line);",
+        "explanation": "Runnable with node. 'Today' is passed in so the result is testable. One list of expired and near-expiry items with owners, most urgent first; run it on a schedule from CI.",
+        "walkthrough": [
+          {
+            "code": "const DAY = 86400000;",
+            "explanation": "Milliseconds in a day, used to turn a date difference into days."
+          },
+          {
+            "code": ".map((item) => ({ ...item, days: Math.round((new Date(item.expires) - today) / DAY) }))",
+            "explanation": "Adds days remaining; a negative number means it has already expired."
+          },
+          {
+            "code": ".filter((item) => item.days <= warnDays)",
+            "explanation": "Keeps items inside the 90-day warning window."
+          },
+          {
+            "code": ".sort((a, b) => a.days - b.days)",
+            "explanation": "Most urgent first, so the expired key is at the top."
+          },
+          {
+            "code": "(item.days < 0 ? \"EXPIRED \" : \"\") + item.name + ... + item.owner",
+            "explanation": "Every line names an owner; an alert with no owner is nobody's problem."
+          }
+        ]
+      },
+      {
+        "title": "Audit for unowned, unreviewed or undocumented systems (runnable)",
+        "code": "const DAY = 86400000;\n\nfunction audit(assets, today) {\n  const findings = [];\n  for (const asset of assets) {\n    if (!asset.owner) findings.push(asset.name + \": no owner\");\n    const sinceReview = Math.round((today - new Date(asset.lastReviewed)) / DAY);\n    if (sinceReview > 90) findings.push(asset.name + \": not reviewed for \" + sinceReview + \" days\");\n    if (asset.runbook === false) findings.push(asset.name + \": no runbook\");\n  }\n  return findings;\n}\n\nconst today = new Date(\"2030-06-01\");\nconst assets = [\n  { name: \"invoice-sync\", owner: \"payments\", lastReviewed: \"2030-05-10\", runbook: true },\n  { name: \"report-export\", owner: \"\", lastReviewed: \"2029-11-02\", runbook: false },\n];\n\nconst findings = audit(assets, today);\nconsole.log(findings.join(\"\\n\") || \"clean\");\nif (findings.length) console.log(\"exit code would be 1: fail the scheduled check\");",
+        "explanation": "Runnable with node. Failure case: report-export has no owner, no review for about seven months and no runbook. In CI you would exit non-zero so the gap gets a ticket before an outage finds it."
       }
     ],
-    "howItWorks": "Schedule recurring work: dependency updates, security patches, expiry checks, backup restores and doc reviews. Keep an owner list and a backlog for debt.",
-    "whyItExists": "Unmaintained systems rot: dependencies become vulnerable, knowledge disappears and small fixes become big rewrites.",
-    "whenToUse": "Plan for it from the first delivery, and agree on it explicitly in the handover.",
-    "whenNotToUse": "Do not rewrite a working system just because it is old. Fix what is risky or costly first.",
+    "howItWorks": "A maintenance program is a loop. **Inventory** what exists (services, jobs, certificates, keys, dependencies, runtimes) with an owner for each. **Check automatically** on a schedule: dependency vulnerability scans, expiry reports, failing-job alerts, last-reviewed dates. **Triage** the findings into a backlog with due dates by risk: a known exploited vulnerability or an expiring certificate beats a cosmetic upgrade.\n\nThen **do the work in small, tested steps** through the normal pipeline (branch, CI, staged rollout, rollback ready), and **record** what changed and why. At handover, pass over the inventory, the schedule, the runbooks, the debt list and the contact route, and have the receiving team perform a real upkeep task (renew a certificate, bump a dependency) with you watching, not just read about it.",
+    "whyItExists": "Many outages and breaches trace to neglected basics: expired certificates, unpatched known vulnerabilities, an unwatched job. These are predictable, so routine and ownership prevent them. In FDE work you leave, and the system must stay alive without you.",
+    "whenToUse": "From the first release: set up automated checks and an owner list before handover, not after the first incident. Scale depth with risk: a payment path gets frequent reviews, an internal tool a lighter cadence.",
+    "whenNotToUse": "Do not maintain what should be retired: if a system is unused, plan decommissioning rather than patching forever. Do not chase every major release; update for security, EOL or a needed feature. Do not let update bots merge untested changes into critical paths.",
     "commonMistakes": [
-      "Ignoring updates until a security issue forces a huge upgrade.",
-      "Leaving no documentation or owner after handover.",
-      "Letting certificates, keys or licenses expire unnoticed."
+      "Treating handover as the end of the work and leaving no owner, schedule or contact route.",
+      "Postponing dependency updates until a forced, risky multi-year jump.",
+      "Relying on a person's memory for certificate and key renewals instead of automated checks.",
+      "Documenting once and never reviewing, so docs describe a system that no longer exists.",
+      "Alerting only on errors, so a job that stops running raises no alarm.",
+      "Keeping technical debt in heads with no recorded cost or trigger."
     ],
     "exercises": [
       {
         "difficulty": "Easy",
-        "prompt": "Run npm outdated (or your language's equivalent) on a project and sort the results by risk."
+        "prompt": "List ten things in a web service that can expire or reach end-of-life. For each, say what breaks and who should own it."
       },
       {
         "difficulty": "Medium",
-        "prompt": "Write a handover document for a small service with architecture, how to run and deploy, key dates to watch, owners and known debt."
+        "prompt": "Extend the expiry report to read a JSON file and exit non-zero if anything is expired or due within 14 days; take 'today' as an argument."
+      },
+      {
+        "difficulty": "Medium",
+        "prompt": "Mini-project: write the maintenance sheet for a small service you built: inventory with owners, monthly checklist, update routine, top three expiry dates."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Break it in a sandbox: let a test certificate expire, silently stop a scheduled job, make a big version jump. Note whether your checks caught each, and add the missing alert."
+      },
+      {
+        "difficulty": "Hard",
+        "prompt": "Write a one-page maintenance handover note: inventory, schedule, owners, how to renew each expiring item, debt list, your support window, and what you will not support."
       }
     ],
     "interviewQuestions": [
       {
-        "question": "How do you keep a system maintainable after handover?",
-        "answer": "Document it, automate tests and deployment, name owners, schedule dependency and security updates, and track known debt."
+        "question": "What does long-term maintenance include after a system is delivered?",
+        "answer": "Security and dependency updates, tracking expiring items such as certificates, keys and runtime end-of-life dates, keeping tests, CI and documentation current, managing technical debt, and a named owner with a contact route. "
       },
       {
-        "question": "Why update dependencies often?",
-        "answer": "Small frequent updates are easier and safer than a big jump later, and they bring in security fixes early."
+        "question": "Why prefer small frequent dependency updates over occasional large ones?",
+        "answer": "A small update has few changes, so a failure is easy to find and roll back. A large jump bundles many breaking changes and gets postponed until a vulnerability or end-of-life date forces it."
+      },
+      {
+        "question": "How would you prevent an expired-certificate outage?",
+        "answer": "Automate renewal where possible, and separately monitor expiry with an alert weeks ahead naming an owner, since automation also fails silently. Keep a full inventory so forgotten certificates are included."
+      },
+      {
+        "question": "You inherit a system with no owner, no docs and old dependencies. Where do you start?",
+        "answer": "First find or assign an owner, because nothing else happens without one. Then inventory what exists, check for known vulnerabilities and expiring items, and fix the highest risks. Add tests and a runbook, then plan upgrades in small steps."
+      },
+      {
+        "question": "How do you decide between upgrading, patching and retiring a system?",
+        "answer": "Weigh risk, cost and use. Unused or replaceable: retire it. Critical and supported: upgrade regularly. Stuck on an unsupported runtime: patching only buys time, so plan a migration with a date. Record the decision."
+      },
+      {
+        "question": "How do you hand over a system so maintenance really continues?",
+        "answer": "Give an inventory with owners, a task schedule, runbooks, a debt list and a support window. Then make them perform a real upkeep task while you observe."
       }
     ],
     "relatedTopics": [
       "runbooks",
-      "production-release-management"
+      "on-call-fundamentals",
+      "incident-response",
+      "customer-incident-communication"
     ],
     "keywords": [
       "maintenance",
       "technical debt",
-      "dependencies",
-      "handover"
+      "dependency updates",
+      "certificate expiry",
+      "end-of-life",
+      "handover",
+      "ownership",
+      "runbook"
     ]
   }
 ];
