@@ -5875,177 +5875,220 @@ export const catalog: LearnCatalog = {
           "id": "solid-principles",
           "title": "SOLID principles",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): five guidelines for writing classes and modules that are easy to change.",
+          "description": "Phase 5 (Software architecture): five guidelines for writing classes and modules that are easy to change, and when to stop applying them.",
           "prerequisites": [],
           "relatedTopics": [
             "dependency-inversion",
-            "clean-code-and-refactoring"
+            "clean-code-and-refactoring",
+            "design-patterns",
+            "clean-architecture"
           ]
         },
         {
           "id": "clean-code-and-refactoring",
           "title": "Clean code and refactoring",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): write code others can read, and improve it safely without changing what it does.",
+          "description": "Phase 5 (Software architecture): write code others can read, and improve it safely, in small tested steps, without changing what it does.",
           "prerequisites": [],
           "relatedTopics": [
             "solid-principles",
-            "design-patterns"
+            "design-patterns",
+            "dependency-inversion",
+            "architecture-decision-records"
           ]
         },
         {
           "id": "design-patterns",
           "title": "Design patterns",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): named, reusable solutions to problems that show up again and again in code.",
+          "description": "Phase 5 (Software architecture): named, reusable solutions to problems that recur in code, and the judgement to know when a plain function is better.",
           "prerequisites": [],
           "relatedTopics": [
             "solid-principles",
-            "hexagonal-architecture"
+            "clean-code-and-refactoring",
+            "dependency-inversion",
+            "hexagonal-architecture",
+            "pub-sub-architecture"
           ]
         },
         {
           "id": "dependency-inversion",
           "title": "Dependency inversion",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): business logic depends on an abstraction, and details like databases plug in from outside.",
+          "description": "Phase 5 (Software architecture): business logic depends on an abstraction it owns, and details like databases and mailers plug in from outside.",
           "prerequisites": [],
           "relatedTopics": [
             "solid-principles",
-            "hexagonal-architecture"
+            "clean-architecture",
+            "hexagonal-architecture",
+            "design-patterns",
+            "domain-models"
           ]
         },
         {
           "id": "clean-architecture",
           "title": "Clean architecture",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): arrange code in layers so business rules sit in the middle and never depend on frameworks.",
+          "description": "Phase 5 (Software architecture): arrange code in layers so business rules sit in the middle and never depend on frameworks, databases or vendors.",
           "prerequisites": [],
           "relatedTopics": [
+            "dependency-inversion",
             "hexagonal-architecture",
-            "dependency-inversion"
+            "solid-principles",
+            "domain-models",
+            "dependency-injection"
           ]
         },
         {
           "id": "hexagonal-architecture",
           "title": "Hexagonal architecture",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): the app core talks to the world only through ports, with adapters plugged in for each system.",
+          "description": "Phase 5 (Software architecture): the application core talks to the world only through ports, with adapters plugged in for each system, including legacy customer systems.",
           "prerequisites": [],
           "relatedTopics": [
             "clean-architecture",
-            "dependency-inversion"
+            "dependency-inversion",
+            "domain-driven-design",
+            "dependency-injection",
+            "design-patterns"
           ]
         },
         {
           "id": "domain-driven-design",
           "title": "Domain-driven design",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): shape the code around the customer's business language and rules.",
+          "description": "Phase 5 (Software architecture): shape the code around the customer's business language and rules, with aggregates that protect invariants.",
           "prerequisites": [],
           "relatedTopics": [
             "bounded-contexts",
-            "domain-models"
+            "domain-models",
+            "event-driven-architecture",
+            "outbox-pattern",
+            "clean-architecture"
           ]
         },
         {
           "id": "bounded-contexts",
           "title": "Bounded contexts",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): split a large system into areas where each term has exactly one meaning.",
+          "description": "Phase 5 (Software architecture): split a large system into areas where each term has exactly one meaning, and define how the areas talk to each other.",
           "prerequisites": [],
           "relatedTopics": [
             "domain-driven-design",
-            "domain-models"
+            "modular-monolith-architecture",
+            "microservices-fundamentals",
+            "event-driven-architecture",
+            "hexagonal-architecture"
           ]
         },
         {
           "id": "domain-models",
           "title": "Domain models",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): objects that hold business data and the rules that keep it valid.",
+          "description": "Phase 5 (Software architecture): objects that hold business data and the rules that keep it valid, so bad states cannot exist in your code.",
           "prerequisites": [],
           "relatedTopics": [
             "domain-driven-design",
-            "bounded-contexts"
+            "bounded-contexts",
+            "hexagonal-architecture",
+            "clean-architecture"
           ]
         },
         {
           "id": "event-driven-architecture",
           "title": "Event-driven architecture",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): parts of a system react to events instead of calling each other directly.",
+          "description": "Phase 5 (Software architecture): parts of a system react to published facts instead of calling each other directly, and what that costs you in debugging and consistency.",
           "prerequisites": [],
           "relatedTopics": [
             "message-queues",
+            "outbox-pattern",
+            "eventual-consistency",
             "pub-sub-architecture",
-            "eventual-consistency"
+            "saga-pattern"
           ]
         },
         {
           "id": "message-queues",
           "title": "Message queues",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): a buffer that holds work until a worker is ready to process it.",
+          "description": "Phase 5 (Software architecture): a buffer that holds work until a worker is ready, with acknowledgements, retries and dead-letter handling.",
           "prerequisites": [],
           "relatedTopics": [
-            "rabbitmq-and-kafka-fundamentals",
-            "pub-sub-architecture"
+            "job-queues",
+            "dead-letter-queues",
+            "idempotent-workers",
+            "event-driven-architecture",
+            "rabbitmq-and-kafka-fundamentals"
           ]
         },
         {
           "id": "rabbitmq-and-kafka-fundamentals",
           "title": "RabbitMQ and Kafka fundamentals",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): two popular brokers, one routes messages to queues and the other stores an ordered log.",
+          "description": "Phase 5 (Software architecture): two popular brokers, one routes messages to queues and the other stores an ordered, replayable log.",
           "prerequisites": [],
           "relatedTopics": [
             "message-queues",
-            "pub-sub-architecture"
+            "event-driven-architecture",
+            "pub-sub-architecture",
+            "dead-letter-queues",
+            "eventual-consistency"
           ]
         },
         {
           "id": "pub-sub-architecture",
           "title": "Pub/sub architecture",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): publishers send messages to a topic and every subscriber gets a copy.",
+          "description": "Phase 5 (Software architecture): publishers send messages to a topic and every subscriber gets its own copy, so producers never need to know who is listening.",
           "prerequisites": [],
           "relatedTopics": [
+            "event-driven-architecture",
             "message-queues",
-            "event-driven-architecture"
+            "rabbitmq-and-kafka-fundamentals",
+            "idempotency",
+            "webhook-architecture"
           ]
         },
         {
           "id": "outbox-pattern",
           "title": "Outbox pattern",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): save the event in the same database transaction as the data, then publish it afterwards.",
+          "description": "Phase 5 (Software architecture): write the event to an outbox table in the same database transaction as the business data, then a relay publishes it, so data and events never drift apart.",
           "prerequisites": [],
           "relatedTopics": [
             "saga-pattern",
             "message-queues",
-            "eventual-consistency"
+            "eventual-consistency",
+            "idempotency",
+            "event-driven-architecture"
           ]
         },
         {
           "id": "saga-pattern",
           "title": "Saga pattern",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): a long business process split into local steps, each with an undo step if something fails later.",
+          "description": "Phase 5 (Software architecture): split a business process spanning services into local transactions, each with a compensating step that undoes it if a later step fails.",
           "prerequisites": [],
           "relatedTopics": [
             "distributed-transactions",
-            "outbox-pattern"
+            "outbox-pattern",
+            "eventual-consistency",
+            "idempotency",
+            "event-driven-architecture"
           ]
         },
         {
           "id": "eventual-consistency",
           "title": "Eventual consistency",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): copies of data may disagree for a short time, but they converge if updates stop.",
+          "description": "Phase 5 (Software architecture): copies of data may disagree for a short time but converge once updates stop, and the design must make that gap safe for users.",
           "prerequisites": [],
           "relatedTopics": [
             "data-consistency",
+            "distributed-transactions",
+            "saga-pattern",
+            "outbox-pattern",
             "event-driven-architecture"
           ]
         },
@@ -6053,65 +6096,78 @@ export const catalog: LearnCatalog = {
           "id": "distributed-transactions",
           "title": "Distributed transactions",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): making one change across several databases or services succeed or fail together.",
+          "description": "Phase 5 (Software architecture): making one change across several databases or services succeed or fail together, and what to do when you cannot.",
           "prerequisites": [],
           "relatedTopics": [
             "saga-pattern",
-            "data-consistency"
+            "outbox-pattern",
+            "data-consistency",
+            "eventual-consistency",
+            "event-driven-architecture"
           ]
         },
         {
           "id": "horizontal-and-vertical-scaling",
           "title": "Horizontal and vertical scaling",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): handle more load by making one machine bigger or by adding more machines.",
+          "description": "Phase 5 (Software architecture): handle more load by making one machine bigger or by adding more machines, and what each choice costs you.",
           "prerequisites": [],
           "relatedTopics": [
             "load-balancing",
-            "capacity-estimation"
+            "capacity-estimation",
+            "distributed-caching",
+            "service-discovery"
           ]
         },
         {
           "id": "load-balancing",
           "title": "Load balancing",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): spread incoming requests across several servers and avoid sending traffic to broken ones.",
+          "description": "Phase 5 (Software architecture): spread incoming requests across several servers, avoid broken ones, and understand how each algorithm behaves under real conditions.",
           "prerequisites": [],
           "relatedTopics": [
             "horizontal-and-vertical-scaling",
-            "service-discovery"
+            "service-discovery",
+            "capacity-estimation",
+            "distributed-caching"
           ]
         },
         {
           "id": "capacity-estimation",
           "title": "Capacity estimation",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): do rough math on traffic, storage and bandwidth before choosing a design.",
+          "description": "Phase 5 (Software architecture): do rough math on traffic, storage, bandwidth and servers before choosing a design, and know how wrong it can be.",
           "prerequisites": [],
           "relatedTopics": [
             "horizontal-and-vertical-scaling",
-            "load-balancing"
+            "load-balancing",
+            "distributed-caching",
+            "multi-tenant-architecture"
           ]
         },
         {
           "id": "multi-tenant-architecture",
           "title": "Multi-tenant architecture",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): one system that serves many customers while keeping each customer's data separate.",
+          "description": "Phase 5 (Software architecture): one system that serves many customers while keeping each customer's data, performance and configuration separate.",
           "prerequisites": [],
           "relatedTopics": [
-            "data-consistency",
-            "horizontal-and-vertical-scaling"
+            "attribute-based-access-control",
+            "authentication-vs-authorization",
+            "horizontal-and-vertical-scaling",
+            "data-consistency"
           ]
         },
         {
           "id": "service-discovery",
           "title": "Service discovery",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): how services find the current address of other services when instances come and go.",
+          "description": "Phase 5 (Software architecture): how services find the current, healthy address of other services when instances start, stop and move.",
           "prerequisites": [],
           "relatedTopics": [
             "load-balancing",
+            "dns-resolution",
+            "timeouts",
             "horizontal-and-vertical-scaling"
           ]
         },
@@ -6119,43 +6175,53 @@ export const catalog: LearnCatalog = {
           "id": "distributed-caching",
           "title": "Distributed caching",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): a shared cache such as Redis that many app servers use to avoid repeated slow work.",
+          "description": "Phase 5 (Software architecture): a shared in-memory cache such as Redis that many app servers use to avoid repeated slow work, and how it fails.",
           "prerequisites": [],
           "relatedTopics": [
+            "caching-strategies",
+            "redis-fundamentals",
             "data-consistency",
-            "eventual-consistency"
+            "eventual-consistency",
+            "load-balancing"
           ]
         },
         {
           "id": "data-consistency",
           "title": "Data consistency",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): how up to date and in agreement your data is across copies, and the trade-offs of each level.",
+          "description": "Phase 5 (Software architecture): how up to date and in agreement your data is across copies, the levels of guarantee, and what each costs.",
           "prerequisites": [],
           "relatedTopics": [
             "eventual-consistency",
             "distributed-transactions",
-            "distributed-caching"
+            "distributed-caching",
+            "saga-pattern"
           ]
         },
         {
           "id": "architecture-decision-records",
           "title": "Architecture decision records",
           "level": "intermediate",
-          "description": "Phase 5 (Software architecture): short documents that record why an important technical choice was made.",
+          "description": "Phase 5 (Software architecture): short, dated, immutable documents that record why an important technical choice was made, what was rejected, and when to revisit it.",
           "prerequisites": [],
           "relatedTopics": [
-            "clean-architecture",
-            "domain-driven-design"
+            "writing-technical-design-documents",
+            "technical-decision-making",
+            "architecture-reviews",
+            "communicating-trade-offs",
+            "code-reviews"
           ]
         },
         {
           "id": "linux-administration",
           "title": "Linux administration",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): the everyday Linux commands for files, processes, users and logs on a customer's server.",
+          "description": "Phase 6 (Cloud and infrastructure): the everyday Linux skills for files, permissions, processes, services, disks, networking and logs, and a calm method for diagnosing a customer's server.",
           "prerequisites": [],
           "relatedTopics": [
+            "linux-fundamentals",
+            "file-systems-and-permissions",
+            "environment-variables-and-processes",
             "shell-scripting",
             "ssh-and-remote-servers"
           ]
@@ -6164,192 +6230,232 @@ export const catalog: LearnCatalog = {
           "id": "shell-scripting",
           "title": "Shell scripting",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): writing small bash scripts that automate repeated setup and checks safely.",
+          "description": "Phase 6 (Cloud and infrastructure): writing small, safe bash scripts that automate setup, checks and deploy steps, and stay correct when run twice or fail half-way.",
           "prerequisites": [],
           "relatedTopics": [
             "linux-administration",
-            "ci-cd-fundamentals"
+            "ssh-and-remote-servers",
+            "environment-variables-and-processes",
+            "ci-cd-fundamentals",
+            "docker-fundamentals"
           ]
         },
         {
           "id": "ssh-and-remote-servers",
           "title": "SSH and remote servers",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): logging in to remote machines securely with SSH keys and copying files to them.",
+          "description": "Phase 6 (Cloud and infrastructure): logging in to remote machines securely with SSH keys, jump hosts and config files, copying files, tunnelling, and handling failures safely.",
           "prerequisites": [],
           "relatedTopics": [
             "linux-administration",
-            "aws-ec2"
+            "shell-scripting",
+            "security-groups",
+            "aws-ec2",
+            "aws-iam"
           ]
         },
         {
           "id": "docker-fundamentals",
           "title": "Docker fundamentals",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): what containers are and why they make an app run the same everywhere.",
+          "description": "Phase 6 (Cloud and infrastructure): what containers really are (isolated Linux processes), how they differ from VMs, and how they behave and fail in production.",
           "prerequisites": [],
           "relatedTopics": [
             "docker-images-and-containers",
-            "docker-compose"
+            "docker-networking",
+            "docker-volumes",
+            "docker-compose",
+            "container-registries"
           ]
         },
         {
           "id": "docker-images-and-containers",
           "title": "Docker images and containers",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): writing a Dockerfile, building small images and managing container lifecycle.",
+          "description": "Phase 6 (Cloud and infrastructure): how Dockerfiles become layered images, how the build cache works, and how to build small, safe, reproducible images.",
           "prerequisites": [],
           "relatedTopics": [
             "docker-fundamentals",
-            "container-registries"
+            "docker-volumes",
+            "docker-compose",
+            "container-registries",
+            "ci-cd-fundamentals"
           ]
         },
         {
           "id": "docker-networking",
           "title": "Docker networking",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): how containers talk to each other and to the outside world through ports and networks.",
+          "description": "Phase 6 (Cloud and infrastructure): how containers reach each other and the outside world through bridge networks, name resolution and published ports.",
           "prerequisites": [],
           "relatedTopics": [
             "docker-compose",
-            "security-groups"
+            "security-groups",
+            "docker-fundamentals",
+            "aws-vpc-and-subnets"
           ]
         },
         {
           "id": "docker-volumes",
           "title": "Docker volumes",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): keeping data alive after a container is removed using volumes and bind mounts.",
+          "description": "Phase 6 (Cloud and infrastructure): keeping data alive beyond a container with named volumes, bind mounts and tmpfs, and avoiding data-loss and permission traps.",
           "prerequisites": [],
           "relatedTopics": [
             "docker-compose",
-            "aws-rds"
+            "aws-rds",
+            "docker-fundamentals",
+            "docker-images-and-containers",
+            "aws-s3"
           ]
         },
         {
           "id": "docker-compose",
           "title": "Docker Compose",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): describing and starting a multi-container app with one YAML file.",
+          "description": "Phase 6 (Cloud and infrastructure): describing, starting and debugging a multi-container app with one YAML file, and where Compose stops being enough.",
           "prerequisites": [],
           "relatedTopics": [
+            "docker-fundamentals",
             "docker-networking",
             "docker-volumes",
-            "aws-ecs-and-ecr"
+            "container-registries"
           ]
         },
         {
           "id": "container-registries",
           "title": "Container registries",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): storing, tagging and pulling Docker images from Docker Hub, GHCR or ECR.",
+          "description": "Phase 6 (Cloud and infrastructure): storing, tagging, pinning and pulling container images from Docker Hub, GHCR or ECR, and how that breaks in production.",
           "prerequisites": [],
           "relatedTopics": [
             "docker-images-and-containers",
-            "aws-ecs-and-ecr",
-            "github-actions"
+            "docker-compose",
+            "ci-cd-fundamentals",
+            "secrets-manager",
+            "production-release-management"
           ]
         },
         {
           "id": "ci-cd-fundamentals",
           "title": "CI/CD fundamentals",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): automatically testing and delivering every code change through a pipeline.",
+          "description": "Phase 6 (Cloud and infrastructure): building, testing and shipping every change through an automated, fail-fast pipeline, and keeping that pipeline trustworthy.",
           "prerequisites": [],
           "relatedTopics": [
             "github-actions",
-            "cloud-deployment-strategies"
+            "container-registries",
+            "production-release-management",
+            "blue-green-deployments",
+            "canary-releases"
           ]
         },
         {
           "id": "github-actions",
           "title": "GitHub Actions",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): building CI/CD pipelines as YAML workflows that run on GitHub.",
+          "description": "Phase 6 (Cloud and infrastructure): building CI/CD pipelines as YAML workflows on GitHub, with safe secrets, caching, matrices and deployment gates.",
           "prerequisites": [],
           "relatedTopics": [
             "ci-cd-fundamentals",
-            "container-registries"
+            "container-registries",
+            "secrets-manager",
+            "production-release-management"
           ]
         },
         {
           "id": "aws-iam",
           "title": "AWS IAM",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): controlling who and what can do which actions in AWS with users, roles and policies.",
+          "description": "Phase 6 (Cloud and infrastructure): controlling who and what can do which actions in AWS with users, roles and policies, and how requests are evaluated.",
           "prerequisites": [],
           "relatedTopics": [
             "secrets-manager",
-            "aws-lambda"
+            "aws-lambda",
+            "aws-s3",
+            "aws-ec2"
           ]
         },
         {
           "id": "aws-ec2",
           "title": "AWS EC2",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): renting virtual servers in AWS and choosing size, storage and access.",
+          "description": "Phase 6 (Cloud and infrastructure): renting virtual servers in AWS, and the lifecycle, storage, access and scaling choices that decide whether they stay reliable and affordable.",
           "prerequisites": [],
           "relatedTopics": [
             "security-groups",
             "aws-vpc-and-subnets",
-            "aws-iam"
+            "aws-iam",
+            "cloudwatch",
+            "cost-optimization"
           ]
         },
         {
           "id": "aws-s3",
           "title": "AWS S3",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): storing files as objects in buckets with safe access rules.",
+          "description": "Phase 6 (Cloud and infrastructure): storing files as objects in buckets, with safe access, versioning, lifecycle and temporary sharing.",
           "prerequisites": [],
           "relatedTopics": [
             "aws-iam",
-            "cost-optimization"
+            "cost-optimization",
+            "aws-lambda",
+            "sqs-and-sns"
           ]
         },
         {
           "id": "aws-rds",
           "title": "AWS RDS",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): running managed relational databases such as PostgreSQL or MySQL on AWS.",
+          "description": "Phase 6 (Cloud and infrastructure): running managed relational databases such as PostgreSQL or MySQL on AWS, including backups, failover and what you still own.",
           "prerequisites": [],
           "relatedTopics": [
             "aws-vpc-and-subnets",
             "secrets-manager",
-            "docker-volumes"
+            "security-groups",
+            "postgresql-architecture",
+            "cloudwatch"
           ]
         },
         {
           "id": "aws-vpc-and-subnets",
           "title": "AWS VPC and subnets",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): your private network in AWS, split into public and private subnets.",
+          "description": "Phase 6 (Cloud and infrastructure): your private network in AWS, how CIDR ranges, subnets and route tables decide who can talk to whom, and what to check when traffic does not flow.",
           "prerequisites": [],
           "relatedTopics": [
             "security-groups",
             "aws-ec2",
-            "aws-rds"
+            "ip-addresses-and-ports",
+            "docker-networking",
+            "terraform"
           ]
         },
         {
           "id": "security-groups",
           "title": "Security groups",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): the AWS firewall rules that control traffic to and from your resources.",
+          "description": "Phase 6 (Cloud and infrastructure): stateful allow-list firewalls for AWS resources, how rules and group references work, and how mistakes turn into outages or exposure.",
           "prerequisites": [],
           "relatedTopics": [
             "aws-vpc-and-subnets",
-            "aws-ec2"
+            "aws-ec2",
+            "aws-rds",
+            "load-balancers",
+            "aws-iam"
           ]
         },
         {
           "id": "aws-ecs-and-ecr",
           "title": "AWS ECS and ECR",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): running Docker containers on AWS with ECS and storing the images in ECR.",
+          "description": "Phase 6 (Cloud and infrastructure): storing images in ECR and running them as services on ECS with Fargate, including rolling deployments, roles and the failures that block a rollout.",
           "prerequisites": [],
           "relatedTopics": [
+            "docker-fundamentals",
             "container-registries",
-            "docker-compose",
+            "aws-vpc-and-subnets",
+            "security-groups",
             "cloud-deployment-strategies"
           ]
         },
@@ -6357,90 +6463,106 @@ export const catalog: LearnCatalog = {
           "id": "aws-lambda",
           "title": "AWS Lambda",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): running small functions on events without managing servers.",
+          "description": "Phase 6 (Cloud and infrastructure): event-driven functions without servers, how execution environments, cold starts, retries and concurrency behave, and how to make handlers safe to run twice.",
           "prerequisites": [],
           "relatedTopics": [
             "sqs-and-sns",
             "aws-iam",
-            "cloudwatch"
+            "cloudwatch",
+            "aws-s3",
+            "aws-ecs-and-ecr"
           ]
         },
         {
           "id": "sqs-and-sns",
           "title": "SQS and SNS",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): decoupling services with queues (SQS) and publish/subscribe messaging (SNS).",
+          "description": "Phase 6 (Cloud and infrastructure): decoupling services with queues (SQS) and publish/subscribe messaging (SNS), and living with at-least-once delivery.",
           "prerequisites": [],
           "relatedTopics": [
             "aws-lambda",
-            "cloudwatch"
+            "cloudwatch",
+            "aws-iam",
+            "terraform"
           ]
         },
         {
           "id": "cloudwatch",
           "title": "CloudWatch",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): collecting logs and metrics in AWS and alerting when something goes wrong.",
+          "description": "Phase 6 (Cloud and infrastructure): collecting logs and metrics in AWS, alerting on user-visible symptoms, and avoiding noisy or silent alarms.",
           "prerequisites": [],
           "relatedTopics": [
             "infrastructure-monitoring",
-            "aws-lambda"
+            "aws-lambda",
+            "sqs-and-sns",
+            "cost-optimization"
           ]
         },
         {
           "id": "secrets-manager",
           "title": "Secrets Manager",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): storing passwords and API keys safely in AWS and reading them at runtime.",
+          "description": "Phase 6 (Cloud and infrastructure): storing credentials centrally, reading them at runtime with caching, rotating them safely and keeping them out of logs and git.",
           "prerequisites": [],
           "relatedTopics": [
             "aws-iam",
-            "aws-rds"
+            "aws-rds",
+            "aws-lambda",
+            "terraform"
           ]
         },
         {
           "id": "terraform",
           "title": "Terraform",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): defining cloud resources as code so they can be reviewed and recreated.",
+          "description": "Phase 6 (Cloud and infrastructure): defining cloud resources as code, reading plans, managing state safely and handing environments over.",
           "prerequisites": [],
           "relatedTopics": [
             "cloud-deployment-strategies",
-            "aws-s3"
+            "aws-s3",
+            "aws-iam",
+            "ci-cd-fundamentals",
+            "github-actions"
           ]
         },
         {
           "id": "cloud-deployment-strategies",
           "title": "Cloud deployment strategies",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): rolling, blue-green and canary releases and how to roll back safely.",
+          "description": "Phase 6 (Cloud and infrastructure): rolling, blue-green and canary releases, feature flags, safe database changes and how to roll back without drama.",
           "prerequisites": [],
           "relatedTopics": [
             "ci-cd-fundamentals",
-            "aws-ecs-and-ecr"
+            "aws-ecs-and-ecr",
+            "load-balancing",
+            "infrastructure-monitoring"
           ]
         },
         {
           "id": "infrastructure-monitoring",
           "title": "Infrastructure monitoring",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): knowing the health of servers and services with the right metrics, alerts and runbooks.",
+          "description": "Phase 6 (Cloud and infrastructure): golden signals, SLOs and error budgets, alerts that page for real problems, health checks and runbooks.",
           "prerequisites": [],
           "relatedTopics": [
             "cloudwatch",
-            "cost-optimization"
+            "workflow-monitoring",
+            "cloud-deployment-strategies",
+            "audit-logging"
           ]
         },
         {
           "id": "cost-optimization",
           "title": "Cost optimization",
           "level": "intermediate",
-          "description": "Phase 6 (Cloud and infrastructure): finding and reducing waste in cloud bills without hurting reliability.",
+          "description": "Phase 6 (Cloud and infrastructure): seeing where cloud money goes, then removing waste with right-sizing, scheduling, commitments and storage tiers without hurting reliability.",
           "prerequisites": [],
           "relatedTopics": [
             "aws-ec2",
             "aws-s3",
-            "infrastructure-monitoring"
+            "cloudwatch",
+            "terraform"
           ]
         },
         {
@@ -7645,221 +7767,274 @@ export const catalog: LearnCatalog = {
           "id": "synchronous-vs-asynchronous-execution",
           "title": "Synchronous vs asynchronous execution",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): the caller waits for the result, or gets a receipt and the work finishes later.",
+          "description": "Phase 12 (Distributed AI workflows): the caller waits on the same connection, or gets a receipt and the work finishes later - and how to design the async path safely.",
           "prerequisites": [],
           "relatedTopics": [
             "job-queues",
-            "worker-architecture"
+            "worker-architecture",
+            "idempotent-workers",
+            "timeouts",
+            "dead-letter-queues"
           ]
         },
         {
           "id": "job-queues",
           "title": "Job queues",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): a queue holds pending work so workers can take it one job at a time.",
+          "description": "Phase 12 (Distributed AI workflows): a queue holds pending work, hands each job to a worker with a lease, and redelivers it if the worker never confirms.",
           "prerequisites": [],
           "relatedTopics": [
             "worker-architecture",
-            "dead-letter-queues"
+            "dead-letter-queues",
+            "idempotent-workers",
+            "workflow-retries",
+            "synchronous-vs-asynchronous-execution"
           ]
         },
         {
           "id": "worker-architecture",
           "title": "Worker architecture",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): how the processes that run background jobs are built, scaled and shut down.",
+          "description": "Phase 12 (Distributed AI workflows): how the processes that run background jobs are structured, limited, scaled, observed and shut down without losing work.",
           "prerequisites": [],
           "relatedTopics": [
             "job-queues",
-            "task-scheduling"
+            "task-scheduling",
+            "idempotent-workers",
+            "timeouts",
+            "dead-letter-queues"
           ]
         },
         {
           "id": "task-scheduling",
           "title": "Task scheduling",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): running jobs at a set time or on a repeating schedule.",
+          "description": "Phase 12 (Distributed AI workflows): running jobs at set times or intervals, and what happens with missed runs, overlaps, time zones and several scheduler instances.",
           "prerequisites": [],
           "relatedTopics": [
+            "job-queues",
+            "worker-architecture",
             "distributed-locking",
-            "job-queues"
+            "duplicate-task-prevention",
+            "durable-execution"
           ]
         },
         {
           "id": "durable-execution",
           "title": "Durable execution",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): code that survives crashes by saving its progress and resuming where it stopped.",
+          "description": "Phase 12 (Distributed AI workflows): long-running code that survives crashes by recording each step's result and replaying to resume exactly where it stopped.",
           "prerequisites": [],
           "relatedTopics": [
             "temporal-fundamentals",
-            "workflow-state-persistence"
+            "workflow-state-persistence",
+            "idempotent-workers",
+            "workflow-retries",
+            "job-queues"
           ]
         },
         {
           "id": "temporal-fundamentals",
           "title": "Temporal fundamentals",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): Temporal is a platform that runs durable workflows for you.",
+          "description": "Phase 12 (Distributed AI workflows): how Temporal runs workflows as deterministic code replayed from an event history, with activities, workers and task queues.",
           "prerequisites": [],
           "relatedTopics": [
             "workflow-definitions",
-            "activity-execution"
+            "activity-execution",
+            "durable-execution",
+            "workflow-state-persistence"
           ]
         },
         {
           "id": "workflow-definitions",
           "title": "Workflow definitions",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): the deterministic code that decides what happens and in what order.",
+          "description": "Phase 12 (Distributed AI workflows): writing deterministic workflow code, the rules that keep replay safe, signals and timers, and changing code without breaking running executions.",
           "prerequisites": [],
           "relatedTopics": [
+            "temporal-fundamentals",
             "activity-execution",
-            "temporal-fundamentals"
+            "workflow-state-persistence",
+            "workflow-retries",
+            "saga-pattern"
           ]
         },
         {
           "id": "activity-execution",
           "title": "Activity execution",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): activities do the real work and can be retried safely.",
+          "description": "Phase 12 (Distributed AI workflows): how activities run side effects with timeouts, retries and heartbeats, and why they must be idempotent.",
           "prerequisites": [],
           "relatedTopics": [
             "idempotent-workers",
             "workflow-retries",
-            "timeouts"
+            "timeouts",
+            "temporal-fundamentals"
           ]
         },
         {
           "id": "workflow-state-persistence",
           "title": "Workflow state persistence",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): how a workflow's progress is stored as an event history.",
+          "description": "Phase 12 (Distributed AI workflows): how a workflow's progress lives in an event history, how replay rebuilds state, history limits and continue-as-new.",
           "prerequisites": [],
           "relatedTopics": [
-            "durable-execution",
-            "workflow-definitions"
+            "temporal-fundamentals",
+            "workflow-definitions",
+            "durable-execution"
           ]
         },
         {
           "id": "workflow-retries",
           "title": "Workflow retries",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): automatic retry with backoff when a step fails.",
+          "description": "Phase 12 (Distributed AI workflows): automatic retry with backoff when a step fails, and how to keep retries safe, bounded and honest.",
           "prerequisites": [],
           "relatedTopics": [
-            "timeouts",
-            "idempotent-workers"
+            "durable-execution",
+            "temporal-fundamentals",
+            "idempotent-workers",
+            "dead-letter-queues",
+            "timeouts"
           ]
         },
         {
           "id": "timeouts",
           "title": "Timeouts",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): a time limit that stops a step from hanging forever.",
+          "description": "Phase 12 (Distributed AI workflows): the different time limits on a step and a workflow, and how they combine with retries and deadlines.",
           "prerequisites": [],
           "relatedTopics": [
             "workflow-retries",
-            "activity-execution"
+            "durable-execution",
+            "temporal-fundamentals",
+            "signals-and-queries",
+            "workflow-monitoring"
           ]
         },
         {
           "id": "signals-and-queries",
           "title": "Signals and queries",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): talk to a running workflow: send it data, or read its state.",
+          "description": "Phase 12 (Distributed AI workflows): talk to a running workflow: send it data with signals, read its state with queries, and when to use updates.",
           "prerequisites": [],
           "relatedTopics": [
-            "cancellation",
-            "workflow-definitions"
+            "durable-execution",
+            "temporal-fundamentals",
+            "workflow-state-persistence",
+            "timeouts",
+            "cancellation"
           ]
         },
         {
           "id": "cancellation",
           "title": "Cancellation",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): stopping work cleanly when it is no longer needed.",
+          "description": "Phase 12 (Distributed AI workflows): stopping work cleanly when it is no longer needed, and how cancellation differs from termination.",
           "prerequisites": [],
           "relatedTopics": [
-            "compensation",
-            "timeouts"
+            "durable-execution",
+            "temporal-fundamentals",
+            "timeouts",
+            "signals-and-queries",
+            "saga-pattern"
           ]
         },
         {
           "id": "compensation",
           "title": "Compensation",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): undoing earlier steps when a later step fails.",
+          "description": "Phase 12 (Distributed AI workflows): undoing earlier steps when a later step fails, in reverse order, with undos that are retried and idempotent.",
           "prerequisites": [],
           "relatedTopics": [
             "idempotent-workers",
-            "workflow-retries"
+            "workflow-retries",
+            "durable-execution",
+            "dead-letter-queues"
           ]
         },
         {
           "id": "idempotent-workers",
           "title": "Idempotent workers",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): running the same job twice gives the same result as running it once.",
+          "description": "Phase 12 (Distributed AI workflows): workers that produce the same outcome whether a job is delivered once or five times.",
           "prerequisites": [],
           "relatedTopics": [
             "duplicate-task-prevention",
-            "workflow-retries"
+            "workflow-retries",
+            "compensation",
+            "job-queues",
+            "idempotency"
           ]
         },
         {
           "id": "duplicate-task-prevention",
           "title": "Duplicate task prevention",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): stop the same job from being created or run more than once.",
+          "description": "Phase 12 (Distributed AI workflows): stopping the same job from being created in the first place, using stable keys and a unique constraint.",
           "prerequisites": [],
           "relatedTopics": [
             "idempotent-workers",
-            "distributed-locking"
+            "distributed-locking",
+            "job-queues",
+            "task-scheduling",
+            "idempotency"
           ]
         },
         {
           "id": "distributed-locking",
           "title": "Distributed locking",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): making sure only one machine does a task at a time.",
+          "description": "Phase 12 (Distributed AI workflows): letting only one machine do a task at a time, using leases with expiry and fencing tokens.",
           "prerequisites": [],
           "relatedTopics": [
             "duplicate-task-prevention",
-            "task-scheduling"
+            "task-scheduling",
+            "idempotent-workers",
+            "worker-architecture"
           ]
         },
         {
           "id": "dead-letter-queues",
           "title": "Dead-letter queues",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): a holding area for jobs that keep failing.",
+          "description": "Phase 12 (Distributed AI workflows): a holding area for messages and jobs that keep failing, so one bad item cannot block everything and nothing is silently lost.",
           "prerequisites": [],
           "relatedTopics": [
             "job-queues",
-            "workflow-monitoring"
+            "idempotent-workers",
+            "workflow-retries",
+            "message-queues",
+            "recovery-from-system-failures"
           ]
         },
         {
           "id": "workflow-monitoring",
           "title": "Workflow monitoring",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): watching running workflows so you notice stuck or failing ones.",
+          "description": "Phase 12 (Distributed AI workflows): watching long-running workflows so you notice stuck, slow or failing ones before the customer does.",
           "prerequisites": [],
           "relatedTopics": [
+            "durable-execution",
+            "workflow-retries",
             "dead-letter-queues",
-            "recovery-from-system-failures"
+            "distributed-tracing",
+            "error-monitoring"
           ]
         },
         {
           "id": "recovery-from-system-failures",
           "title": "Recovery from system failures",
           "level": "advanced",
-          "description": "Phase 12 (Distributed AI workflows): what happens, and what you do, when servers, networks or providers go down.",
+          "description": "Phase 12 (Distributed AI workflows): what happens, and what you do, when workers, databases, networks or AI providers go down mid-workflow.",
           "prerequisites": [],
           "relatedTopics": [
             "durable-execution",
-            "workflow-monitoring"
+            "workflow-state-persistence",
+            "idempotent-workers",
+            "dead-letter-queues",
+            "disaster-recovery"
           ]
         },
         {
