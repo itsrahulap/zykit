@@ -5638,11 +5638,14 @@ export const catalog: LearnCatalog = {
           "id": "oauth-2-0",
           "title": "OAuth 2.0",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): how an app gets limited access to a user's data without learning their password.",
+          "description": "Phase 4 (Enterprise integration): how an app gets limited, revocable access to a user's data without learning their password - and how it breaks in production.",
           "prerequisites": [],
           "relatedTopics": [
+            "api-authentication",
             "openid-connect",
-            "jwt-and-refresh-tokens"
+            "jwt-and-refresh-tokens",
+            "credential-management",
+            "sso-fundamentals"
           ]
         },
         {
@@ -5661,11 +5664,14 @@ export const catalog: LearnCatalog = {
           "id": "jwt-and-refresh-tokens",
           "title": "JWT and refresh tokens",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): signed tokens that carry claims, and the long-lived tokens used to renew them.",
+          "description": "Phase 4 (Enterprise integration): signed tokens that carry claims, the long-lived tokens that renew them, and the mistakes that make them unsafe.",
           "prerequisites": [],
           "relatedTopics": [
             "oauth-2-0",
-            "openid-connect"
+            "openid-connect",
+            "api-authentication",
+            "sso-fundamentals",
+            "credential-management"
           ]
         },
         {
@@ -5683,23 +5689,26 @@ export const catalog: LearnCatalog = {
           "id": "webhook-architecture",
           "title": "Webhook architecture",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): how one system pushes events to your HTTP endpoint when something happens.",
+          "description": "Phase 4 (Enterprise integration): how one system pushes events to your HTTP endpoint, and how to build a receiver that survives retries, bursts, duplicates and reordering.",
           "prerequisites": [],
           "relatedTopics": [
             "webhook-signature-verification",
             "idempotency",
-            "polling-vs-event-driven-integrations"
+            "polling-vs-event-driven-integrations",
+            "retries-and-exponential-backoff"
           ]
         },
         {
           "id": "webhook-signature-verification",
           "title": "Webhook signature verification",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): proving a webhook really came from the provider and was not changed.",
+          "description": "Phase 4 (Enterprise integration): proving a webhook really came from the provider, was not altered, and is not a replay.",
           "prerequisites": [],
           "relatedTopics": [
             "webhook-architecture",
-            "credential-management"
+            "idempotency",
+            "credential-management",
+            "api-keys"
           ]
         },
         {
@@ -5717,23 +5726,26 @@ export const catalog: LearnCatalog = {
           "id": "idempotency",
           "title": "Idempotency",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): making sure repeating the same request does not repeat its effect.",
+          "description": "Phase 4 (Enterprise integration): designing operations and consumers so that repeating the same request or event has the same effect as doing it once.",
           "prerequisites": [],
           "relatedTopics": [
+            "webhook-architecture",
             "retries-and-exponential-backoff",
-            "webhook-architecture"
+            "third-party-api-failure-handling",
+            "rate-limit-handling-phase-4"
           ]
         },
         {
           "id": "retries-and-exponential-backoff",
           "title": "Retries and exponential backoff",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): trying failed calls again, with growing waits so you do not make things worse.",
+          "description": "Phase 4 (Enterprise integration): retrying transient failures safely, with growing, randomized waits, deadlines and limits so retries help instead of hurting.",
           "prerequisites": [],
           "relatedTopics": [
             "idempotency",
             "rate-limit-handling-phase-4",
-            "third-party-api-failure-handling"
+            "third-party-api-failure-handling",
+            "webhook-architecture"
           ]
         },
         {
@@ -5762,11 +5774,14 @@ export const catalog: LearnCatalog = {
           "id": "data-transformation-and-mapping",
           "title": "Data transformation and mapping",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): converting one system's data shape into another's.",
+          "description": "Phase 4 (Enterprise integration): converting one system's data shape into another's without losing, corrupting or silently inventing data.",
           "prerequisites": [],
           "relatedTopics": [
             "schema-evolution",
-            "api-connector-architecture"
+            "api-connector-architecture",
+            "idempotency",
+            "third-party-api-failure-handling",
+            "integration-testing-phase-4"
           ]
         },
         {
@@ -5784,11 +5799,14 @@ export const catalog: LearnCatalog = {
           "id": "third-party-api-failure-handling",
           "title": "Third-party API failure handling",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): keeping your system useful and honest when an external API is slow or down.",
+          "description": "Phase 4 (Enterprise integration): keeping your system useful and honest when an external API is slow, wrong or down, with timeouts, retries, circuit breakers and fallbacks.",
           "prerequisites": [],
           "relatedTopics": [
             "retries-and-exponential-backoff",
-            "external-api-sandbox-environments"
+            "idempotency",
+            "rate-limit-handling-phase-4",
+            "external-api-sandbox-environments",
+            "integration-testing-phase-4"
           ]
         },
         {
@@ -5829,22 +5847,28 @@ export const catalog: LearnCatalog = {
           "id": "credential-management",
           "title": "Credential management",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): storing, using and rotating customer and API secrets safely.",
+          "description": "Phase 4 (Enterprise integration): storing, using, rotating and revoking customer and API secrets so a leak stays small and recoverable.",
           "prerequisites": [],
           "relatedTopics": [
             "api-keys",
-            "webhook-signature-verification"
+            "oauth-2-0",
+            "api-authentication",
+            "api-connector-architecture",
+            "jwt-and-refresh-tokens"
           ]
         },
         {
           "id": "integration-testing-phase-4",
           "title": "Integration testing",
           "level": "intermediate",
-          "description": "Phase 4 (Enterprise integration): checking that your code really works with the external systems it connects to.",
+          "description": "Phase 4 (Enterprise integration): proving your code works with the external systems it connects to, including when they fail, with fakes, contract checks and sandbox runs.",
           "prerequisites": [],
           "relatedTopics": [
             "external-api-sandbox-environments",
-            "api-connector-architecture"
+            "third-party-api-failure-handling",
+            "api-connector-architecture",
+            "credential-management",
+            "retries-and-exponential-backoff"
           ]
         },
         {
@@ -7345,11 +7369,14 @@ export const catalog: LearnCatalog = {
           "id": "agent-execution-loop",
           "title": "Agent execution loop",
           "level": "advanced",
-          "description": "Phase 11 (AI agent engineering): The repeat cycle of ask the model, run its tool, feed back the result, until done.",
+          "description": "Phase 11 (AI agent engineering): The cycle of call the model, run its tools, feed back results, until done, and the limits that keep it from running away.",
           "prerequisites": [],
           "relatedTopics": [
+            "what-is-an-ai-agent",
             "tool-calling",
-            "agent-termination-conditions"
+            "agent-termination-conditions",
+            "agent-failure-recovery",
+            "agent-tracing"
           ]
         },
         {
@@ -7367,12 +7394,14 @@ export const catalog: LearnCatalog = {
           "id": "tool-calling",
           "title": "Tool calling",
           "level": "advanced",
-          "description": "Phase 11 (AI agent engineering): How a model asks your code to run a function with structured arguments.",
+          "description": "Phase 11 (AI agent engineering): How a model requests a function with structured arguments, and how your code validates, runs and answers it.",
           "prerequisites": [],
           "relatedTopics": [
+            "agent-execution-loop",
             "tool-registry",
+            "tool-discovery",
             "tool-permissions",
-            "agent-execution-loop"
+            "mcp-client-and-server"
           ]
         },
         {
@@ -7402,12 +7431,14 @@ export const catalog: LearnCatalog = {
           "id": "tool-permissions",
           "title": "Tool permissions",
           "level": "advanced",
-          "description": "Phase 11 (AI agent engineering): Deciding which tools an agent may call, with what arguments, and when approval is needed.",
+          "description": "Phase 11 (AI agent engineering): Controlling which tools an agent may call, with what arguments, for whom, and when a human must approve.",
           "prerequisites": [],
           "relatedTopics": [
-            "agent-guardrails",
+            "tool-calling",
+            "tool-registry",
             "human-in-the-loop-workflows",
-            "tool-calling"
+            "agent-guardrails",
+            "agent-handoffs"
           ]
         },
         {
@@ -7469,12 +7500,13 @@ export const catalog: LearnCatalog = {
           "id": "human-in-the-loop-workflows",
           "title": "Human-in-the-loop workflows",
           "level": "advanced",
-          "description": "Phase 11 (AI agent engineering): Pausing an agent so a person can approve, correct or take over.",
+          "description": "Phase 11 (AI agent engineering): Pausing an agent so a person can approve, edit or reject a risky action, and resuming safely afterwards.",
           "prerequisites": [],
           "relatedTopics": [
             "tool-permissions",
             "agent-state-management",
-            "agent-guardrails"
+            "agent-guardrails",
+            "agent-handoffs"
           ]
         },
         {
@@ -7492,11 +7524,14 @@ export const catalog: LearnCatalog = {
           "id": "agent-guardrails",
           "title": "Agent guardrails",
           "level": "advanced",
-          "description": "Phase 11 (AI agent engineering): Checks and limits around an agent so it stays safe, on-topic and within budget.",
+          "description": "Phase 11 (AI agent engineering): Layered checks and limits around an agent so it stays safe, on-topic, correct in format and within budget.",
           "prerequisites": [],
           "relatedTopics": [
             "tool-permissions",
-            "agent-termination-conditions"
+            "agent-termination-conditions",
+            "human-in-the-loop-workflows",
+            "agent-failure-recovery",
+            "agent-evaluation"
           ]
         },
         {
@@ -7536,11 +7571,14 @@ export const catalog: LearnCatalog = {
           "id": "agent-failure-recovery",
           "title": "Agent failure recovery",
           "level": "advanced",
-          "description": "Phase 11 (AI agent engineering): What to do when a tool fails, the model errors or the run crashes.",
+          "description": "Phase 11 (AI agent engineering): Classifying failures and recovering from them with retries, error feedback, checkpoints and escalation.",
           "prerequisites": [],
           "relatedTopics": [
-            "multi-step-execution",
-            "agent-termination-conditions"
+            "agent-execution-loop",
+            "agent-termination-conditions",
+            "agent-tracing",
+            "human-in-the-loop-workflows",
+            "tool-calling"
           ]
         },
         {
@@ -7558,11 +7596,13 @@ export const catalog: LearnCatalog = {
           "id": "agent-evaluation",
           "title": "Agent evaluation",
           "level": "advanced",
-          "description": "Phase 11 (AI agent engineering): Measuring whether an agent finishes tasks correctly, safely and affordably.",
+          "description": "Phase 11 (AI agent engineering): Measuring whether an agent finishes tasks correctly, safely, consistently and affordably, and gating changes on it.",
           "prerequisites": [],
           "relatedTopics": [
             "agent-tracing",
-            "agent-failure-recovery"
+            "agent-failure-recovery",
+            "agent-guardrails",
+            "agent-execution-loop"
           ]
         },
         {
@@ -7591,11 +7631,14 @@ export const catalog: LearnCatalog = {
           "id": "when-to-use-workflows-instead-of-agents",
           "title": "When to use workflows instead of agents",
           "level": "advanced",
-          "description": "Phase 11 (AI agent engineering): Choosing fixed, code-controlled steps over a free-running agent when the path is known.",
+          "description": "Phase 11 (AI agent engineering): Choosing code-controlled steps over a free-running agent, and the standard workflow patterns that cover most real cases.",
           "prerequisites": [],
           "relatedTopics": [
             "what-is-an-ai-agent",
-            "agent-orchestration-frameworks"
+            "agent-architecture",
+            "agent-execution-loop",
+            "agent-orchestration-frameworks",
+            "agent-evaluation"
           ]
         },
         {
@@ -8274,22 +8317,26 @@ export const catalog: LearnCatalog = {
           "id": "customer-discovery",
           "title": "Customer discovery",
           "level": "advanced",
-          "description": "Phase 15 (Customer discovery): a structured set of conversations to find out what the customer really needs.",
+          "description": "Phase 15 (Customer discovery): run a structured set of conversations to find the real problem, who owns it and what success means, before anyone proposes a solution.",
           "prerequisites": [],
           "relatedTopics": [
+            "understanding-customer-businesses",
             "asking-technical-discovery-questions",
-            "identifying-business-pain-points"
+            "identifying-business-pain-points",
+            "requirement-gathering"
           ]
         },
         {
           "id": "asking-technical-discovery-questions",
           "title": "Asking technical discovery questions",
           "level": "advanced",
-          "description": "Phase 15 (Customer discovery): the questions that reveal systems, data, scale and limits.",
+          "description": "Phase 15 (Customer discovery): ask the questions that reveal systems, data, scale, access and failure behaviour, and turn vague answers into numbers you can design against.",
           "prerequisites": [],
           "relatedTopics": [
             "customer-discovery",
-            "existing-system-analysis"
+            "existing-system-analysis",
+            "identifying-constraints",
+            "requirement-gathering"
           ]
         },
         {
@@ -8329,12 +8376,14 @@ export const catalog: LearnCatalog = {
           "id": "requirement-gathering",
           "title": "Requirement gathering",
           "level": "advanced",
-          "description": "Phase 15 (Customer discovery): collect and write down what the solution must do.",
+          "description": "Phase 15 (Customer discovery): turn discovery findings into written, testable, prioritized requirements that the customer has agreed to.",
           "prerequisites": [],
           "relatedTopics": [
+            "customer-discovery",
             "functional-requirements",
             "non-functional-requirements",
-            "scope-definition"
+            "scope-definition",
+            "requirement-changes"
           ]
         },
         {
@@ -8429,11 +8478,13 @@ export const catalog: LearnCatalog = {
           "id": "proof-of-concept-development",
           "title": "Proof-of-concept development",
           "level": "advanced",
-          "description": "Phase 15 (Customer discovery): build a small, quick version to prove the idea works.",
+          "description": "Phase 15 (Customer discovery): build the smallest real test of the riskiest assumption, judged against success criteria written down before you start.",
           "prerequisites": [],
           "relatedTopics": [
+            "scope-definition",
             "solution-feasibility",
-            "technical-demonstrations"
+            "technical-demonstrations",
+            "stakeholder-communication"
           ]
         },
         {
@@ -8506,22 +8557,26 @@ export const catalog: LearnCatalog = {
           "id": "production-handover",
           "title": "Production handover",
           "level": "advanced",
-          "description": "Phase 15 (Customer discovery): formally pass a live system to the team that will run it.",
+          "description": "Phase 15 (Customer discovery): move a live system to the team that will run it, with owned monitoring, access, runbooks and a defined hypercare exit.",
           "prerequisites": [],
           "relatedTopics": [
+            "knowledge-transfer",
             "technical-documentation",
-            "knowledge-transfer"
+            "runbooks",
+            "customer-incident-communication"
           ]
         },
         {
           "id": "measuring-business-outcomes",
           "title": "Measuring business outcomes",
           "level": "advanced",
-          "description": "Phase 15 (Customer discovery): prove the solution helped using numbers the customer cares about.",
+          "description": "Phase 15 (Customer discovery): prove the solution helped, using a baseline, a few metrics the customer cares about and honest attribution.",
           "prerequisites": [],
           "relatedTopics": [
             "identifying-business-pain-points",
-            "customer-feedback"
+            "customer-feedback",
+            "stakeholder-communication",
+            "customer-discovery"
           ]
         },
         {
@@ -8766,22 +8821,28 @@ export const catalog: LearnCatalog = {
           "id": "zero-downtime-deployments",
           "title": "Zero-downtime deployments",
           "level": "advanced",
-          "description": "Phase 17 (Production operations): updating a running service without users noticing an outage.",
+          "description": "Phase 17 (Production operations): updating a running service without users noticing an outage, from rolling updates and health checks to draining and version skew.",
           "prerequisites": [],
           "relatedTopics": [
             "blue-green-deployments",
-            "backward-compatibility"
+            "canary-releases",
+            "backward-compatibility",
+            "database-migration-safety",
+            "production-release-management"
           ]
         },
         {
           "id": "database-migration-safety",
           "title": "Database migration safety",
           "level": "advanced",
-          "description": "Phase 17 (Production operations): changing database schemas without losing data or blocking the app.",
+          "description": "Phase 17 (Production operations): changing database schemas and data without losing rows, blocking the app, or breaking the running version.",
           "prerequisites": [],
           "relatedTopics": [
             "backward-compatibility",
-            "backup-verification"
+            "zero-downtime-deployments",
+            "backup-verification",
+            "production-release-management",
+            "disaster-recovery"
           ]
         },
         {
@@ -8810,33 +8871,42 @@ export const catalog: LearnCatalog = {
           "id": "incident-response",
           "title": "Incident response",
           "level": "advanced",
-          "description": "Phase 17 (Production operations): a calm, structured way to detect, handle and learn from production outages.",
+          "description": "Phase 17 (Production operations): a calm, structured way to detect, declare, mitigate, communicate and learn from production outages.",
           "prerequisites": [],
           "relatedTopics": [
             "root-cause-analysis",
             "customer-incident-communication",
-            "on-call-fundamentals"
+            "on-call-fundamentals",
+            "runbooks",
+            "production-debugging"
           ]
         },
         {
           "id": "root-cause-analysis",
           "title": "Root cause analysis",
           "level": "advanced",
-          "description": "Phase 17 (Production operations): finding why an incident really happened so that it does not happen again.",
+          "description": "Phase 17 (Production operations): finding why an incident really happened, blamelessly, so the fixes prevent a repeat.",
           "prerequisites": [],
           "relatedTopics": [
             "incident-response",
-            "production-debugging"
+            "production-debugging",
+            "runbooks",
+            "slos-and-slis",
+            "customer-incident-communication"
           ]
         },
         {
           "id": "slos-and-slis",
           "title": "SLOs and SLIs",
           "level": "advanced",
-          "description": "Phase 17 (Production operations): measuring service quality with clear indicators and targets.",
+          "description": "Phase 17 (Production operations): defining service quality as measurable indicators, targets and error budgets that guide engineering decisions.",
           "prerequisites": [],
           "relatedTopics": [
-            "availability-and-reliability"
+            "availability-and-reliability",
+            "incident-response",
+            "canary-releases",
+            "disaster-recovery",
+            "root-cause-analysis"
           ]
         },
         {
@@ -8919,11 +8989,14 @@ export const catalog: LearnCatalog = {
           "id": "runbooks",
           "title": "Runbooks",
           "level": "advanced",
-          "description": "Phase 17 (Production operations): written, step-by-step guides for handling known operational tasks and alerts.",
+          "description": "Phase 17 (Production operations): written, step-by-step guides for handling known alerts and operational tasks, and how to keep them trustworthy.",
           "prerequisites": [],
           "relatedTopics": [
             "on-call-fundamentals",
-            "incident-response"
+            "incident-response",
+            "customer-incident-communication",
+            "production-debugging",
+            "long-term-maintenance"
           ]
         },
         {
