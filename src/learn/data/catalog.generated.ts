@@ -4483,7 +4483,8 @@ export const catalog: LearnCatalog = {
             "cpu-ram-storage-and-i-o",
             "processes-and-threads",
             "operating-system-fundamentals"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "cpu-ram-storage-and-i-o",
@@ -4496,7 +4497,8 @@ export const catalog: LearnCatalog = {
             "processes-and-threads",
             "concurrency-and-parallelism",
             "stack-and-heap"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "processes-and-threads",
@@ -4509,7 +4511,8 @@ export const catalog: LearnCatalog = {
             "operating-system-fundamentals",
             "environment-variables-and-processes",
             "concurrency-in-python"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "concurrency-and-parallelism",
@@ -4522,7 +4525,8 @@ export const catalog: LearnCatalog = {
             "cpu-ram-storage-and-i-o",
             "concurrency-in-python",
             "operating-system-fundamentals"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "memory-management-and-garbage-collection",
@@ -4535,7 +4539,8 @@ export const catalog: LearnCatalog = {
             "processes-and-threads",
             "operating-system-fundamentals",
             "environment-variables-and-processes"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "stack-and-heap",
@@ -4548,7 +4553,8 @@ export const catalog: LearnCatalog = {
             "processes-and-threads",
             "how-computers-execute-programs",
             "operating-system-fundamentals"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "operating-system-fundamentals",
@@ -4562,7 +4568,8 @@ export const catalog: LearnCatalog = {
             "environment-variables-and-processes",
             "linux-fundamentals",
             "cpu-ram-storage-and-i-o"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "linux-fundamentals",
@@ -4575,7 +4582,8 @@ export const catalog: LearnCatalog = {
             "operating-system-fundamentals",
             "environment-variables-and-processes",
             "processes-and-threads"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "file-systems-and-permissions",
@@ -4588,7 +4596,8 @@ export const catalog: LearnCatalog = {
             "operating-system-fundamentals",
             "environment-variables-and-processes",
             "processes-and-threads"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "environment-variables-and-processes",
@@ -4601,7 +4610,8 @@ export const catalog: LearnCatalog = {
             "processes-and-threads",
             "file-systems-and-permissions",
             "operating-system-fundamentals"
-          ]
+          ],
+          "file": "cs-fundamentals"
         },
         {
           "id": "how-the-internet-works",
@@ -4615,7 +4625,8 @@ export const catalog: LearnCatalog = {
             "tcp-vs-udp",
             "http-and-https",
             "request-response-lifecycle"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "ip-addresses-and-ports",
@@ -4629,7 +4640,8 @@ export const catalog: LearnCatalog = {
             "tcp-vs-udp",
             "proxies-and-reverse-proxies",
             "load-balancers"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "dns-resolution",
@@ -4642,7 +4654,8 @@ export const catalog: LearnCatalog = {
             "ip-addresses-and-ports",
             "http-and-https",
             "load-balancers"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "tcp-vs-udp",
@@ -4655,7 +4668,8 @@ export const catalog: LearnCatalog = {
             "ip-addresses-and-ports",
             "http-and-https",
             "websockets-and-server-sent-events"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "http-and-https",
@@ -4668,7 +4682,8 @@ export const catalog: LearnCatalog = {
             "request-response-lifecycle",
             "http-methods-and-status-codes",
             "headers-cookies-and-sessions"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "tls-and-certificates",
@@ -4681,7 +4696,8 @@ export const catalog: LearnCatalog = {
             "request-response-lifecycle",
             "proxies-and-reverse-proxies",
             "load-balancers"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "request-response-lifecycle",
@@ -4695,7 +4711,8 @@ export const catalog: LearnCatalog = {
             "tls-and-certificates",
             "http-methods-and-status-codes",
             "load-balancers"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "http-methods-and-status-codes",
@@ -4708,7 +4725,8 @@ export const catalog: LearnCatalog = {
             "request-response-lifecycle",
             "headers-cookies-and-sessions",
             "load-balancers"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "headers-cookies-and-sessions",
@@ -4722,7 +4740,8 @@ export const catalog: LearnCatalog = {
             "request-response-lifecycle",
             "proxies-and-reverse-proxies",
             "load-balancers"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "websockets-and-server-sent-events",
@@ -4736,7 +4755,8 @@ export const catalog: LearnCatalog = {
             "proxies-and-reverse-proxies",
             "load-balancers",
             "request-response-lifecycle"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "proxies-and-reverse-proxies",
@@ -4750,7 +4770,8 @@ export const catalog: LearnCatalog = {
             "load-balancers",
             "headers-cookies-and-sessions",
             "websockets-and-server-sent-events"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "load-balancers",
@@ -4764,7 +4785,8 @@ export const catalog: LearnCatalog = {
             "headers-cookies-and-sessions",
             "websockets-and-server-sent-events",
             "http-methods-and-status-codes"
-          ]
+          ],
+          "file": "networking"
         },
         {
           "id": "python-syntax-and-data-structures",
@@ -4777,7 +4799,8 @@ export const catalog: LearnCatalog = {
             "classes-and-object-oriented-programming",
             "type-hints-and-pydantic",
             "iterators-and-context-managers"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "functions-and-scope",
@@ -4790,7 +4813,8 @@ export const catalog: LearnCatalog = {
             "decorators-and-generators",
             "classes-and-object-oriented-programming",
             "exceptions-and-error-handling"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "classes-and-object-oriented-programming",
@@ -4803,7 +4827,8 @@ export const catalog: LearnCatalog = {
             "type-hints-and-pydantic",
             "exceptions-and-error-handling",
             "testing-with-pytest"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "decorators-and-generators",
@@ -4816,7 +4841,8 @@ export const catalog: LearnCatalog = {
             "iterators-and-context-managers",
             "exceptions-and-error-handling",
             "asyncio-and-await"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "iterators-and-context-managers",
@@ -4829,7 +4855,8 @@ export const catalog: LearnCatalog = {
             "exceptions-and-error-handling",
             "functions-and-scope",
             "testing-with-pytest"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "exceptions-and-error-handling",
@@ -4842,7 +4869,8 @@ export const catalog: LearnCatalog = {
             "type-hints-and-pydantic",
             "testing-with-pytest",
             "profiling-and-debugging"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "type-hints-and-pydantic",
@@ -4855,7 +4883,8 @@ export const catalog: LearnCatalog = {
             "classes-and-object-oriented-programming",
             "testing-with-pytest",
             "iterators-and-context-managers"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "asyncio-and-await",
@@ -4868,7 +4897,8 @@ export const catalog: LearnCatalog = {
             "exceptions-and-error-handling",
             "decorators-and-generators",
             "profiling-and-debugging"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "concurrency-in-python",
@@ -4881,7 +4911,8 @@ export const catalog: LearnCatalog = {
             "concurrency-and-parallelism",
             "processes-and-threads",
             "profiling-and-debugging"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "python-packaging-and-virtual-environments",
@@ -4894,7 +4925,8 @@ export const catalog: LearnCatalog = {
             "environment-variables-and-processes",
             "testing-with-pytest",
             "linux-fundamentals"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "testing-with-pytest",
@@ -4907,7 +4939,8 @@ export const catalog: LearnCatalog = {
             "functions-and-scope",
             "python-packaging-and-virtual-environments",
             "profiling-and-debugging"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "profiling-and-debugging",
@@ -4920,7 +4953,8 @@ export const catalog: LearnCatalog = {
             "exceptions-and-error-handling",
             "testing-with-pytest",
             "memory-management-and-garbage-collection"
-          ]
+          ],
+          "file": "python"
         },
         {
           "id": "javascript-execution-model",
@@ -4932,7 +4966,8 @@ export const catalog: LearnCatalog = {
             "promises-and-event-loop",
             "closures-and-scope",
             "async-await"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "closures-and-scope",
@@ -4944,7 +4979,8 @@ export const catalog: LearnCatalog = {
             "javascript-execution-model",
             "async-await",
             "promises-and-event-loop"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "promises-and-event-loop",
@@ -4957,7 +4993,8 @@ export const catalog: LearnCatalog = {
             "async-await",
             "error-handling-patterns",
             "closures-and-scope"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "async-await",
@@ -4970,7 +5007,8 @@ export const catalog: LearnCatalog = {
             "error-handling-patterns",
             "javascript-execution-model",
             "closures-and-scope"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "prototype-and-inheritance",
@@ -4982,7 +5020,8 @@ export const catalog: LearnCatalog = {
             "closures-and-scope",
             "typescript-generics",
             "error-handling-patterns"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "typescript-generics",
@@ -4995,7 +5034,8 @@ export const catalog: LearnCatalog = {
             "union-and-intersection-types",
             "advanced-type-narrowing",
             "prototype-and-inheritance"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "union-and-intersection-types",
@@ -5008,7 +5048,8 @@ export const catalog: LearnCatalog = {
             "typescript-generics",
             "utility-types",
             "error-handling-patterns"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "utility-types",
@@ -5020,7 +5061,8 @@ export const catalog: LearnCatalog = {
             "typescript-generics",
             "union-and-intersection-types",
             "advanced-type-narrowing"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "advanced-type-narrowing",
@@ -5032,7 +5074,8 @@ export const catalog: LearnCatalog = {
             "union-and-intersection-types",
             "error-handling-patterns",
             "typescript-generics"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "modules-and-package-management",
@@ -5044,7 +5087,8 @@ export const catalog: LearnCatalog = {
             "testing-with-jest-or-vitest",
             "error-handling-patterns",
             "javascript-execution-model"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "error-handling-patterns",
@@ -5057,7 +5101,8 @@ export const catalog: LearnCatalog = {
             "async-await",
             "testing-with-jest-or-vitest",
             "promises-and-event-loop"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "testing-with-jest-or-vitest",
@@ -5070,7 +5115,8 @@ export const catalog: LearnCatalog = {
             "async-await",
             "modules-and-package-management",
             "advanced-type-narrowing"
-          ]
+          ],
+          "file": "typescript"
         },
         {
           "id": "big-o-notation",
@@ -5082,7 +5128,8 @@ export const catalog: LearnCatalog = {
             "arrays-and-strings",
             "hash-maps-and-sets",
             "sorting-and-searching"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "arrays-and-strings",
@@ -5095,7 +5142,8 @@ export const catalog: LearnCatalog = {
             "hash-maps-and-sets",
             "two-pointers-and-sliding-window",
             "stacks-and-queues"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "hash-maps-and-sets",
@@ -5108,7 +5156,8 @@ export const catalog: LearnCatalog = {
             "arrays-and-strings",
             "graphs",
             "two-pointers-and-sliding-window"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "linked-lists",
@@ -5121,7 +5170,8 @@ export const catalog: LearnCatalog = {
             "arrays-and-strings",
             "hash-maps-and-sets",
             "graphs"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "stacks-and-queues",
@@ -5135,7 +5185,8 @@ export const catalog: LearnCatalog = {
             "heaps-and-priority-queues",
             "graphs",
             "recursion-and-backtracking"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "binary-trees-and-bsts",
@@ -5148,7 +5199,8 @@ export const catalog: LearnCatalog = {
             "heaps-and-priority-queues",
             "graphs",
             "sorting-and-searching"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "heaps-and-priority-queues",
@@ -5161,7 +5213,8 @@ export const catalog: LearnCatalog = {
             "sorting-and-searching",
             "graphs",
             "arrays-and-strings"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "graphs",
@@ -5174,7 +5227,8 @@ export const catalog: LearnCatalog = {
             "recursion-and-backtracking",
             "heaps-and-priority-queues",
             "binary-trees-and-bsts"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "recursion-and-backtracking",
@@ -5187,7 +5241,8 @@ export const catalog: LearnCatalog = {
             "binary-trees-and-bsts",
             "graphs",
             "stacks-and-queues"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "sorting-and-searching",
@@ -5200,7 +5255,8 @@ export const catalog: LearnCatalog = {
             "big-o-notation",
             "heaps-and-priority-queues",
             "two-pointers-and-sliding-window"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "binary-search",
@@ -5213,7 +5269,8 @@ export const catalog: LearnCatalog = {
             "sorting-and-searching",
             "arrays-and-strings",
             "two-pointers-and-sliding-window"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "two-pointers-and-sliding-window",
@@ -5226,7 +5283,8 @@ export const catalog: LearnCatalog = {
             "arrays-and-strings",
             "hash-maps-and-sets",
             "binary-search"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "dynamic-programming-basics",
@@ -5239,7 +5297,8 @@ export const catalog: LearnCatalog = {
             "recursion-and-backtracking",
             "hash-maps-and-sets",
             "arrays-and-strings"
-          ]
+          ],
+          "file": "dsa"
         },
         {
           "id": "rest-api-architecture",
@@ -5253,7 +5312,8 @@ export const catalog: LearnCatalog = {
             "response-serialization",
             "error-handling-and-error-contracts",
             "pagination-and-filtering"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "api-versioning",
@@ -5266,7 +5326,8 @@ export const catalog: LearnCatalog = {
             "api-compatibility-and-deprecation",
             "response-serialization",
             "api-documentation-with-openapi"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "request-validation",
@@ -5279,7 +5340,8 @@ export const catalog: LearnCatalog = {
             "error-handling-and-error-contracts",
             "response-serialization",
             "webhook-implementation"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "response-serialization",
@@ -5293,7 +5355,8 @@ export const catalog: LearnCatalog = {
             "request-validation",
             "pagination-and-filtering",
             "api-documentation-with-openapi"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "pagination-and-filtering",
@@ -5306,7 +5369,8 @@ export const catalog: LearnCatalog = {
             "request-validation",
             "indexes-and-b-tree-indexes",
             "rate-limiting"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "error-handling-and-error-contracts",
@@ -5319,7 +5383,8 @@ export const catalog: LearnCatalog = {
             "request-validation",
             "middleware",
             "rate-limiting"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "middleware",
@@ -5332,7 +5397,8 @@ export const catalog: LearnCatalog = {
             "request-validation",
             "rate-limiting",
             "rest-api-architecture"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "dependency-injection",
@@ -5345,7 +5411,8 @@ export const catalog: LearnCatalog = {
             "middleware",
             "rest-api-architecture",
             "background-jobs"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "background-jobs",
@@ -5358,7 +5425,8 @@ export const catalog: LearnCatalog = {
             "rate-limiting",
             "error-handling-and-error-contracts",
             "service-to-service-communication"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "file-uploads-and-downloads",
@@ -5371,7 +5439,8 @@ export const catalog: LearnCatalog = {
             "rest-api-architecture",
             "error-handling-and-error-contracts",
             "middleware"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "webhook-implementation",
@@ -5384,7 +5453,8 @@ export const catalog: LearnCatalog = {
             "rate-limiting",
             "api-versioning",
             "error-handling-and-error-contracts"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "api-documentation-with-openapi",
@@ -5398,7 +5468,8 @@ export const catalog: LearnCatalog = {
             "request-validation",
             "error-handling-and-error-contracts",
             "api-compatibility-and-deprecation"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "graphql-fundamentals",
@@ -5410,7 +5481,8 @@ export const catalog: LearnCatalog = {
             "websocket-implementation",
             "rate-limiting",
             "api-gateway-fundamentals"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "websocket-implementation",
@@ -5422,7 +5494,8 @@ export const catalog: LearnCatalog = {
             "graphql-fundamentals",
             "rate-limiting",
             "api-gateway-fundamentals"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "rate-limiting",
@@ -5434,7 +5507,8 @@ export const catalog: LearnCatalog = {
             "api-gateway-fundamentals",
             "websocket-implementation",
             "graphql-fundamentals"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "api-gateway-fundamentals",
@@ -5446,7 +5520,8 @@ export const catalog: LearnCatalog = {
             "rate-limiting",
             "graphql-fundamentals",
             "websocket-implementation"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "microservices-fundamentals",
@@ -5459,7 +5534,8 @@ export const catalog: LearnCatalog = {
             "service-to-service-communication",
             "knowing-when-not-to-use-microservices",
             "api-gateway-fundamentals"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "modular-monolith-architecture",
@@ -5472,7 +5548,8 @@ export const catalog: LearnCatalog = {
             "knowing-when-not-to-use-microservices",
             "dependency-injection",
             "building-reusable-solutions"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "service-to-service-communication",
@@ -5486,7 +5563,8 @@ export const catalog: LearnCatalog = {
             "webhook-implementation",
             "rate-limiting",
             "distributed-tracing"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "api-compatibility-and-deprecation",
@@ -5500,7 +5578,8 @@ export const catalog: LearnCatalog = {
             "error-handling-and-error-contracts",
             "rest-api-architecture",
             "webhook-implementation"
-          ]
+          ],
+          "file": "phase-2"
         },
         {
           "id": "relational-database-fundamentals",
@@ -5513,7 +5592,8 @@ export const catalog: LearnCatalog = {
             "tables-constraints-and-relationships",
             "joins-and-subqueries",
             "transactions"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "postgresql-architecture",
@@ -5526,7 +5606,8 @@ export const catalog: LearnCatalog = {
             "database-backups-and-recovery",
             "isolation-levels",
             "locks-and-deadlocks"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "tables-constraints-and-relationships",
@@ -5539,7 +5620,8 @@ export const catalog: LearnCatalog = {
             "database-normalization",
             "relational-database-fundamentals",
             "database-migrations"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "database-normalization",
@@ -5552,7 +5634,8 @@ export const catalog: LearnCatalog = {
             "primary-and-foreign-keys",
             "joins-and-subqueries",
             "caching-strategies"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "primary-and-foreign-keys",
@@ -5565,7 +5648,8 @@ export const catalog: LearnCatalog = {
             "database-normalization",
             "joins-and-subqueries",
             "indexes-and-b-tree-indexes"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "joins-and-subqueries",
@@ -5578,7 +5662,8 @@ export const catalog: LearnCatalog = {
             "tables-constraints-and-relationships",
             "query-execution-plans",
             "indexes-and-b-tree-indexes"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "indexes-and-b-tree-indexes",
@@ -5592,7 +5677,8 @@ export const catalog: LearnCatalog = {
             "explain-and-explain-analyze",
             "primary-and-foreign-keys",
             "joins-and-subqueries"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "composite-and-partial-indexes",
@@ -5605,7 +5691,8 @@ export const catalog: LearnCatalog = {
             "query-execution-plans",
             "explain-and-explain-analyze",
             "joins-and-subqueries"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "query-execution-plans",
@@ -5618,7 +5705,8 @@ export const catalog: LearnCatalog = {
             "indexes-and-b-tree-indexes",
             "composite-and-partial-indexes",
             "joins-and-subqueries"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "explain-and-explain-analyze",
@@ -5631,7 +5719,8 @@ export const catalog: LearnCatalog = {
             "indexes-and-b-tree-indexes",
             "transactions",
             "connection-pooling"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "transactions",
@@ -5645,7 +5734,8 @@ export const catalog: LearnCatalog = {
             "locks-and-deadlocks",
             "optimistic-and-pessimistic-locking",
             "connection-pooling"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "acid-properties",
@@ -5659,7 +5749,8 @@ export const catalog: LearnCatalog = {
             "locks-and-deadlocks",
             "tables-constraints-and-relationships",
             "database-backups-and-recovery"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "isolation-levels",
@@ -5672,7 +5763,8 @@ export const catalog: LearnCatalog = {
             "acid-properties",
             "locks-and-deadlocks",
             "optimistic-and-pessimistic-locking"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "locks-and-deadlocks",
@@ -5685,7 +5777,8 @@ export const catalog: LearnCatalog = {
             "optimistic-and-pessimistic-locking",
             "transactions",
             "connection-pooling"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "optimistic-and-pessimistic-locking",
@@ -5698,7 +5791,8 @@ export const catalog: LearnCatalog = {
             "isolation-levels",
             "transactions",
             "caching-strategies"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "database-migrations",
@@ -5711,7 +5805,8 @@ export const catalog: LearnCatalog = {
             "locks-and-deadlocks",
             "tables-constraints-and-relationships",
             "database-backups-and-recovery"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "connection-pooling",
@@ -5724,7 +5819,8 @@ export const catalog: LearnCatalog = {
             "transactions",
             "locks-and-deadlocks",
             "redis-fundamentals"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "redis-fundamentals",
@@ -5736,7 +5832,8 @@ export const catalog: LearnCatalog = {
             "caching-strategies",
             "connection-pooling",
             "transactions"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "caching-strategies",
@@ -5749,7 +5846,8 @@ export const catalog: LearnCatalog = {
             "connection-pooling",
             "indexes-and-b-tree-indexes",
             "explain-and-explain-analyze"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "database-backups-and-recovery",
@@ -5762,7 +5860,8 @@ export const catalog: LearnCatalog = {
             "transactions",
             "database-migrations",
             "redis-fundamentals"
-          ]
+          ],
+          "file": "phase-3"
         },
         {
           "id": "understanding-unfamiliar-applications",
@@ -5774,7 +5873,8 @@ export const catalog: LearnCatalog = {
             "api-discovery",
             "reading-api-documentation",
             "openapi-and-swagger"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "reading-api-documentation",
@@ -5787,7 +5887,8 @@ export const catalog: LearnCatalog = {
             "api-authentication",
             "api-discovery",
             "rate-limit-handling-phase-4"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "openapi-and-swagger",
@@ -5800,7 +5901,8 @@ export const catalog: LearnCatalog = {
             "api-discovery",
             "api-connector-architecture",
             "integration-testing-phase-4"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "api-discovery",
@@ -5813,7 +5915,8 @@ export const catalog: LearnCatalog = {
             "understanding-unfamiliar-applications",
             "reading-api-documentation",
             "credential-management"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "api-authentication",
@@ -5826,7 +5929,8 @@ export const catalog: LearnCatalog = {
             "oauth-2-0",
             "jwt-and-refresh-tokens",
             "credential-management"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "api-keys",
@@ -5839,7 +5943,8 @@ export const catalog: LearnCatalog = {
             "credential-management",
             "oauth-2-0",
             "rate-limit-handling-phase-4"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "oauth-2-0",
@@ -5853,7 +5958,8 @@ export const catalog: LearnCatalog = {
             "jwt-and-refresh-tokens",
             "credential-management",
             "sso-fundamentals"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "openid-connect",
@@ -5866,7 +5972,8 @@ export const catalog: LearnCatalog = {
             "jwt-and-refresh-tokens",
             "sso-fundamentals",
             "api-authentication"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "jwt-and-refresh-tokens",
@@ -5880,7 +5987,8 @@ export const catalog: LearnCatalog = {
             "api-authentication",
             "sso-fundamentals",
             "credential-management"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "sso-fundamentals",
@@ -5893,7 +6001,8 @@ export const catalog: LearnCatalog = {
             "oauth-2-0",
             "jwt-and-refresh-tokens",
             "credential-management"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "webhook-architecture",
@@ -5906,7 +6015,8 @@ export const catalog: LearnCatalog = {
             "idempotency",
             "polling-vs-event-driven-integrations",
             "retries-and-exponential-backoff"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "webhook-signature-verification",
@@ -5919,7 +6029,8 @@ export const catalog: LearnCatalog = {
             "idempotency",
             "credential-management",
             "api-keys"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "polling-vs-event-driven-integrations",
@@ -5933,7 +6044,8 @@ export const catalog: LearnCatalog = {
             "rate-limit-handling-phase-4",
             "pagination-across-external-apis",
             "retries-and-exponential-backoff"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "idempotency",
@@ -5946,7 +6058,8 @@ export const catalog: LearnCatalog = {
             "retries-and-exponential-backoff",
             "third-party-api-failure-handling",
             "rate-limit-handling-phase-4"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "retries-and-exponential-backoff",
@@ -5959,7 +6072,8 @@ export const catalog: LearnCatalog = {
             "rate-limit-handling-phase-4",
             "third-party-api-failure-handling",
             "webhook-architecture"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "rate-limit-handling-phase-4",
@@ -5973,7 +6087,8 @@ export const catalog: LearnCatalog = {
             "third-party-api-failure-handling",
             "polling-vs-event-driven-integrations",
             "pagination-across-external-apis"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "pagination-across-external-apis",
@@ -5987,7 +6102,8 @@ export const catalog: LearnCatalog = {
             "idempotency",
             "data-transformation-and-mapping",
             "third-party-api-failure-handling"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "data-transformation-and-mapping",
@@ -6001,7 +6117,8 @@ export const catalog: LearnCatalog = {
             "idempotency",
             "third-party-api-failure-handling",
             "integration-testing-phase-4"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "schema-evolution",
@@ -6015,7 +6132,8 @@ export const catalog: LearnCatalog = {
             "openapi-and-swagger",
             "third-party-api-failure-handling",
             "external-api-sandbox-environments"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "third-party-api-failure-handling",
@@ -6029,7 +6147,8 @@ export const catalog: LearnCatalog = {
             "rate-limit-handling-phase-4",
             "external-api-sandbox-environments",
             "integration-testing-phase-4"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "external-api-sandbox-environments",
@@ -6043,7 +6162,8 @@ export const catalog: LearnCatalog = {
             "webhook-architecture",
             "third-party-api-failure-handling",
             "reading-api-documentation"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "mcp-fundamentals",
@@ -6057,7 +6177,8 @@ export const catalog: LearnCatalog = {
             "tool-permissions",
             "agent-guardrails",
             "api-connector-architecture"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "api-connector-architecture",
@@ -6071,7 +6192,8 @@ export const catalog: LearnCatalog = {
             "pagination-across-external-apis",
             "idempotency",
             "retries-and-exponential-backoff"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "credential-management",
@@ -6085,7 +6207,8 @@ export const catalog: LearnCatalog = {
             "api-authentication",
             "api-connector-architecture",
             "jwt-and-refresh-tokens"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "integration-testing-phase-4",
@@ -6099,7 +6222,8 @@ export const catalog: LearnCatalog = {
             "api-connector-architecture",
             "credential-management",
             "retries-and-exponential-backoff"
-          ]
+          ],
+          "file": "phase-4"
         },
         {
           "id": "solid-principles",
@@ -6112,7 +6236,8 @@ export const catalog: LearnCatalog = {
             "clean-code-and-refactoring",
             "design-patterns",
             "clean-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "clean-code-and-refactoring",
@@ -6125,7 +6250,8 @@ export const catalog: LearnCatalog = {
             "design-patterns",
             "dependency-inversion",
             "architecture-decision-records"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "design-patterns",
@@ -6139,7 +6265,8 @@ export const catalog: LearnCatalog = {
             "dependency-inversion",
             "hexagonal-architecture",
             "pub-sub-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "dependency-inversion",
@@ -6153,7 +6280,8 @@ export const catalog: LearnCatalog = {
             "hexagonal-architecture",
             "design-patterns",
             "domain-models"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "clean-architecture",
@@ -6167,7 +6295,8 @@ export const catalog: LearnCatalog = {
             "solid-principles",
             "domain-models",
             "dependency-injection"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "hexagonal-architecture",
@@ -6181,7 +6310,8 @@ export const catalog: LearnCatalog = {
             "domain-driven-design",
             "dependency-injection",
             "design-patterns"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "domain-driven-design",
@@ -6195,7 +6325,8 @@ export const catalog: LearnCatalog = {
             "event-driven-architecture",
             "outbox-pattern",
             "clean-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "bounded-contexts",
@@ -6209,7 +6340,8 @@ export const catalog: LearnCatalog = {
             "microservices-fundamentals",
             "event-driven-architecture",
             "hexagonal-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "domain-models",
@@ -6222,7 +6354,8 @@ export const catalog: LearnCatalog = {
             "bounded-contexts",
             "hexagonal-architecture",
             "clean-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "event-driven-architecture",
@@ -6236,7 +6369,8 @@ export const catalog: LearnCatalog = {
             "eventual-consistency",
             "pub-sub-architecture",
             "saga-pattern"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "message-queues",
@@ -6250,7 +6384,8 @@ export const catalog: LearnCatalog = {
             "idempotent-workers",
             "event-driven-architecture",
             "rabbitmq-and-kafka-fundamentals"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "rabbitmq-and-kafka-fundamentals",
@@ -6264,7 +6399,8 @@ export const catalog: LearnCatalog = {
             "pub-sub-architecture",
             "dead-letter-queues",
             "eventual-consistency"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "pub-sub-architecture",
@@ -6278,7 +6414,8 @@ export const catalog: LearnCatalog = {
             "rabbitmq-and-kafka-fundamentals",
             "idempotency",
             "webhook-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "outbox-pattern",
@@ -6292,7 +6429,8 @@ export const catalog: LearnCatalog = {
             "eventual-consistency",
             "idempotency",
             "event-driven-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "saga-pattern",
@@ -6306,7 +6444,8 @@ export const catalog: LearnCatalog = {
             "eventual-consistency",
             "idempotency",
             "event-driven-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "eventual-consistency",
@@ -6320,7 +6459,8 @@ export const catalog: LearnCatalog = {
             "saga-pattern",
             "outbox-pattern",
             "event-driven-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "distributed-transactions",
@@ -6334,7 +6474,8 @@ export const catalog: LearnCatalog = {
             "data-consistency",
             "eventual-consistency",
             "event-driven-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "horizontal-and-vertical-scaling",
@@ -6347,7 +6488,8 @@ export const catalog: LearnCatalog = {
             "capacity-estimation",
             "distributed-caching",
             "service-discovery"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "load-balancing",
@@ -6360,7 +6502,8 @@ export const catalog: LearnCatalog = {
             "service-discovery",
             "capacity-estimation",
             "distributed-caching"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "capacity-estimation",
@@ -6373,7 +6516,8 @@ export const catalog: LearnCatalog = {
             "load-balancing",
             "distributed-caching",
             "multi-tenant-architecture"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "multi-tenant-architecture",
@@ -6386,7 +6530,8 @@ export const catalog: LearnCatalog = {
             "authentication-vs-authorization",
             "horizontal-and-vertical-scaling",
             "data-consistency"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "service-discovery",
@@ -6399,7 +6544,8 @@ export const catalog: LearnCatalog = {
             "dns-resolution",
             "timeouts",
             "horizontal-and-vertical-scaling"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "distributed-caching",
@@ -6413,7 +6559,8 @@ export const catalog: LearnCatalog = {
             "data-consistency",
             "eventual-consistency",
             "load-balancing"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "data-consistency",
@@ -6426,7 +6573,8 @@ export const catalog: LearnCatalog = {
             "distributed-transactions",
             "distributed-caching",
             "saga-pattern"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "architecture-decision-records",
@@ -6440,7 +6588,8 @@ export const catalog: LearnCatalog = {
             "architecture-reviews",
             "communicating-trade-offs",
             "code-reviews"
-          ]
+          ],
+          "file": "phase-5"
         },
         {
           "id": "linux-administration",
@@ -6454,7 +6603,8 @@ export const catalog: LearnCatalog = {
             "environment-variables-and-processes",
             "shell-scripting",
             "ssh-and-remote-servers"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "shell-scripting",
@@ -6468,7 +6618,8 @@ export const catalog: LearnCatalog = {
             "environment-variables-and-processes",
             "ci-cd-fundamentals",
             "docker-fundamentals"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "ssh-and-remote-servers",
@@ -6482,7 +6633,8 @@ export const catalog: LearnCatalog = {
             "security-groups",
             "aws-ec2",
             "aws-iam"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "docker-fundamentals",
@@ -6496,7 +6648,8 @@ export const catalog: LearnCatalog = {
             "docker-volumes",
             "docker-compose",
             "container-registries"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "docker-images-and-containers",
@@ -6510,7 +6663,8 @@ export const catalog: LearnCatalog = {
             "docker-compose",
             "container-registries",
             "ci-cd-fundamentals"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "docker-networking",
@@ -6523,7 +6677,8 @@ export const catalog: LearnCatalog = {
             "security-groups",
             "docker-fundamentals",
             "aws-vpc-and-subnets"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "docker-volumes",
@@ -6537,7 +6692,8 @@ export const catalog: LearnCatalog = {
             "docker-fundamentals",
             "docker-images-and-containers",
             "aws-s3"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "docker-compose",
@@ -6550,7 +6706,8 @@ export const catalog: LearnCatalog = {
             "docker-networking",
             "docker-volumes",
             "container-registries"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "container-registries",
@@ -6564,7 +6721,8 @@ export const catalog: LearnCatalog = {
             "ci-cd-fundamentals",
             "secrets-manager",
             "production-release-management"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "ci-cd-fundamentals",
@@ -6578,7 +6736,8 @@ export const catalog: LearnCatalog = {
             "production-release-management",
             "blue-green-deployments",
             "canary-releases"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "github-actions",
@@ -6591,7 +6750,8 @@ export const catalog: LearnCatalog = {
             "container-registries",
             "secrets-manager",
             "production-release-management"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "aws-iam",
@@ -6604,7 +6764,8 @@ export const catalog: LearnCatalog = {
             "aws-lambda",
             "aws-s3",
             "aws-ec2"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "aws-ec2",
@@ -6618,7 +6779,8 @@ export const catalog: LearnCatalog = {
             "aws-iam",
             "cloudwatch",
             "cost-optimization"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "aws-s3",
@@ -6631,7 +6793,8 @@ export const catalog: LearnCatalog = {
             "cost-optimization",
             "aws-lambda",
             "sqs-and-sns"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "aws-rds",
@@ -6645,7 +6808,8 @@ export const catalog: LearnCatalog = {
             "security-groups",
             "postgresql-architecture",
             "cloudwatch"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "aws-vpc-and-subnets",
@@ -6659,7 +6823,8 @@ export const catalog: LearnCatalog = {
             "ip-addresses-and-ports",
             "docker-networking",
             "terraform"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "security-groups",
@@ -6673,7 +6838,8 @@ export const catalog: LearnCatalog = {
             "aws-rds",
             "load-balancers",
             "aws-iam"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "aws-ecs-and-ecr",
@@ -6687,7 +6853,8 @@ export const catalog: LearnCatalog = {
             "aws-vpc-and-subnets",
             "security-groups",
             "cloud-deployment-strategies"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "aws-lambda",
@@ -6701,7 +6868,8 @@ export const catalog: LearnCatalog = {
             "cloudwatch",
             "aws-s3",
             "aws-ecs-and-ecr"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "sqs-and-sns",
@@ -6714,7 +6882,8 @@ export const catalog: LearnCatalog = {
             "cloudwatch",
             "aws-iam",
             "terraform"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "cloudwatch",
@@ -6727,7 +6896,8 @@ export const catalog: LearnCatalog = {
             "aws-lambda",
             "sqs-and-sns",
             "cost-optimization"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "secrets-manager",
@@ -6740,7 +6910,8 @@ export const catalog: LearnCatalog = {
             "aws-rds",
             "aws-lambda",
             "terraform"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "terraform",
@@ -6754,7 +6925,8 @@ export const catalog: LearnCatalog = {
             "aws-iam",
             "ci-cd-fundamentals",
             "github-actions"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "cloud-deployment-strategies",
@@ -6767,7 +6939,8 @@ export const catalog: LearnCatalog = {
             "aws-ecs-and-ecr",
             "load-balancing",
             "infrastructure-monitoring"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "infrastructure-monitoring",
@@ -6780,7 +6953,8 @@ export const catalog: LearnCatalog = {
             "workflow-monitoring",
             "cloud-deployment-strategies",
             "audit-logging"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "cost-optimization",
@@ -6793,7 +6967,8 @@ export const catalog: LearnCatalog = {
             "aws-s3",
             "cloudwatch",
             "terraform"
-          ]
+          ],
+          "file": "phase-6"
         },
         {
           "id": "authentication-vs-authorization",
@@ -6806,7 +6981,8 @@ export const catalog: LearnCatalog = {
             "attribute-based-access-control",
             "api-authentication",
             "owasp-top-10"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "role-based-access-control",
@@ -6819,7 +6995,8 @@ export const catalog: LearnCatalog = {
             "authentication-vs-authorization",
             "least-privilege-permissions",
             "tenant-isolation"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "attribute-based-access-control",
@@ -6832,7 +7009,8 @@ export const catalog: LearnCatalog = {
             "authentication-vs-authorization",
             "tenant-isolation",
             "least-privilege-permissions"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "owasp-top-10",
@@ -6846,7 +7024,8 @@ export const catalog: LearnCatalog = {
             "least-privilege-permissions",
             "cross-site-scripting",
             "csrf"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "sql-injection",
@@ -6859,7 +7038,8 @@ export const catalog: LearnCatalog = {
             "least-privilege-permissions",
             "secure-api-design",
             "threat-modeling"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "cross-site-scripting",
@@ -6872,7 +7052,8 @@ export const catalog: LearnCatalog = {
             "csrf",
             "cors",
             "secure-api-design"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "csrf",
@@ -6886,7 +7067,8 @@ export const catalog: LearnCatalog = {
             "authentication-vs-authorization",
             "secure-api-design",
             "owasp-top-10"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "ssrf",
@@ -6900,7 +7082,8 @@ export const catalog: LearnCatalog = {
             "least-privilege-permissions",
             "threat-modeling",
             "cors"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "cors",
@@ -6913,7 +7096,8 @@ export const catalog: LearnCatalog = {
             "authentication-vs-authorization",
             "secure-api-design",
             "cross-site-scripting"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "secure-api-design",
@@ -6927,7 +7111,8 @@ export const catalog: LearnCatalog = {
             "sql-injection",
             "tenant-isolation",
             "cors"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "password-hashing",
@@ -6940,7 +7125,8 @@ export const catalog: LearnCatalog = {
             "owasp-top-10",
             "secret-rotation",
             "encryption-at-rest"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "encryption-at-rest",
@@ -6954,7 +7140,8 @@ export const catalog: LearnCatalog = {
             "data-privacy",
             "password-hashing",
             "tenant-isolation"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "encryption-in-transit",
@@ -6967,7 +7154,8 @@ export const catalog: LearnCatalog = {
             "encryption-at-rest",
             "secret-rotation",
             "secure-api-design"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "secret-rotation",
@@ -6980,7 +7168,8 @@ export const catalog: LearnCatalog = {
             "credential-management",
             "webhook-signature-verification",
             "encryption-in-transit"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "tenant-isolation",
@@ -6993,7 +7182,8 @@ export const catalog: LearnCatalog = {
             "attribute-based-access-control",
             "authentication-vs-authorization",
             "audit-logging"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "audit-logging",
@@ -7006,7 +7196,8 @@ export const catalog: LearnCatalog = {
             "tenant-isolation",
             "error-monitoring",
             "least-privilege-permissions"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "data-privacy",
@@ -7019,7 +7210,8 @@ export const catalog: LearnCatalog = {
             "call-recording-and-consent",
             "encryption-at-rest",
             "tenant-isolation"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "least-privilege-permissions",
@@ -7032,7 +7224,8 @@ export const catalog: LearnCatalog = {
             "role-based-access-control",
             "secret-rotation",
             "authentication-vs-authorization"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "secure-file-handling",
@@ -7045,7 +7238,8 @@ export const catalog: LearnCatalog = {
             "cross-site-scripting",
             "owasp-top-10",
             "secure-api-design"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "threat-modeling",
@@ -7058,7 +7252,8 @@ export const catalog: LearnCatalog = {
             "architecture-reviews",
             "secure-api-design",
             "tenant-isolation"
-          ]
+          ],
+          "file": "phase-7"
         },
         {
           "id": "what-is-artificial-intelligence",
@@ -7071,7 +7266,8 @@ export const catalog: LearnCatalog = {
             "hallucinations",
             "model-limitations",
             "model-selection"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "machine-learning-vs-deep-learning",
@@ -7084,7 +7280,8 @@ export const catalog: LearnCatalog = {
             "neural-network-fundamentals",
             "model-limitations",
             "model-benchmarks"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "neural-network-fundamentals",
@@ -7097,7 +7294,8 @@ export const catalog: LearnCatalog = {
             "transformer-architecture",
             "model-quantization",
             "llm-inference"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "transformer-architecture",
@@ -7111,7 +7309,8 @@ export const catalog: LearnCatalog = {
             "llm-inference",
             "model-latency-and-throughput",
             "temperature-and-sampling"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "attention-mechanism",
@@ -7124,7 +7323,8 @@ export const catalog: LearnCatalog = {
             "tokens-and-context-windows",
             "embeddings",
             "llm-inference"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "tokenization",
@@ -7137,7 +7337,8 @@ export const catalog: LearnCatalog = {
             "embeddings",
             "token-usage-and-pricing",
             "llm-inference"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "tokens-and-context-windows",
@@ -7151,7 +7352,8 @@ export const catalog: LearnCatalog = {
             "token-usage-and-pricing",
             "attention-mechanism",
             "model-limitations"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "embeddings",
@@ -7164,7 +7366,8 @@ export const catalog: LearnCatalog = {
             "attention-mechanism",
             "tokens-and-context-windows",
             "model-limitations"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "llm-inference",
@@ -7178,7 +7381,8 @@ export const catalog: LearnCatalog = {
             "temperature-and-sampling",
             "model-latency-and-throughput",
             "token-usage-and-pricing"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "temperature-and-sampling",
@@ -7191,7 +7395,8 @@ export const catalog: LearnCatalog = {
             "model-parameters",
             "hallucinations",
             "model-limitations"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "model-parameters",
@@ -7205,7 +7410,8 @@ export const catalog: LearnCatalog = {
             "temperature-and-sampling",
             "model-selection",
             "llm-inference"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "hallucinations",
@@ -7219,7 +7425,8 @@ export const catalog: LearnCatalog = {
             "context-engineering",
             "embeddings",
             "llm-inference"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "model-limitations",
@@ -7233,7 +7440,8 @@ export const catalog: LearnCatalog = {
             "context-engineering",
             "llm-application-testing",
             "prompt-injection"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "open-weight-vs-proprietary-models",
@@ -7247,7 +7455,8 @@ export const catalog: LearnCatalog = {
             "model-quantization",
             "model-fallback",
             "token-usage-and-pricing"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "model-quantization",
@@ -7261,7 +7470,8 @@ export const catalog: LearnCatalog = {
             "open-weight-vs-proprietary-models",
             "model-latency-and-throughput",
             "model-selection"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "context-engineering",
@@ -7275,7 +7485,8 @@ export const catalog: LearnCatalog = {
             "conversation-history",
             "prompt-injection",
             "system-and-developer-instructions"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "model-selection",
@@ -7288,7 +7499,8 @@ export const catalog: LearnCatalog = {
             "token-usage-and-pricing",
             "model-comparison",
             "golden-test-cases"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "model-latency-and-throughput",
@@ -7301,7 +7513,8 @@ export const catalog: LearnCatalog = {
             "latency-measurement",
             "voice-agent-latency",
             "streaming-responses"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "token-usage-and-pricing",
@@ -7314,7 +7527,8 @@ export const catalog: LearnCatalog = {
             "token-consumption-monitoring",
             "tokenization",
             "model-selection"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "model-benchmarks",
@@ -7327,7 +7541,8 @@ export const catalog: LearnCatalog = {
             "model-selection",
             "golden-test-cases",
             "model-comparison"
-          ]
+          ],
+          "file": "phase-8"
         },
         {
           "id": "prompt-engineering",
@@ -7340,7 +7555,8 @@ export const catalog: LearnCatalog = {
             "few-shot-prompting",
             "structured-outputs",
             "prompt-versioning"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "system-and-developer-instructions",
@@ -7353,7 +7569,8 @@ export const catalog: LearnCatalog = {
             "prompt-injection",
             "prompt-versioning",
             "conversation-history"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "few-shot-prompting",
@@ -7366,7 +7583,8 @@ export const catalog: LearnCatalog = {
             "structured-outputs",
             "llm-application-testing",
             "model-response-validation"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "structured-outputs",
@@ -7379,7 +7597,8 @@ export const catalog: LearnCatalog = {
             "function-calling",
             "model-response-validation",
             "llm-error-handling"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "json-schema-enforcement",
@@ -7392,7 +7611,8 @@ export const catalog: LearnCatalog = {
             "function-calling",
             "model-response-validation",
             "llm-error-handling"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "function-calling",
@@ -7406,7 +7626,8 @@ export const catalog: LearnCatalog = {
             "json-schema-enforcement",
             "llm-error-handling",
             "prompt-injection"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "tool-selection",
@@ -7419,7 +7640,8 @@ export const catalog: LearnCatalog = {
             "tool-argument-validation",
             "llm-application-testing",
             "prompt-engineering"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "tool-argument-validation",
@@ -7433,7 +7655,8 @@ export const catalog: LearnCatalog = {
             "prompt-injection",
             "model-response-validation",
             "json-schema-enforcement"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "multi-turn-conversations",
@@ -7446,7 +7669,8 @@ export const catalog: LearnCatalog = {
             "context-window-management",
             "streaming-responses",
             "system-and-developer-instructions"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "conversation-history",
@@ -7459,7 +7683,8 @@ export const catalog: LearnCatalog = {
             "context-window-management",
             "system-and-developer-instructions",
             "prompt-injection"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "context-window-management",
@@ -7472,7 +7697,8 @@ export const catalog: LearnCatalog = {
             "multi-turn-conversations",
             "streaming-responses",
             "llm-error-handling"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "streaming-responses",
@@ -7485,7 +7711,8 @@ export const catalog: LearnCatalog = {
             "multi-turn-conversations",
             "llm-error-handling",
             "structured-outputs"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "provider-abstraction",
@@ -7497,7 +7724,8 @@ export const catalog: LearnCatalog = {
             "model-fallback",
             "llm-error-handling",
             "model-response-validation"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "model-fallback",
@@ -7509,7 +7737,8 @@ export const catalog: LearnCatalog = {
             "provider-abstraction",
             "rate-limit-handling-phase-9",
             "llm-error-handling"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "rate-limit-handling-phase-9",
@@ -7521,7 +7750,8 @@ export const catalog: LearnCatalog = {
             "llm-error-handling",
             "model-fallback",
             "provider-abstraction"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "llm-error-handling",
@@ -7534,7 +7764,8 @@ export const catalog: LearnCatalog = {
             "model-fallback",
             "model-response-validation",
             "provider-abstraction"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "prompt-versioning",
@@ -7547,7 +7778,8 @@ export const catalog: LearnCatalog = {
             "prompt-engineering",
             "model-fallback",
             "structured-outputs"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "prompt-injection",
@@ -7560,7 +7792,8 @@ export const catalog: LearnCatalog = {
             "tool-argument-validation",
             "system-and-developer-instructions",
             "llm-application-testing"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "model-response-validation",
@@ -7574,7 +7807,8 @@ export const catalog: LearnCatalog = {
             "tool-argument-validation",
             "model-fallback",
             "prompt-injection"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "llm-application-testing",
@@ -7587,7 +7821,8 @@ export const catalog: LearnCatalog = {
             "model-response-validation",
             "prompt-injection",
             "few-shot-prompting"
-          ]
+          ],
+          "file": "phase-9"
         },
         {
           "id": "rag-architecture",
@@ -7601,7 +7836,8 @@ export const catalog: LearnCatalog = {
             "vector-databases",
             "retrieval-evaluation",
             "grounded-responses"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "document-ingestion",
@@ -7615,7 +7851,8 @@ export const catalog: LearnCatalog = {
             "knowledge-updates",
             "document-permissions",
             "embedding-generation"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "pdf-and-document-parsing",
@@ -7628,7 +7865,8 @@ export const catalog: LearnCatalog = {
             "document-ingestion",
             "chunking-strategies",
             "rag-architecture"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "text-extraction",
@@ -7641,7 +7879,8 @@ export const catalog: LearnCatalog = {
             "document-ingestion",
             "chunking-strategies",
             "embedding-generation"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "chunking-strategies",
@@ -7655,7 +7894,8 @@ export const catalog: LearnCatalog = {
             "embedding-generation",
             "retrieval-evaluation",
             "rag-architecture"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "embedding-generation",
@@ -7669,7 +7909,8 @@ export const catalog: LearnCatalog = {
             "similarity-search",
             "hybrid-search",
             "rag-architecture"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "vector-databases",
@@ -7683,7 +7924,8 @@ export const catalog: LearnCatalog = {
             "similarity-search",
             "metadata-filtering",
             "hybrid-search"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "pgvector",
@@ -7697,7 +7939,8 @@ export const catalog: LearnCatalog = {
             "metadata-filtering",
             "embedding-generation",
             "hybrid-search"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "similarity-search",
@@ -7710,7 +7953,8 @@ export const catalog: LearnCatalog = {
             "embedding-generation",
             "semantic-search",
             "reranking"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "metadata-filtering",
@@ -7723,7 +7967,8 @@ export const catalog: LearnCatalog = {
             "similarity-search",
             "vector-databases",
             "rag-security"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "hybrid-search",
@@ -7737,7 +7982,8 @@ export const catalog: LearnCatalog = {
             "retrieval-evaluation",
             "metadata-filtering",
             "similarity-search"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "semantic-search",
@@ -7751,7 +7997,8 @@ export const catalog: LearnCatalog = {
             "embedding-generation",
             "retrieval-evaluation",
             "reranking"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "reranking",
@@ -7764,7 +8011,8 @@ export const catalog: LearnCatalog = {
             "semantic-search",
             "similarity-search",
             "retrieval-evaluation"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "retrieval-evaluation",
@@ -7777,7 +8025,8 @@ export const catalog: LearnCatalog = {
             "chunking-strategies",
             "hybrid-search",
             "grounded-responses"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "citation-generation",
@@ -7790,7 +8039,8 @@ export const catalog: LearnCatalog = {
             "rag-architecture",
             "document-permissions",
             "retrieval-evaluation"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "grounded-responses",
@@ -7803,7 +8053,8 @@ export const catalog: LearnCatalog = {
             "retrieval-evaluation",
             "rag-security",
             "rag-architecture"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "knowledge-updates",
@@ -7816,7 +8067,8 @@ export const catalog: LearnCatalog = {
             "embedding-generation",
             "chunking-strategies",
             "vector-databases"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "document-permissions",
@@ -7829,7 +8081,8 @@ export const catalog: LearnCatalog = {
             "rag-security",
             "vector-databases",
             "knowledge-updates"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "rag-security",
@@ -7842,7 +8095,8 @@ export const catalog: LearnCatalog = {
             "grounded-responses",
             "citation-generation",
             "knowledge-updates"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "advanced-retrieval-strategies",
@@ -7855,7 +8109,8 @@ export const catalog: LearnCatalog = {
             "reranking",
             "hybrid-search",
             "chunking-strategies"
-          ]
+          ],
+          "file": "phase-10"
         },
         {
           "id": "what-is-an-ai-agent",
@@ -7867,7 +8122,8 @@ export const catalog: LearnCatalog = {
             "agent-architecture",
             "agent-execution-loop",
             "when-to-use-workflows-instead-of-agents"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-architecture",
@@ -7878,7 +8134,8 @@ export const catalog: LearnCatalog = {
           "relatedTopics": [
             "what-is-an-ai-agent",
             "agent-execution-loop"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-execution-loop",
@@ -7892,7 +8149,8 @@ export const catalog: LearnCatalog = {
             "agent-termination-conditions",
             "agent-failure-recovery",
             "agent-tracing"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "planning-and-reasoning",
@@ -7903,7 +8161,8 @@ export const catalog: LearnCatalog = {
           "relatedTopics": [
             "agent-execution-loop",
             "multi-step-execution"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "tool-calling",
@@ -7917,7 +8176,8 @@ export const catalog: LearnCatalog = {
             "tool-discovery",
             "tool-permissions",
             "mcp-client-and-server"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "tool-registry",
@@ -7929,7 +8189,8 @@ export const catalog: LearnCatalog = {
             "tool-calling",
             "tool-discovery",
             "tool-permissions"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "tool-discovery",
@@ -7940,7 +8201,8 @@ export const catalog: LearnCatalog = {
           "relatedTopics": [
             "tool-registry",
             "mcp-client-and-server"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "tool-permissions",
@@ -7954,7 +8216,8 @@ export const catalog: LearnCatalog = {
             "human-in-the-loop-workflows",
             "agent-guardrails",
             "agent-handoffs"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-state-management",
@@ -7968,7 +8231,8 @@ export const catalog: LearnCatalog = {
             "long-term-memory",
             "human-in-the-loop-workflows",
             "agent-failure-recovery"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "short-term-memory",
@@ -7982,7 +8246,8 @@ export const catalog: LearnCatalog = {
             "agent-state-management",
             "agent-execution-loop",
             "tool-calling"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "long-term-memory",
@@ -7996,7 +8261,8 @@ export const catalog: LearnCatalog = {
             "conversation-management",
             "agent-guardrails",
             "agent-evaluation"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "conversation-management",
@@ -8010,7 +8276,8 @@ export const catalog: LearnCatalog = {
             "agent-state-management",
             "agent-guardrails",
             "human-in-the-loop-workflows"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "multi-step-execution",
@@ -8024,7 +8291,8 @@ export const catalog: LearnCatalog = {
             "agent-failure-recovery",
             "agent-termination-conditions",
             "agent-state-management"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "human-in-the-loop-workflows",
@@ -8037,7 +8305,8 @@ export const catalog: LearnCatalog = {
             "agent-state-management",
             "agent-guardrails",
             "agent-handoffs"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-handoffs",
@@ -8050,7 +8319,8 @@ export const catalog: LearnCatalog = {
             "agent-communication",
             "human-in-the-loop-workflows",
             "agent-termination-conditions"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-guardrails",
@@ -8064,7 +8334,8 @@ export const catalog: LearnCatalog = {
             "human-in-the-loop-workflows",
             "agent-failure-recovery",
             "agent-evaluation"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "multi-agent-architecture",
@@ -8077,7 +8348,8 @@ export const catalog: LearnCatalog = {
             "agent-communication",
             "agent-orchestration-frameworks",
             "when-to-use-workflows-instead-of-agents"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-communication",
@@ -8090,7 +8362,8 @@ export const catalog: LearnCatalog = {
             "multi-agent-architecture",
             "tool-calling",
             "agent-tracing"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-termination-conditions",
@@ -8104,7 +8377,8 @@ export const catalog: LearnCatalog = {
             "human-in-the-loop-workflows",
             "agent-guardrails",
             "multi-step-execution"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-failure-recovery",
@@ -8118,7 +8392,8 @@ export const catalog: LearnCatalog = {
             "agent-tracing",
             "human-in-the-loop-workflows",
             "tool-calling"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "mcp-client-and-server",
@@ -8132,7 +8407,8 @@ export const catalog: LearnCatalog = {
             "tool-permissions",
             "agent-guardrails",
             "tool-registry"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-evaluation",
@@ -8145,7 +8421,8 @@ export const catalog: LearnCatalog = {
             "agent-failure-recovery",
             "agent-guardrails",
             "agent-execution-loop"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-tracing",
@@ -8158,7 +8435,8 @@ export const catalog: LearnCatalog = {
             "agent-execution-loop",
             "agent-guardrails",
             "agent-failure-recovery"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "agent-orchestration-frameworks",
@@ -8172,7 +8450,8 @@ export const catalog: LearnCatalog = {
             "agent-state-management",
             "human-in-the-loop-workflows",
             "agent-tracing"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "when-to-use-workflows-instead-of-agents",
@@ -8186,7 +8465,8 @@ export const catalog: LearnCatalog = {
             "agent-execution-loop",
             "agent-orchestration-frameworks",
             "agent-evaluation"
-          ]
+          ],
+          "file": "phase-11"
         },
         {
           "id": "synchronous-vs-asynchronous-execution",
@@ -8200,7 +8480,8 @@ export const catalog: LearnCatalog = {
             "idempotent-workers",
             "timeouts",
             "dead-letter-queues"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "job-queues",
@@ -8214,7 +8495,8 @@ export const catalog: LearnCatalog = {
             "idempotent-workers",
             "workflow-retries",
             "synchronous-vs-asynchronous-execution"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "worker-architecture",
@@ -8228,7 +8510,8 @@ export const catalog: LearnCatalog = {
             "idempotent-workers",
             "timeouts",
             "dead-letter-queues"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "task-scheduling",
@@ -8242,7 +8525,8 @@ export const catalog: LearnCatalog = {
             "distributed-locking",
             "duplicate-task-prevention",
             "durable-execution"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "durable-execution",
@@ -8256,7 +8540,8 @@ export const catalog: LearnCatalog = {
             "idempotent-workers",
             "workflow-retries",
             "job-queues"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "temporal-fundamentals",
@@ -8269,7 +8554,8 @@ export const catalog: LearnCatalog = {
             "activity-execution",
             "durable-execution",
             "workflow-state-persistence"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "workflow-definitions",
@@ -8283,7 +8569,8 @@ export const catalog: LearnCatalog = {
             "workflow-state-persistence",
             "workflow-retries",
             "saga-pattern"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "activity-execution",
@@ -8296,7 +8583,8 @@ export const catalog: LearnCatalog = {
             "workflow-retries",
             "timeouts",
             "temporal-fundamentals"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "workflow-state-persistence",
@@ -8308,7 +8596,8 @@ export const catalog: LearnCatalog = {
             "temporal-fundamentals",
             "workflow-definitions",
             "durable-execution"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "workflow-retries",
@@ -8322,7 +8611,8 @@ export const catalog: LearnCatalog = {
             "idempotent-workers",
             "dead-letter-queues",
             "timeouts"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "timeouts",
@@ -8336,7 +8626,8 @@ export const catalog: LearnCatalog = {
             "temporal-fundamentals",
             "signals-and-queries",
             "workflow-monitoring"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "signals-and-queries",
@@ -8350,7 +8641,8 @@ export const catalog: LearnCatalog = {
             "workflow-state-persistence",
             "timeouts",
             "cancellation"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "cancellation",
@@ -8364,7 +8656,8 @@ export const catalog: LearnCatalog = {
             "timeouts",
             "signals-and-queries",
             "saga-pattern"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "compensation",
@@ -8377,7 +8670,8 @@ export const catalog: LearnCatalog = {
             "workflow-retries",
             "durable-execution",
             "dead-letter-queues"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "idempotent-workers",
@@ -8391,7 +8685,8 @@ export const catalog: LearnCatalog = {
             "compensation",
             "job-queues",
             "idempotency"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "duplicate-task-prevention",
@@ -8405,7 +8700,8 @@ export const catalog: LearnCatalog = {
             "job-queues",
             "task-scheduling",
             "idempotency"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "distributed-locking",
@@ -8418,7 +8714,8 @@ export const catalog: LearnCatalog = {
             "task-scheduling",
             "idempotent-workers",
             "worker-architecture"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "dead-letter-queues",
@@ -8432,7 +8729,8 @@ export const catalog: LearnCatalog = {
             "workflow-retries",
             "message-queues",
             "recovery-from-system-failures"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "workflow-monitoring",
@@ -8446,7 +8744,8 @@ export const catalog: LearnCatalog = {
             "dead-letter-queues",
             "distributed-tracing",
             "error-monitoring"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "recovery-from-system-failures",
@@ -8460,7 +8759,8 @@ export const catalog: LearnCatalog = {
             "idempotent-workers",
             "dead-letter-queues",
             "disaster-recovery"
-          ]
+          ],
+          "file": "phase-12"
         },
         {
           "id": "unit-testing-ai-systems",
@@ -8473,7 +8773,8 @@ export const catalog: LearnCatalog = {
             "evaluation-datasets",
             "regression-testing",
             "error-monitoring"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "integration-testing-phase-13",
@@ -8486,7 +8787,8 @@ export const catalog: LearnCatalog = {
             "regression-testing",
             "error-monitoring",
             "production-ai-incident-handling"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "evaluation-datasets",
@@ -8500,7 +8802,8 @@ export const catalog: LearnCatalog = {
             "llm-as-a-judge",
             "human-evaluation",
             "prompt-evaluation"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "golden-test-cases",
@@ -8513,7 +8816,8 @@ export const catalog: LearnCatalog = {
             "regression-testing",
             "prompt-evaluation",
             "llm-as-a-judge"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "llm-as-a-judge",
@@ -8526,7 +8830,8 @@ export const catalog: LearnCatalog = {
             "golden-test-cases",
             "hallucination-evaluation",
             "regression-testing"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "human-evaluation",
@@ -8539,7 +8844,8 @@ export const catalog: LearnCatalog = {
             "golden-test-cases",
             "evaluation-datasets",
             "hallucination-evaluation"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "tool-call-accuracy",
@@ -8552,7 +8858,8 @@ export const catalog: LearnCatalog = {
             "unit-testing-ai-systems",
             "regression-testing",
             "production-ai-incident-handling"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "retrieval-quality",
@@ -8565,7 +8872,8 @@ export const catalog: LearnCatalog = {
             "golden-test-cases",
             "hallucination-evaluation",
             "regression-testing"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "hallucination-evaluation",
@@ -8579,7 +8887,8 @@ export const catalog: LearnCatalog = {
             "evaluation-datasets",
             "golden-test-cases",
             "human-evaluation"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "regression-testing",
@@ -8593,7 +8902,8 @@ export const catalog: LearnCatalog = {
             "prompt-evaluation",
             "model-comparison",
             "unit-testing-ai-systems"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "prompt-evaluation",
@@ -8607,7 +8917,8 @@ export const catalog: LearnCatalog = {
             "regression-testing",
             "llm-as-a-judge",
             "model-comparison"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "model-comparison",
@@ -8621,7 +8932,8 @@ export const catalog: LearnCatalog = {
             "regression-testing",
             "cost-tracking",
             "latency-measurement"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "latency-measurement",
@@ -8634,7 +8946,8 @@ export const catalog: LearnCatalog = {
             "cost-tracking",
             "token-consumption-monitoring",
             "model-comparison"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "token-consumption-monitoring",
@@ -8647,7 +8960,8 @@ export const catalog: LearnCatalog = {
             "latency-measurement",
             "model-comparison",
             "error-monitoring"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "cost-tracking",
@@ -8660,7 +8974,8 @@ export const catalog: LearnCatalog = {
             "model-comparison",
             "latency-measurement",
             "error-monitoring"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "distributed-tracing",
@@ -8673,7 +8988,8 @@ export const catalog: LearnCatalog = {
             "latency-measurement",
             "langfuse",
             "error-monitoring"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "opentelemetry",
@@ -8686,7 +9002,8 @@ export const catalog: LearnCatalog = {
             "langfuse",
             "latency-measurement",
             "error-monitoring"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "langfuse",
@@ -8699,7 +9016,8 @@ export const catalog: LearnCatalog = {
             "cost-tracking",
             "regression-testing",
             "error-monitoring"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "error-monitoring",
@@ -8712,7 +9030,8 @@ export const catalog: LearnCatalog = {
             "workflow-monitoring",
             "opentelemetry",
             "langfuse"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "production-ai-incident-handling",
@@ -8725,7 +9044,8 @@ export const catalog: LearnCatalog = {
             "regression-testing",
             "langfuse",
             "workflow-monitoring"
-          ]
+          ],
+          "file": "phase-13"
         },
         {
           "id": "speech-recognition-fundamentals",
@@ -8738,7 +9058,8 @@ export const catalog: LearnCatalog = {
             "audio-formats-and-codecs",
             "voice-activity-detection",
             "voice-agent-testing"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "speech-to-text",
@@ -8752,7 +9073,8 @@ export const catalog: LearnCatalog = {
             "websocket-audio-streaming",
             "voice-agent-latency",
             "conversational-turn-detection"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "text-to-speech",
@@ -8766,7 +9088,8 @@ export const catalog: LearnCatalog = {
             "speech-interruption-handling",
             "audio-formats-and-codecs",
             "telephony-integrations"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "audio-formats-and-codecs",
@@ -8780,7 +9103,8 @@ export const catalog: LearnCatalog = {
             "telephony-integrations",
             "speech-to-text",
             "text-to-speech"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "streaming-audio",
@@ -8794,7 +9118,8 @@ export const catalog: LearnCatalog = {
             "websocket-audio-streaming",
             "voice-agent-latency",
             "webrtc-fundamentals"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "voice-activity-detection",
@@ -8808,7 +9133,8 @@ export const catalog: LearnCatalog = {
             "speech-interruption-handling",
             "voice-agent-latency",
             "speech-to-text"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "speaker-detection",
@@ -8822,7 +9148,8 @@ export const catalog: LearnCatalog = {
             "call-recording-and-consent",
             "telephony-integrations",
             "voice-agent-testing"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "webrtc-fundamentals",
@@ -8836,7 +9163,8 @@ export const catalog: LearnCatalog = {
             "audio-formats-and-codecs",
             "telephony-integrations",
             "call-failure-recovery"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "websocket-audio-streaming",
@@ -8849,7 +9177,8 @@ export const catalog: LearnCatalog = {
             "webrtc-fundamentals",
             "telephony-integrations",
             "audio-formats-and-codecs"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "speech-interruption-handling",
@@ -8862,7 +9191,8 @@ export const catalog: LearnCatalog = {
             "conversational-turn-detection",
             "text-to-speech",
             "websocket-audio-streaming"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "conversational-turn-detection",
@@ -8875,7 +9205,8 @@ export const catalog: LearnCatalog = {
             "speech-interruption-handling",
             "speech-to-text",
             "voice-agent-latency"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "voice-agent-latency",
@@ -8889,7 +9220,8 @@ export const catalog: LearnCatalog = {
             "voice-observability",
             "conversational-turn-detection",
             "speech-interruption-handling"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "streaming-llm-responses",
@@ -8903,7 +9235,8 @@ export const catalog: LearnCatalog = {
             "text-to-speech",
             "streaming-audio",
             "conversational-turn-detection"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "telephony-integrations",
@@ -8917,7 +9250,8 @@ export const catalog: LearnCatalog = {
             "webrtc-fundamentals",
             "call-state-management",
             "call-failure-recovery"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "call-state-management",
@@ -8931,7 +9265,8 @@ export const catalog: LearnCatalog = {
             "human-escalation",
             "websocket-audio-streaming",
             "voice-observability"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "call-recording-and-consent",
@@ -8944,7 +9279,8 @@ export const catalog: LearnCatalog = {
             "call-state-management",
             "human-escalation",
             "voice-observability"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "voice-agent-testing",
@@ -8957,7 +9293,8 @@ export const catalog: LearnCatalog = {
             "call-failure-recovery",
             "speech-to-text",
             "voice-agent-latency"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "human-escalation",
@@ -8970,7 +9307,8 @@ export const catalog: LearnCatalog = {
             "call-failure-recovery",
             "telephony-integrations",
             "voice-observability"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "call-failure-recovery",
@@ -8983,7 +9321,8 @@ export const catalog: LearnCatalog = {
             "call-state-management",
             "voice-observability",
             "voice-agent-testing"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "voice-observability",
@@ -8996,7 +9335,8 @@ export const catalog: LearnCatalog = {
             "voice-agent-testing",
             "call-failure-recovery",
             "call-recording-and-consent"
-          ]
+          ],
+          "file": "phase-14"
         },
         {
           "id": "understanding-customer-businesses",
@@ -9009,7 +9349,8 @@ export const catalog: LearnCatalog = {
             "identifying-business-pain-points",
             "requirement-gathering",
             "measuring-business-outcomes"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "customer-discovery",
@@ -9022,7 +9363,8 @@ export const catalog: LearnCatalog = {
             "asking-technical-discovery-questions",
             "identifying-business-pain-points",
             "requirement-gathering"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "asking-technical-discovery-questions",
@@ -9035,7 +9377,8 @@ export const catalog: LearnCatalog = {
             "existing-system-analysis",
             "identifying-constraints",
             "requirement-gathering"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "identifying-business-pain-points",
@@ -9048,7 +9391,8 @@ export const catalog: LearnCatalog = {
             "process-mapping",
             "requirement-gathering",
             "estimation-and-prioritization"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "process-mapping",
@@ -9061,7 +9405,8 @@ export const catalog: LearnCatalog = {
             "existing-system-analysis",
             "requirement-gathering",
             "functional-requirements"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "existing-system-analysis",
@@ -9074,7 +9419,8 @@ export const catalog: LearnCatalog = {
             "solution-feasibility",
             "identifying-constraints",
             "requirement-gathering"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "requirement-gathering",
@@ -9088,7 +9434,8 @@ export const catalog: LearnCatalog = {
             "non-functional-requirements",
             "scope-definition",
             "requirement-changes"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "functional-requirements",
@@ -9101,7 +9448,8 @@ export const catalog: LearnCatalog = {
             "requirement-gathering",
             "scope-definition",
             "requirement-changes"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "non-functional-requirements",
@@ -9114,7 +9462,8 @@ export const catalog: LearnCatalog = {
             "identifying-constraints",
             "technical-trade-off-analysis",
             "solution-feasibility"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "scope-definition",
@@ -9127,7 +9476,8 @@ export const catalog: LearnCatalog = {
             "requirement-changes",
             "estimation-and-prioritization",
             "functional-requirements"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "identifying-constraints",
@@ -9140,7 +9490,8 @@ export const catalog: LearnCatalog = {
             "architecture-proposals",
             "non-functional-requirements",
             "scope-definition"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "solution-feasibility",
@@ -9153,7 +9504,8 @@ export const catalog: LearnCatalog = {
             "proof-of-concept-development",
             "architecture-proposals",
             "estimation-and-prioritization"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "architecture-proposals",
@@ -9167,7 +9519,8 @@ export const catalog: LearnCatalog = {
             "non-functional-requirements",
             "stakeholder-communication",
             "production-handover"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "technical-trade-off-analysis",
@@ -9181,7 +9534,8 @@ export const catalog: LearnCatalog = {
             "solution-feasibility",
             "estimation-and-prioritization",
             "non-functional-requirements"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "estimation-and-prioritization",
@@ -9195,7 +9549,8 @@ export const catalog: LearnCatalog = {
             "proof-of-concept-development",
             "requirement-changes",
             "stakeholder-communication"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "proof-of-concept-development",
@@ -9208,7 +9563,8 @@ export const catalog: LearnCatalog = {
             "solution-feasibility",
             "technical-demonstrations",
             "stakeholder-communication"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "technical-demonstrations",
@@ -9221,7 +9577,8 @@ export const catalog: LearnCatalog = {
             "stakeholder-communication",
             "customer-feedback",
             "requirement-changes"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "stakeholder-communication",
@@ -9234,7 +9591,8 @@ export const catalog: LearnCatalog = {
             "requirement-changes",
             "customer-feedback",
             "technical-documentation"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "requirement-changes",
@@ -9247,7 +9605,8 @@ export const catalog: LearnCatalog = {
             "estimation-and-prioritization",
             "stakeholder-communication",
             "customer-feedback"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "customer-feedback",
@@ -9260,7 +9619,8 @@ export const catalog: LearnCatalog = {
             "requirement-changes",
             "stakeholder-communication",
             "measuring-business-outcomes"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "technical-documentation",
@@ -9273,7 +9633,8 @@ export const catalog: LearnCatalog = {
             "production-handover",
             "architecture-proposals",
             "requirement-changes"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "knowledge-transfer",
@@ -9286,7 +9647,8 @@ export const catalog: LearnCatalog = {
             "production-handover",
             "stakeholder-communication",
             "customer-feedback"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "production-handover",
@@ -9299,7 +9661,8 @@ export const catalog: LearnCatalog = {
             "technical-documentation",
             "runbooks",
             "customer-incident-communication"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "measuring-business-outcomes",
@@ -9312,7 +9675,8 @@ export const catalog: LearnCatalog = {
             "customer-feedback",
             "stakeholder-communication",
             "customer-discovery"
-          ]
+          ],
+          "file": "phase-15"
         },
         {
           "id": "browser-rendering-lifecycle",
@@ -9325,7 +9689,8 @@ export const catalog: LearnCatalog = {
             "frontend-performance",
             "accessibility",
             "responsive-design"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "dom-and-event-loop",
@@ -9338,7 +9703,8 @@ export const catalog: LearnCatalog = {
             "frontend-performance",
             "real-time-ui-updates",
             "websocket-clients"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "react-advanced-concepts",
@@ -9352,7 +9718,8 @@ export const catalog: LearnCatalog = {
             "frontend-performance",
             "frontend-testing",
             "form-architecture"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "angular-advanced-concepts",
@@ -9366,7 +9733,8 @@ export const catalog: LearnCatalog = {
             "frontend-testing",
             "real-time-ui-updates",
             "react-advanced-concepts"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "state-management",
@@ -9380,7 +9748,8 @@ export const catalog: LearnCatalog = {
             "api-integration-patterns",
             "form-architecture",
             "frontend-testing"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "api-integration-patterns",
@@ -9394,7 +9763,8 @@ export const catalog: LearnCatalog = {
             "real-time-ui-updates",
             "error-boundaries",
             "frontend-testing"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "authentication-flows",
@@ -9408,7 +9778,8 @@ export const catalog: LearnCatalog = {
             "real-time-ui-updates",
             "websocket-clients",
             "error-boundaries"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "real-time-ui-updates",
@@ -9422,7 +9793,8 @@ export const catalog: LearnCatalog = {
             "state-management",
             "authentication-flows",
             "frontend-performance"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "websocket-clients",
@@ -9435,7 +9807,8 @@ export const catalog: LearnCatalog = {
             "api-integration-patterns",
             "browser-rendering-lifecycle",
             "error-boundaries"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "frontend-performance",
@@ -9448,7 +9821,8 @@ export const catalog: LearnCatalog = {
             "dom-and-event-loop",
             "react-advanced-concepts",
             "responsive-design"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "accessibility",
@@ -9461,7 +9835,8 @@ export const catalog: LearnCatalog = {
             "design-systems",
             "frontend-testing",
             "responsive-design"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "error-boundaries",
@@ -9474,7 +9849,8 @@ export const catalog: LearnCatalog = {
             "frontend-testing",
             "state-management",
             "websocket-clients"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "form-architecture",
@@ -9487,7 +9863,8 @@ export const catalog: LearnCatalog = {
             "api-integration-patterns",
             "error-boundaries",
             "frontend-testing"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "data-visualization",
@@ -9500,7 +9877,8 @@ export const catalog: LearnCatalog = {
             "frontend-performance",
             "responsive-design",
             "admin-and-configuration-dashboards"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "responsive-design",
@@ -9513,7 +9891,8 @@ export const catalog: LearnCatalog = {
             "accessibility",
             "frontend-performance",
             "design-systems"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "frontend-testing",
@@ -9526,7 +9905,8 @@ export const catalog: LearnCatalog = {
             "accessibility",
             "api-integration-patterns",
             "responsive-design"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "design-systems",
@@ -9539,7 +9919,8 @@ export const catalog: LearnCatalog = {
             "responsive-design",
             "frontend-testing",
             "developer-experience"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "admin-and-configuration-dashboards",
@@ -9552,7 +9933,8 @@ export const catalog: LearnCatalog = {
             "form-architecture",
             "data-visualization",
             "design-systems"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "developer-experience",
@@ -9565,7 +9947,8 @@ export const catalog: LearnCatalog = {
             "design-systems",
             "frontend-performance",
             "api-integration-patterns"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "user-experience-for-ai-applications",
@@ -9578,7 +9961,8 @@ export const catalog: LearnCatalog = {
             "websocket-clients",
             "error-boundaries",
             "accessibility"
-          ]
+          ],
+          "file": "phase-16"
         },
         {
           "id": "production-release-management",
@@ -9592,7 +9976,8 @@ export const catalog: LearnCatalog = {
             "blue-green-deployments",
             "incident-response",
             "runbooks"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "backward-compatibility",
@@ -9605,7 +9990,8 @@ export const catalog: LearnCatalog = {
             "zero-downtime-deployments",
             "production-release-management",
             "long-term-maintenance"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "zero-downtime-deployments",
@@ -9619,7 +10005,8 @@ export const catalog: LearnCatalog = {
             "backward-compatibility",
             "database-migration-safety",
             "production-release-management"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "database-migration-safety",
@@ -9633,7 +10020,8 @@ export const catalog: LearnCatalog = {
             "backup-verification",
             "production-release-management",
             "disaster-recovery"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "blue-green-deployments",
@@ -9647,7 +10035,8 @@ export const catalog: LearnCatalog = {
             "database-migration-safety",
             "production-release-management",
             "backward-compatibility"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "canary-releases",
@@ -9661,7 +10050,8 @@ export const catalog: LearnCatalog = {
             "zero-downtime-deployments",
             "slos-and-slis",
             "incident-response"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "incident-response",
@@ -9675,7 +10065,8 @@ export const catalog: LearnCatalog = {
             "on-call-fundamentals",
             "runbooks",
             "production-debugging"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "root-cause-analysis",
@@ -9689,7 +10080,8 @@ export const catalog: LearnCatalog = {
             "runbooks",
             "slos-and-slis",
             "customer-incident-communication"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "slos-and-slis",
@@ -9703,7 +10095,8 @@ export const catalog: LearnCatalog = {
             "canary-releases",
             "disaster-recovery",
             "root-cause-analysis"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "availability-and-reliability",
@@ -9717,7 +10110,8 @@ export const catalog: LearnCatalog = {
             "disaster-recovery",
             "zero-downtime-deployments",
             "production-debugging"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "disaster-recovery",
@@ -9731,7 +10125,8 @@ export const catalog: LearnCatalog = {
             "runbooks",
             "incident-response",
             "slos-and-slis"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "backup-verification",
@@ -9745,7 +10140,8 @@ export const catalog: LearnCatalog = {
             "production-handover",
             "availability-and-reliability",
             "long-term-maintenance"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "performance-optimization",
@@ -9759,7 +10155,8 @@ export const catalog: LearnCatalog = {
             "slos-and-slis",
             "non-functional-requirements",
             "cloud-cost-management"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "resource-utilization",
@@ -9772,7 +10169,8 @@ export const catalog: LearnCatalog = {
             "cloud-cost-management",
             "slos-and-slis",
             "production-debugging"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "cloud-cost-management",
@@ -9785,7 +10183,8 @@ export const catalog: LearnCatalog = {
             "performance-optimization",
             "availability-and-reliability",
             "long-term-maintenance"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "production-debugging",
@@ -9798,7 +10197,8 @@ export const catalog: LearnCatalog = {
             "root-cause-analysis",
             "runbooks",
             "resource-utilization"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "runbooks",
@@ -9812,7 +10212,8 @@ export const catalog: LearnCatalog = {
             "customer-incident-communication",
             "production-debugging",
             "long-term-maintenance"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "on-call-fundamentals",
@@ -9826,7 +10227,8 @@ export const catalog: LearnCatalog = {
             "slos-and-slis",
             "customer-incident-communication",
             "production-debugging"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "customer-incident-communication",
@@ -9840,7 +10242,8 @@ export const catalog: LearnCatalog = {
             "runbooks",
             "on-call-fundamentals",
             "slos-and-slis"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "long-term-maintenance",
@@ -9853,7 +10256,8 @@ export const catalog: LearnCatalog = {
             "on-call-fundamentals",
             "incident-response",
             "customer-incident-communication"
-          ]
+          ],
+          "file": "phase-17"
         },
         {
           "id": "writing-technical-design-documents",
@@ -9866,7 +10270,8 @@ export const catalog: LearnCatalog = {
             "technical-decision-making",
             "communicating-trade-offs",
             "risk-assessment"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "architecture-reviews",
@@ -9879,7 +10284,8 @@ export const catalog: LearnCatalog = {
             "risk-assessment",
             "technical-decision-making",
             "code-reviews"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "code-reviews",
@@ -9892,7 +10298,8 @@ export const catalog: LearnCatalog = {
             "technical-mentoring",
             "managing-technical-debt",
             "owning-outcomes-rather-than-tasks"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "technical-decision-making",
@@ -9906,7 +10313,8 @@ export const catalog: LearnCatalog = {
             "knowing-when-not-to-use-ai",
             "managing-technical-debt",
             "risk-assessment"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "communicating-trade-offs",
@@ -9919,7 +10327,8 @@ export const catalog: LearnCatalog = {
             "writing-technical-design-documents",
             "risk-assessment",
             "managing-competing-priorities"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "managing-technical-debt",
@@ -9932,7 +10341,8 @@ export const catalog: LearnCatalog = {
             "code-reviews",
             "risk-assessment",
             "managing-competing-priorities"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "breaking-down-ambiguous-problems",
@@ -9945,7 +10355,8 @@ export const catalog: LearnCatalog = {
             "risk-assessment",
             "communicating-trade-offs",
             "managing-competing-priorities"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "project-planning",
@@ -9958,7 +10369,8 @@ export const catalog: LearnCatalog = {
             "risk-assessment",
             "managing-competing-priorities",
             "communicating-trade-offs"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "risk-assessment",
@@ -9971,7 +10383,8 @@ export const catalog: LearnCatalog = {
             "technical-decision-making",
             "balancing-delivery-speed-and-reliability",
             "managing-technical-debt"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "technical-mentoring",
@@ -9984,7 +10397,8 @@ export const catalog: LearnCatalog = {
             "explaining-complex-systems-simply",
             "owning-outcomes-rather-than-tasks",
             "cross-functional-collaboration"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "cross-functional-collaboration",
@@ -9998,7 +10412,8 @@ export const catalog: LearnCatalog = {
             "managing-competing-priorities",
             "technical-decision-making",
             "explaining-complex-systems-simply"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "managing-competing-priorities",
@@ -10012,7 +10427,8 @@ export const catalog: LearnCatalog = {
             "communicating-trade-offs",
             "balancing-delivery-speed-and-reliability",
             "owning-outcomes-rather-than-tasks"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "explaining-complex-systems-simply",
@@ -10024,7 +10440,8 @@ export const catalog: LearnCatalog = {
             "communicating-trade-offs",
             "technical-mentoring",
             "cross-functional-collaboration"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "building-reusable-solutions",
@@ -10036,7 +10453,8 @@ export const catalog: LearnCatalog = {
             "technical-decision-making",
             "managing-technical-debt",
             "writing-technical-design-documents"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "knowing-when-not-to-use-ai",
@@ -10049,7 +10467,8 @@ export const catalog: LearnCatalog = {
             "knowing-when-not-to-use-microservices",
             "communicating-trade-offs",
             "risk-assessment"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "knowing-when-not-to-use-microservices",
@@ -10062,7 +10481,8 @@ export const catalog: LearnCatalog = {
             "knowing-when-not-to-use-ai",
             "architecture-reviews",
             "managing-technical-debt"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "balancing-delivery-speed-and-reliability",
@@ -10075,7 +10495,8 @@ export const catalog: LearnCatalog = {
             "technical-decision-making",
             "communicating-trade-offs",
             "managing-technical-debt"
-          ]
+          ],
+          "file": "phase-18"
         },
         {
           "id": "owning-outcomes-rather-than-tasks",
@@ -10088,7 +10509,8 @@ export const catalog: LearnCatalog = {
             "cross-functional-collaboration",
             "managing-competing-priorities",
             "communicating-trade-offs"
-          ]
+          ],
+          "file": "phase-18"
         }
       ]
     }

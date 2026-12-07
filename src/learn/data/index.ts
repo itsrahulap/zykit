@@ -2,7 +2,7 @@
 // generated catalog; full lessons, problems and case studies are loaded on demand so each
 // one is its own chunk. Never import ../content/index.ts from the app: it pulls in every subject.
 
-import type { Subject, SubjectId } from '../types/content';
+import type { Subject, SubjectId, Topic } from '../types/content';
 import type { Problem } from '../types/problem';
 import type { CaseStudy } from '../types/caseStudy';
 import { problemCategories } from '../content/problems/categories';
@@ -88,7 +88,16 @@ export async function loadSubject(subjectId: string): Promise<Subject | undefine
   return load ? load() : undefined;
 }
 
+const sectionModules = import.meta.glob<Record<string, unknown>>(['../content/forward-deployed-engineer/*.ts', '!**/index.ts']);
+
 export async function loadTopic(subjectId: string, topicId: string) {
+  const meta = getTopicMeta(subjectId, topicId);
+  const loadSection = meta?.file && sectionModules[`../content/${subjectId}/${meta.file}.ts`];
+  if (meta && loadSection) {
+    const topics = Object.values(await loadSection()).find(Array.isArray) as Topic[] | undefined;
+    const topic = topics?.find((t) => t.id === topicId);
+    return topic && { ...topic, level: meta.level };
+  }
   return (await loadSubject(subjectId))?.topics.find((t) => t.id === topicId);
 }
 

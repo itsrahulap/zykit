@@ -9,6 +9,7 @@ export interface TopicMeta {
   description: string;
   prerequisites: string[];
   relatedTopics: string[];
+  file?: string;
 }
 
 export interface SubjectMeta {

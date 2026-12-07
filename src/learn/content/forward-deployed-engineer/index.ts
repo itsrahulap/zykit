@@ -24,33 +24,39 @@ import { phase18Topics } from "./phase-18";
 
 const withLevel = (topics: Topic[], level: TopicLevel): Topic[] => topics.map((topic) => ({ ...topic, level }));
 
+const sections: { file: string; level: TopicLevel; topics: Topic[] }[] = [
+  { file: "cs-fundamentals", level: "beginner", topics: csFundamentalsTopics },
+  { file: "networking", level: "beginner", topics: networkingTopics },
+  { file: "python", level: "beginner", topics: pythonTopics },
+  { file: "typescript", level: "beginner", topics: typescriptTopics },
+  { file: "dsa", level: "beginner", topics: dsaTopics },
+  { file: "phase-2", level: "intermediate", topics: phase2Topics },
+  { file: "phase-3", level: "intermediate", topics: phase3Topics },
+  { file: "phase-4", level: "intermediate", topics: phase4Topics },
+  { file: "phase-5", level: "intermediate", topics: phase5Topics },
+  { file: "phase-6", level: "intermediate", topics: phase6Topics },
+  { file: "phase-7", level: "intermediate", topics: phase7Topics },
+  { file: "phase-8", level: "advanced", topics: phase8Topics },
+  { file: "phase-9", level: "advanced", topics: phase9Topics },
+  { file: "phase-10", level: "advanced", topics: phase10Topics },
+  { file: "phase-11", level: "advanced", topics: phase11Topics },
+  { file: "phase-12", level: "advanced", topics: phase12Topics },
+  { file: "phase-13", level: "advanced", topics: phase13Topics },
+  { file: "phase-14", level: "advanced", topics: phase14Topics },
+  { file: "phase-15", level: "advanced", topics: phase15Topics },
+  { file: "phase-16", level: "advanced", topics: phase16Topics },
+  { file: "phase-17", level: "advanced", topics: phase17Topics },
+  { file: "phase-18", level: "advanced", topics: phase18Topics },
+];
+
+export const forwardDeployedEngineerTopicFiles: Record<string, string> = Object.fromEntries(
+  sections.flatMap((section) => section.topics.map((topic) => [topic.id, section.file])),
+);
+
 export const forwardDeployedEngineerSubject: Subject = {
   id: "forward-deployed-engineer",
   title: "Forward Deployed Engineer",
   description:
     "The complete path to becoming a forward deployed engineer, from computer science and networking basics to backend, integrations, cloud, security, AI agents and technical leadership. Every topic is theory plus a small exercise.",
-  topics: [
-  ...withLevel(csFundamentalsTopics, "beginner"),
-  ...withLevel(networkingTopics, "beginner"),
-  ...withLevel(pythonTopics, "beginner"),
-  ...withLevel(typescriptTopics, "beginner"),
-  ...withLevel(dsaTopics, "beginner"),
-  ...withLevel(phase2Topics, "intermediate"),
-  ...withLevel(phase3Topics, "intermediate"),
-  ...withLevel(phase4Topics, "intermediate"),
-  ...withLevel(phase5Topics, "intermediate"),
-  ...withLevel(phase6Topics, "intermediate"),
-  ...withLevel(phase7Topics, "intermediate"),
-  ...withLevel(phase8Topics, "advanced"),
-  ...withLevel(phase9Topics, "advanced"),
-  ...withLevel(phase10Topics, "advanced"),
-  ...withLevel(phase11Topics, "advanced"),
-  ...withLevel(phase12Topics, "advanced"),
-  ...withLevel(phase13Topics, "advanced"),
-  ...withLevel(phase14Topics, "advanced"),
-  ...withLevel(phase15Topics, "advanced"),
-  ...withLevel(phase16Topics, "advanced"),
-  ...withLevel(phase17Topics, "advanced"),
-  ...withLevel(phase18Topics, "advanced"),
-  ],
+  topics: sections.flatMap((section) => withLevel(section.topics, section.level)),
 };
