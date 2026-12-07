@@ -10,24 +10,24 @@ export const softwareArchitectureBeginnerTopics: Topic[] = [
     explanation: `
 Before anyone builds a house, someone decides the big things: how many
 floors, where the plumbing runs, which walls hold up the roof. Get those
-wrong and no paint can fix it. You'd have to tear out walls.
+wrong and no paint can fix it; you'd tear out walls.
 
 Software has the same two levels. Writing a function or naming a
-variable is like picking the paint. The bigger decisions come first:
+variable is picking the paint. The bigger decisions come first:
 
 - How is the codebase split into folders and modules?
 - Which parts may talk to which?
 - Where does data enter the system, and where is it stored?
 - How do we add a feature next year without rewriting everything?
 
-Those structural decisions, which are expensive to change and shape
-everything built on top, are **software architecture**. It's not a tool
-or a diagram. It's the set of choices that let a system be built,
-understood, changed, and grown.
+Those structural decisions, expensive to change and shaping everything
+built on top, are **software architecture**. Not a tool or a diagram:
+the set of choices that let a system be built, understood, changed and
+grown.
 
 A simple test: a coding decision is easy to undo (rename a variable,
 refactor one function). An architectural decision is expensive to undo
-(split one codebase into many services, or change how every feature is
+(split one codebase into many services, change how every feature is
 laid out).
   `.trim(),
     analogy:
@@ -69,12 +69,12 @@ function formatPrice(cents) {
 // saveOrder.js
 // sendConfirmationEmail.js`,
         explanation:
-          "Both structures can deliver the same feature. Choosing between them is architectural: it doesn't change what the app does, only how easy it is to change, test, and understand.",
+          "Both deliver the same feature. Choosing between them is architectural: it doesn't change what the app does, only how easy it is to change, test and understand.",
       },
     ],
     howItWorks: `
-Architecture isn't something you produce once. It's a set of ongoing
-decisions and constraints:
+Architecture isn't produced once. It's a set of ongoing decisions and
+constraints:
 
 - **Boundaries**: which parts of the code may know about which others.
 - **Structure**: how the codebase is split into folders, modules, or
@@ -84,28 +84,28 @@ decisions and constraints:
 - **Consistency**: shared conventions that let any engineer guess where
   logic lives before opening the folder.
 
-You can't see these in any single function, only in the codebase as a
+None of these show in a single function, only in the codebase as a
 whole. That's why architecture is a separate skill from writing code.
   `.trim(),
     whyItExists: `
 Without structural decisions, a codebase grows into whatever shape is
-fastest in the moment, which is rarely easy to work with a year later.
+fastest in the moment, rarely easy to work with a year later.
 
-The real cost of a codebase isn't "does it work today" but "how much
-does every future change cost." Good early decisions keep that cost
-low. Bad ones, or none, compound until every small feature means
-understanding (and risking) everything else.
+The real cost of a codebase isn't "does it work today" but "what does
+every future change cost." Good early decisions keep that low. Bad
+ones, or none, compound until every small feature means understanding
+(and risking) everything else.
   `.trim(),
     whenToUse: `
-All software has *some* architecture, even if nobody chose it. A
-200-line script still has an implicit structure. So the question is
-whether to make those decisions on purpose.
+All software has *some* architecture, even a 200-line script with an
+implicit structure nobody chose. The question is whether to make those
+decisions on purpose.
 
-Do it deliberately once a codebase will have more than one contributor,
-live longer than a few weeks, or grow too big to hold in your head.
+Do so once a codebase will have more than one contributor, live longer
+than a few weeks, or grow too big to hold in your head.
   `.trim(),
     whenNotToUse: `
-For a one-off script or a throwaway weekend prototype, designing layers
+For a one-off script or throwaway weekend prototype, designing layers
 and boundaries is wasted effort. Quick and messy is fine, even correct,
 when the code is disposable. The skill is knowing which case you're in.
   `.trim(),
@@ -123,7 +123,7 @@ when the code is disposable. The skill is knowing which case you're in.
       {
         difficulty: "Medium",
         prompt:
-          "Take a small script you've written (or imagine one that reads a CSV, transforms it, and writes a report). List three structural decisions you made, even ones you didn't notice at the time.",
+          "Take a small script you've written (or imagine one that reads a CSV, transforms it and writes a report). List three structural decisions you made, even ones you didn't notice at the time.",
       },
       {
         difficulty: "Hard",
@@ -138,64 +138,9 @@ when the code is disposable. The skill is knowing which case you're in.
           "It's the set of big, structural decisions about how a codebase is organized and how its parts interact. They're expensive to change later, unlike everyday coding decisions, which are cheap to change.",
       },
       {
-        question: "Does every piece of software have an architecture, even a small script?",
-        answer:
-          "Yes. Even an unstructured script has an implicit structure (e.g., everything in one file, in one order). Architecture as a discipline means making those decisions on purpose, not by accident.",
-      },
-      {
-        question: "How is an architectural decision different from an everyday coding decision?",
-        answer:
-          "An architectural decision is expensive and risky to reverse once other code depends on it (e.g., how modules may talk to each other). A coding decision, like a variable name or one function's implementation, is cheap and low-risk to change.",
-      },
-      {
-        question: "What actually makes an architectural decision 'expensive' to reverse, mechanically?",
-        answer:
-          "How much depends on it. Nothing but its own function depends on a variable name. Every later feature depends on a rule like 'all database access goes through one layer', so undoing it means finding and rewriting every place that assumed it.",
-      },
-      {
         question: "Is software architecture the same thing as choosing a framework or technology stack?",
         answer:
           "No. Picking React or Postgres is a technology choice, often reversible with effort. Architecture is how you organize logic *around* that technology: the boundaries, layers, and data flow. A bad architecture on a great framework is still bad.",
-      },
-      {
-        question: "What's a practical heuristic for telling whether a decision you're about to make is architectural?",
-        answer:
-          "Ask how much would need to change if you reversed it next month. 'Just this function' means a coding decision. 'Every feature that touched this area since' means it's architectural.",
-      },
-      {
-        question: "Is architecture something you decide once at the start of a project and then move on from?",
-        answer:
-          "No. It's an ongoing set of decisions that every pull request reinforces or erodes. A codebase's architecture in year two is the sum of every structural choice along the way, not just the day-one whiteboard.",
-      },
-      {
-        question: "What goes wrong when a team treats architecture as something only senior engineers do?",
-        answer:
-          "Everyone still makes structural decisions daily, like where to put a new module or whether to call another layer directly. If only seniors are expected to think about it, those decisions get made without discipline, and the architecture erodes one convenient shortcut at a time.",
-      },
-      {
-        question: "Can you give an example of over-architecting, and explain why it's a real cost even if the code works?",
-        answer:
-          "Building a plugin system with several abstraction layers for a script that only ever runs one fixed way. It works, but every reader must trace through interfaces and indirection for flexibility the project will never use. That's an ongoing comprehension cost for a benefit that never arrives.",
-      },
-      {
-        question: "Can you give an example of under-architecting, and what symptom would show up in the codebase?",
-        answer:
-          "A growing app where every screen's component queries the database directly. The symptom: one schema change means touching dozens of unrelated UI files, and nobody can predict what a change will break, because no boundary contains the effect.",
-      },
-      {
-        question: "How would you decide whether a two-week prototype needs deliberate architecture?",
-        answer:
-          "Ask whether it will be thrown away or become the real product. If it's truly disposable, layers and boundaries are wasted effort. If it may live on (prototypes often do), make at least the cheapest structural decisions, like keeping concerns separated, from the start.",
-      },
-      {
-        question: "Two teams build the exact same feature with different internal structures. Are both making architectural decisions?",
-        answer:
-          "Yes. Architecture isn't about what the software does (both shipped identical behavior) but how the code is organized to produce it. That structural choice is the architecture, even if users never see it.",
-      },
-      {
-        question: "What's the relationship between architecture and the total cost of a system over its lifetime?",
-        answer:
-          "Architecture sets the cost of every future change, not just the first build. A system built fast with no structure may look cheaper on day one. But if every later feature means understanding and risking the whole codebase, it costs far more over the years than one with deliberate boundaries.",
       },
       {
         question: "Why do boundaries — who's allowed to call whom — matter more than which specific technologies are used?",
@@ -203,24 +148,9 @@ when the code is disposable. The skill is knowing which case you're in.
           "Boundaries control blast radius: how far a change's effect can spread. You can usually swap technologies behind a boundary without touching the rest. Without boundaries, no technology choice will contain a bad change.",
       },
       {
-        question: "How does architecture show up differently in a 200-line script versus a codebase worked on by 50 engineers?",
+        question: "What's the relationship between architecture and the total cost of a system over its lifetime?",
         answer:
-          "In a 200-line script, the architecture may just be the order statements run in. That's implicit and low-stakes, since one person holds it all in their head. With 50 engineers, nobody can hold the whole system, so explicit boundaries and conventions are the only way people can predict where logic lives and change it safely.",
-      },
-      {
-        question: "What's a red flag in a pull request that suggests an architectural decision is being made informally?",
-        answer:
-          "A change that quietly adds a new way for one part to reach into another, like a UI component importing a database client 'just this once'. It looks like a small local fix, but it sets a precedent other changes will copy.",
-      },
-      {
-        question: "If you joined a new team, how would you go about learning the architecture of an existing codebase?",
-        answer:
-          "Look for the real boundaries, not a diagram: which modules are only imported in one direction, where business rules actually live versus where they should, and what a typical feature touches. Reading a few real pull requests often shows the lived architecture faster than any document.",
-      },
-      {
-        question: "Why might a technically correct implementation still represent bad architecture?",
-        answer:
-          "'Correct' only measures whether today's output matches the requirement. Architecture is judged by how well the system absorbs the *next* change. A correct feature built by copy-pasting business logic into five files is bad architecture, because the next change to that logic must be made five times.",
+          "Architecture sets the cost of every future change, not just the first build. A system built fast with no structure looks cheaper on day one, but if every later feature means understanding and risking the whole codebase, it costs far more over the years than one with deliberate boundaries.",
       },
     ],
     relatedTopics: ["separation-of-concerns", "coupling-and-cohesion", "layered-architecture"],
@@ -235,25 +165,25 @@ when the code is disposable. The skill is knowing which case you're in.
       "Keep different jobs, like fetching, validating, and displaying data, in separate places instead of tangled together.",
     explanation: `
 Picture one function that runs when a user submits a form. It checks
-the email, sends the data to the server, formats the response as HTML,
+the email, sends the data to the server, formats the response as HTML
 and updates the page. It works.
 
 Now you need to reuse the validation, or test it, or the designer wants
 a different success message. Each small request means wading through
 the whole function without breaking the other three things it does.
 
-The fix is to give each responsibility, or **concern**, its own place:
-one piece validates the email, one sends the request, one updates the
+The fix: give each responsibility, or **concern**, its own place. One
+piece validates the email, one sends the request, one updates the
 screen. This is **separation of concerns**. Each piece is small enough
-to read in one sitting, test alone, and reuse without dragging the
+to read in one sitting, test alone and reuse without dragging the
 others along.
 
 Where you draw the lines varies by project. What matters is drawing
-them at all, so "validate this", "fetch that", and "display this" don't
-share the same block of code.
+them, so "validate this", "fetch that" and "display this" don't share
+one block of code.
   `.trim(),
     analogy:
-      "A restaurant kitchen has separate stations for chopping, grilling, and plating, not one cook doing everything at one counter. Each station has one job, so the kitchen can scale and one mistake doesn't ruin every dish.",
+      "A restaurant kitchen has separate stations for chopping, grilling and plating, not one cook doing everything at one counter. Each station has one job, so the kitchen can scale and one mistake doesn't ruin every dish.",
     examples: [
       {
         title: "Before: everything tangled together",
@@ -274,7 +204,7 @@ share the same block of code.
   });
 }`,
         explanation:
-          "Validation, the network request, and the UI update are mixed in one function. You can't test validation without also making a real network call.",
+          "Validation, the network request and the UI update share one function. You can't test validation without making a real network call.",
       },
       {
         title: "After: each concern separated",
@@ -319,7 +249,7 @@ async function submitForm(email, password) {
           {
             code: "async function submitForm(email, password) { ... }",
             explanation:
-              "Runs the three concerns in order but hands the real work to each. It's the only place that knows the overall flow.",
+              "Runs the three concerns in order but hands the real work to each. The only place that knows the overall flow.",
           },
         ],
       },
@@ -332,9 +262,9 @@ change?"
 - Network logic changes when the API changes.
 - Display logic changes when the designer wants new wording.
 
-When code with several reasons to change lives in one place, a change
-for one reason risks breaking the others. Split by concern, and each
-piece only changes for its own reason.
+Code with several reasons to change in one place means a change for one
+reason risks breaking the others. Split by concern, and each piece
+changes only for its own reason.
   `.trim(),
     whyItExists: `
 Tangled code is expensive in predictable ways:
@@ -343,21 +273,21 @@ Tangled code is expensive in predictable ways:
 - Hard to reuse: you'd copy the whole tangle to reuse one part.
 - Hard to change safely: touching one concern can break its neighbor.
 
-Separating concerns costs a little organization up front and greatly
-lowers the cost of every later change.
+Separating concerns costs a little organization up front and lowers the
+cost of every later change.
   `.trim(),
     whenToUse: `
 Apply it once code does more than one distinct job, especially the
 classic trio: getting data, validating or transforming it, and
-displaying it. It pays off most in code you'll test, reuse, or revisit.
+displaying it. It pays off most in code you'll test, reuse or revisit.
   `.trim(),
     whenNotToUse: `
 For a tiny one-off, like a five-line script you'll run once, splitting
-it up can cost more than the code itself. If the code won't be read,
-tested, or changed again, some tangling is harmless.
+it up can cost more than the code itself. If it won't be read, tested
+or changed again, some tangling is harmless.
   `.trim(),
     commonMistakes: [
-      "Splitting code into more functions without separating concerns, e.g., three functions that each still mix validation and network calls.",
+      "Splitting code into more functions without separating concerns: three functions that each still mix validation and network calls.",
       "Over-separating trivial code into a maze of tiny functions that's harder to follow than the original.",
       "Leaving business logic in the 'coordinator' function instead of having it only delegate to the separated pieces.",
     ],
@@ -382,12 +312,12 @@ tested, or changed again, some tangling is harmless.
       {
         question: "What is separation of concerns?",
         answer:
-          "Keeping a program's different responsibilities, such as data access, business rules, and presentation, in separate, independent parts of the code instead of mixed together.",
+          "Keeping a program's different responsibilities (data access, business rules, presentation) in separate, independent parts of the code instead of mixed together.",
       },
       {
         question: "Why does mixing concerns together make code harder to test?",
         answer:
-          "You can't run one concern (like a validation rule) alone. Running it also triggers whatever it's tangled with, like a network call or a UI update.",
+          "You can't run one concern (a validation rule) alone. Running it also triggers whatever it's tangled with, like a network call or a UI update.",
       },
       {
         question: "How do you decide where to draw the line between two concerns?",
@@ -407,25 +337,25 @@ tested, or changed again, some tangling is harmless.
     description:
       "How much pieces of code depend on each other (coupling) versus how well one piece focuses on one clear job (cohesion).",
     explanation: `
-Two different questions help you judge whether code is well organized.
+Two questions judge whether code is well organized.
 
 First: if you change this module, how many *other* modules break or
-need changes? If many do, they're **tightly coupled**. They know too
-much about each other's internals, so a ripple in one becomes a wave
-everywhere. If changes rarely spread, they're **loosely coupled**. That's
-what you want: you can change one part and know what won't break.
+need changes? If many, they're **tightly coupled**: they know too much
+about each other's internals, so a ripple in one becomes a wave
+everywhere. If changes rarely spread, they're **loosely coupled**, which
+is what you want: change one part and know what won't break.
 
 Second: does this module do one related job, or is it a grab-bag of
-logic stuffed together for convenience? If everything inside serves
-one purpose, it has **high cohesion**. A "utils.js" that formats dates,
-sends emails, and calculates taxes has **low cohesion**.
+logic stuffed together for convenience? If everything inside serves one
+purpose, it has **high cohesion**. A "utils.js" that formats dates,
+sends emails and calculates taxes has **low cohesion**.
 
-You want **low coupling between modules** (so they're independent) and
-**high cohesion within each module** (so each is focused and easy to
-understand). Loose on the outside, tight on the inside.
+You want **low coupling between modules** (independent) and **high
+cohesion within each module** (focused and easy to understand). Loose
+on the outside, tight on the inside.
   `.trim(),
     analogy:
-      "Think of company departments. High cohesion means accounting only does accounting, not IT support and marketing too. Low coupling means accounting can change its internal process without a meeting with every other department.",
+      "Company departments. High cohesion: accounting only does accounting, not IT support and marketing too. Low coupling: accounting can change its internal process without a meeting with every other department.",
     examples: [
       {
         title: "Tight coupling: two modules reaching into each other's internals",
@@ -442,7 +372,7 @@ export function notifyCustomer(customer) {
   send(customer.email, \`Your order total is \${lastOrder.total}\`);
 }`,
         explanation:
-          "notifyCustomer silently depends on the order createOrder pushed to a shared array. Change how orders are stored, or call notifyCustomer before an order exists, and it breaks. The two modules are tightly and invisibly coupled.",
+          "notifyCustomer silently depends on the order createOrder pushed to a shared array. Change how orders are stored, or call notifyCustomer before an order exists, and it breaks. The modules are tightly and invisibly coupled.",
       },
       {
         title: "Loose coupling: passing what's needed explicitly",
@@ -460,7 +390,7 @@ export function notifyCustomer(customer, order) {
 const order = createOrder(cart);
 notifyCustomer(customer, order);`,
         explanation:
-          "notifyCustomer no longer assumes anything about how or where orders are stored. It just needs an order passed in. Each function can now be changed, tested, or reused on its own.",
+          "notifyCustomer no longer assumes how or where orders are stored; it just needs an order passed in. Each function can be changed, tested or reused on its own.",
         walkthrough: [
           {
             code: "export function createOrder(cart) { ... }",
@@ -468,7 +398,7 @@ notifyCustomer(customer, order);`,
           },
           {
             code: "export function notifyCustomer(customer, order) { ... }",
-            explanation: "Takes exactly what it needs as parameters, so it has no hidden dependency on how orders are created or stored.",
+            explanation: "Takes exactly what it needs as parameters, so no hidden dependency on how orders are created or stored.",
           },
         ],
       },
@@ -487,29 +417,27 @@ Ask two questions of any module:
     whyItExists: `
 These are the two biggest predictors of how expensive a codebase is to
 change. High coupling means small changes cause wide, unpredictable
-breakage. Low cohesion means you can't find where a behavior lives,
-because related logic is scattered and unrelated logic is jammed
-together.
+breakage. Low cohesion means you can't find where a behavior lives:
+related logic is scattered and unrelated logic jammed together.
 
 Naming them gives engineers a shared vocabulary to critique a design
 before it's built, not only after it causes pain.
   `.trim(),
     whenToUse: `
 Use them as a lens when splitting code into modules, reviewing a pull
-request, or explaining why code feels hard to work with. If a small
-change keeps needing edits in unrelated files, that's almost always a
-coupling problem.
+request, or explaining why code feels hard to work with. A small change
+that keeps needing edits in unrelated files is almost always a coupling
+problem.
   `.trim(),
     whenNotToUse: `
 Zero coupling is neither possible nor useful: modules must call each
-other to form a working system. The goal is coupling through clear,
-stable, minimal interfaces, not through shared internals and hidden
-assumptions.
+other to form a system. The goal is coupling through clear, stable,
+minimal interfaces, not shared internals and hidden assumptions.
   `.trim(),
     commonMistakes: [
       "Believing all coupling is bad. The real problem is coupling to internals instead of through a stable, well-defined interface.",
       "Letting a 'utils' or 'helpers' file become a low-cohesion dumping ground for anything without an obvious home.",
-      "Reducing coupling by passing one giant shared object around 'just in case'. That just moves the tight coupling into the object's shape.",
+      "Reducing coupling by passing one giant shared object around 'just in case'. That moves the tight coupling into the object's shape.",
     ],
     exercises: [
       {
@@ -537,12 +465,12 @@ assumptions.
       {
         question: "Why is 'low coupling, high cohesion' considered good design?",
         answer:
-          "Low coupling lets you change one module knowing unrelated modules won't break. High cohesion makes each module easy to understand, test, and find, because it does one related job.",
+          "Low coupling lets you change one module knowing unrelated modules won't break. High cohesion makes each module easy to understand, test and find, because it does one related job.",
       },
       {
         question: "Give an example of tight coupling that isn't obvious from reading a single function.",
         answer:
-          "Two modules that communicate through a shared global or shared mutable state, where one assumes the other already ran and set it up. The dependency is invisible until something breaks.",
+          "Two modules communicating through shared global or mutable state, where one assumes the other already ran and set it up. The dependency is invisible until something breaks.",
       },
     ],
     prerequisites: ["separation-of-concerns"],
@@ -574,18 +502,17 @@ web. Nobody can change one thing without tracing the whole system.
   the domain or service layer).
 - A **data access layer** (reading and writing storage).
 
-Each layer only talks to the layer directly next to it. The
-presentation layer never touches the database. It goes through business
-logic, which goes through data access.
+Each layer talks only to the layer directly next to it. Presentation
+never touches the database; it goes through business logic, which goes
+through data access.
 
 This is more than a filing convention. To change how data is stored
-(switch databases, add caching), you only touch the data access layer,
-since nothing above depends on storage details. To change the display,
-you can't break a business rule, because the presentation layer holds
-none.
+(switch databases, add caching), you touch only the data access layer,
+since nothing above depends on storage details. A display change can't
+break a business rule, because the presentation layer holds none.
   `.trim(),
     analogy:
-      "A company org chart: front-desk staff (presentation) don't set policy or handle the filing cabinets. They escalate to managers (business logic), who decide what should happen and ask records staff (data access) to look something up or file it.",
+      "A company org chart: front-desk staff (presentation) don't set policy or handle the filing cabinets. They escalate to managers (business logic), who decide what happens and ask records staff (data access) to look something up or file it.",
     examples: [
       {
         title: "Before: layers bypassed",
@@ -596,7 +523,7 @@ app.get("/profile/:id", async (req, res) => {
   res.json({ name: row.name, discount });
 });`,
         explanation:
-          "The presentation layer queries the database directly and holds a business rule (the VIP discount). A schema change and a discount change both mean editing this same file.",
+          "The presentation layer queries the database directly and holds a business rule (the VIP discount). A schema change and a discount change both mean editing this file.",
       },
       {
         title: "After: layers respected",
@@ -618,7 +545,7 @@ app.get("/profile/:id", async (req, res) => {
   res.json(profile);
 });`,
         explanation:
-          "The API handler no longer knows SQL exists, and the repository doesn't know what a 'discount' is. You can swap the database or change the discount rule without touching the other layers.",
+          "The API handler no longer knows SQL exists, and the repository doesn't know what a 'discount' is. Swap the database or change the discount rule without touching the other layers.",
         walkthrough: [
           {
             code: "export async function getUserById(id) { ... }",
@@ -630,7 +557,7 @@ app.get("/profile/:id", async (req, res) => {
           },
           {
             code: 'app.get("/profile/:id", async (req, res) => { ... }',
-            explanation: "The presentation layer just turns an HTTP request into a business logic call, and the result into an HTTP response.",
+            explanation: "The presentation layer turns an HTTP request into a business logic call, and the result into an HTTP response.",
           },
         ],
       },
@@ -640,9 +567,9 @@ Dependencies flow one way: presentation depends on business logic, and
 business logic depends on data access. Never the reverse, and never
 skipping a layer.
 
-A quick check: if data access code would change because the *UI*
-changed, or presentation code contains a business rule, a layer has
-been skipped or a responsibility has leaked into the wrong place.
+Quick check: if data access code would change because the *UI* changed,
+or presentation code contains a business rule, a layer was skipped or a
+responsibility leaked into the wrong place.
   `.trim(),
     diagram: `
   Presentation Layer   (API routes / UI)
@@ -660,27 +587,27 @@ these changes smear across the same files, and every change risks
 touching unrelated logic.
 
 It also makes the codebase predictable: any engineer can guess where
-logic lives just from what kind of concern it is.
+logic lives from what kind of concern it is.
   `.trim(),
     whenToUse: `
-Layering pays off once an app has real business logic worth
-protecting, anything beyond simple CRUD passthroughs. It's one of the
-first structural decisions to make on purpose in a growing codebase. It
+Layering pays off once an app has real business logic worth protecting,
+anything beyond simple CRUD passthroughs. It's one of the first
+structural decisions to make on purpose in a growing codebase, and it
 scales down (three folders and a convention) and up (formal boundaries
 enforced by tooling).
   `.trim(),
     whenNotToUse: `
-In a trivial CRUD script where the 'business logic' is just "call the
-database and return the result", a full business logic layer is
-ceremony with no payoff.
+In a trivial CRUD script where the 'business logic' is "call the
+database and return the result", a business logic layer is ceremony
+with no payoff.
 
-You can also over-layer: forcing a rigid three-layer split on a tiny
-module adds indirection without real protection against change.
+You can also over-layer: a rigid three-layer split on a tiny module adds
+indirection without real protection against change.
   `.trim(),
     commonMistakes: [
-      "Letting the presentation layer skip business logic and call data access directly 'just this once'. These exceptions pile up until the layering means nothing.",
-      "Putting business rules in the data access layer (e.g., a repository function that applies a discount) because it was convenient.",
-      "Creating layers in name only: three folders that still import each other in every direction, with the look of structure but none of the benefit.",
+      "Letting the presentation layer skip business logic and call data access directly 'just this once'. The exceptions pile up until the layering means nothing.",
+      "Putting business rules in the data access layer (a repository function that applies a discount) because it was convenient.",
+      "Layers in name only: three folders that still import each other in every direction, with the look of structure but none of the benefit.",
     ],
     exercises: [
       {
@@ -703,17 +630,17 @@ module adds indirection without real protection against change.
       {
         question: "What is layered architecture?",
         answer:
-          "Organizing a codebase into layers, commonly presentation, business logic, and data access. Each layer has a distinct job and only talks to the adjacent layer, so dependencies flow one way.",
+          "Organizing a codebase into layers, commonly presentation, business logic and data access. Each has a distinct job and talks only to the adjacent layer, so dependencies flow one way.",
       },
       {
         question: "Why shouldn't the presentation layer talk directly to the database?",
         answer:
-          "It couples the UI or API to storage details and skips the layer where business rules belong. Business logic then leaks into presentation code, and database changes ripple into unrelated places.",
+          "It couples the UI or API to storage details and skips the layer where business rules belong. Business logic leaks into presentation code, and database changes ripple into unrelated places.",
       },
       {
         question: "What's a sign that a layered architecture isn't actually being respected?",
         answer:
-          "Business rules inside the data access layer, or the presentation layer querying storage directly. Either way, a layer boundary is being bypassed even though the folders exist.",
+          "Business rules inside the data access layer, or the presentation layer querying storage directly. Either way, a boundary is bypassed even though the folders exist.",
       },
     ],
     prerequisites: ["separation-of-concerns", "coupling-and-cohesion"],

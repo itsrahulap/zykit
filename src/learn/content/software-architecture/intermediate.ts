@@ -9,9 +9,9 @@ export const softwareArchitectureIntermediateTopics: Topic[] = [
       "Five guidelines, grouped under one acronym, for keeping object-oriented code flexible and easy to change.",
     explanation: `
 What do separation of concerns and low coupling/high cohesion look like
-in everyday object-oriented code? In the late 1990s and 2000s,
-engineers kept seeing the same five design problems, and named a
-guideline for each. Together they spell **SOLID**.
+in everyday object-oriented code? In the late 1990s and 2000s, engineers
+kept seeing the same five design problems and named a guideline for
+each. Together they spell **SOLID**.
 
 - **Single Responsibility Principle (SRP)**: a class or module should
   have only one reason to change. A \`ReportGenerator\` that calculates
@@ -19,10 +19,10 @@ guideline for each. Together they spell **SOLID**.
   request. Split it.
 
 - **Open/Closed Principle (OCP)**: code should be open for extension
-  but closed for modification. You add new behavior (say, a new payment
-  method) without editing tested code for the old ones, usually by
-  adding a new implementation of a shared interface instead of another
-  \`if/else\` branch.
+  but closed for modification. Add new behavior (a new payment method)
+  without editing tested code for the old ones, usually via a new
+  implementation of a shared interface instead of another \`if/else\`
+  branch.
 
 - **Liskov Substitution Principle (LSP)**: code that works with a base
   type (like \`Bird\`) should keep working with any subtype (like
@@ -30,17 +30,16 @@ guideline for each. Together they spell **SOLID**.
   \`Bird\` has a \`fly()\` method \`Penguin\` can't honestly implement.
 
 - **Interface Segregation Principle (ISP)**: don't force a class to
-  implement methods it doesn't need because they're bundled into one big
-  interface. Many small, focused interfaces beat one giant one that
-  every implementer partly fakes.
+  implement methods it doesn't need because they're bundled into one
+  big interface. Many small, focused interfaces beat one giant one every
+  implementer partly fakes.
 
 - **Dependency Inversion Principle (DIP)**: high-level logic should
   depend on an abstraction, not a concrete low-level detail. It gets its
   own topic next.
 
-These aren't laws. They're guidelines drawn from what makes
-object-oriented code brittle, and each is a concrete case of "low
-coupling, high cohesion".
+These aren't laws but guidelines drawn from what makes object-oriented
+code brittle. Each is a concrete case of "low coupling, high cohesion".
   `.trim(),
     analogy:
       "SOLID is like five tips from a woodworking mentor: 'each tool has one job', 'add attachments instead of modifying the tool', 'a replacement blade should fit the same slot', 'don't bundle unrelated tools into one handle', and 'design your workbench around the *kind* of tool, not one brand.'",
@@ -61,7 +60,7 @@ class InvoicePdfPrinter {
   print(invoice) { /* formatting */ }
 }`,
         explanation:
-          "A PDF layout fix no longer risks the invoice math, and vice versa. Each class has exactly one reason to change.",
+          "A PDF layout fix no longer risks the invoice math, and vice versa. Each class has one reason to change.",
       },
       {
         title: "OCP: adding behavior without editing existing code",
@@ -82,7 +81,7 @@ function pay(method, amount) {
 }
 // Adding crypto: paymentMethods.crypto = payWithCrypto; — no edits above`,
         explanation:
-          "The pay function never changes again to support a new method. New behavior is added next to it, not by editing it.",
+          "The pay function never changes again for a new method. New behavior is added next to it, not by editing it.",
         walkthrough: [
           {
             code: 'if (method === "card") return payWithCard(amount);',
@@ -90,13 +89,13 @@ function pay(method, amount) {
           },
           {
             code: "const paymentMethods = { card: payWithCard, paypal: payWithPaypal };",
-            explanation: "New behavior is registered as data, so the function using it doesn't change to support more cases.",
+            explanation: "New behavior is registered as data, so the function using it doesn't change for more cases.",
           },
         ],
       },
     ],
     howItWorks: `
-SOLID is less a checklist than five lenses. For any class or module,
+SOLID is five lenses more than a checklist. For any class or module,
 ask:
 
 - Does it have one reason to change (SRP)?
@@ -108,8 +107,8 @@ ask:
 Most real design smells map onto one of these questions.
   `.trim(),
     whyItExists: `
-Without these principles, object-oriented codebases develop the same
-recurring problems:
+Without them, object-oriented codebases develop the same recurring
+problems:
 
 - God classes that do everything (SRP).
 - Growing if/else chains that break something with each new case (OCP).
@@ -120,21 +119,21 @@ recurring problems:
 Naming each problem made it easier to spot and discuss.
   `.trim(),
     whenToUse: `
-Use them as a design review lens on object-oriented code that will
+Use them as a design-review lens on object-oriented code that will
 grow, especially before adding "just one more" branch to a function
 that already has several, or before subclassing. They matter most when
-you're deciding how to extend existing code.
+deciding how to extend existing code.
   `.trim(),
     whenNotToUse: `
 Applying all five rigidly to every tiny class, even ones that will
 never grow or vary, creates needless abstraction: interfaces and
 extension points for cases that never come. SOLID answers expected
-change. Where none is expected, simple direct code wins.
+change; where none is expected, simple direct code wins.
   `.trim(),
     commonMistakes: [
       "Treating SOLID as five separate rules instead of five sides of one goal: code that's easy to change safely.",
-      "Applying Open/Closed so hard that every function gets an interface 'just in case', even with no second implementation ever.",
-      "Thinking Liskov Substitution means 'subclasses must override every method'. LSP is about behavioral compatibility, not just matching method signatures.",
+      "Applying Open/Closed so hard that every function gets an interface 'just in case', with no second implementation ever.",
+      "Thinking Liskov Substitution means 'subclasses must override every method'. LSP is about behavioral compatibility, not matching method signatures.",
     ],
     exercises: [
       {
@@ -162,12 +161,12 @@ change. Where none is expected, simple direct code wins.
       {
         question: "What's the difference between the Open/Closed Principle and just writing flexible code?",
         answer:
-          "OCP specifically means you add new behavior by adding new code (e.g., a new class implementing a shared interface), without modifying and re-testing existing working code.",
+          "OCP means adding new behavior by adding new code (a new class implementing a shared interface), without modifying and re-testing existing working code.",
       },
       {
         question: "Can you give an example of a Liskov Substitution Principle violation?",
         answer:
-          "A Square extending a Rectangle with independent setWidth/setHeight. Setting a Square's width must also change its height, so code written for any Rectangle can behave unexpectedly when given a Square.",
+          "A Square extending a Rectangle with independent setWidth/setHeight. Setting a Square's width must also change its height, so code written for any Rectangle can misbehave when given a Square.",
       },
     ],
     prerequisites: ["coupling-and-cohesion", "layered-architecture"],
@@ -186,22 +185,22 @@ Imagine an \`OrderService\` that, deep in one method, creates a
 \`new PostgresDatabase()\` and calls \`.save()\` on it. Harmless-looking,
 but \`OrderService\` is now welded to Postgres. A fast unit test of the
 order logic needs a real Postgres connection. Switching databases or
-mocking storage means editing \`OrderService\`, even though its logic
-didn't change.
+mocking storage means editing \`OrderService\`, though its logic didn't
+change.
 
 **Dependency inversion** flips this. \`OrderService\` depends on an
-abstraction, like an \`OrderRepository\` interface that just means
-"something with a \`.save(order)\` method". The concrete
-\`PostgresDatabase\` *implements* that interface. Now \`OrderService\`
-doesn't care whether it talks to Postgres, an in-memory fake, or
-anything else. It only knows the shape it depends on.
+abstraction, like an \`OrderRepository\` interface meaning "something
+with a \`.save(order)\` method". The concrete \`PostgresDatabase\`
+*implements* that interface. \`OrderService\` no longer cares whether it
+talks to Postgres, an in-memory fake or anything else; it knows only
+the shape it depends on.
 
-"Inversion" is about which way the dependency points. Normally the
+"Inversion" is about which way the dependency points. Normally
 high-level business logic depends on the low-level database detail.
 Here, *both* depend on a shared abstraction between them.
   `.trim(),
     analogy:
-      "A lamp doesn't care whether its power comes from coal, solar, or wind. It just needs a standard wall socket. The socket is the abstraction: any source that fits can be swapped in without rewiring the lamp.",
+      "A lamp doesn't care whether its power comes from coal, solar or wind. It needs a standard wall socket. The socket is the abstraction: any source that fits can be swapped in without rewiring the lamp.",
     examples: [
       {
         title: "Before: business logic depends on a concrete class",
@@ -224,7 +223,7 @@ class OrderService {
 // Testing this requires a real (or heavily mocked) Postgres connection.
 const service = new OrderService();`,
         explanation:
-          "OrderService creates and depends on PostgresDatabase directly. You can't swap in a fake for testing without editing OrderService.",
+          "OrderService creates and depends on PostgresDatabase directly. You can't swap in a test fake without editing OrderService.",
       },
       {
         title: "After: business logic depends on an abstraction",
@@ -283,40 +282,39 @@ const testService = new OrderService(new InMemoryOrderRepository());`,
 Dependency inversion has two halves that are easy to mix up:
 
 - Define an abstraction (an interface, or in JavaScript often just an
-  agreed set of methods) that captures only what the high-level code
-  needs.
+  agreed set of methods) capturing only what the high-level code needs.
 - **Inject** the concrete implementation from outside, usually through
   a constructor or function parameter, instead of letting the
   high-level code create it.
 
-Injection is what makes the swap possible. An abstraction alone doesn't
-help if the code still hard-codes which implementation to build.
+Injection makes the swap possible. An abstraction alone doesn't help if
+the code still hard-codes which implementation to build.
   `.trim(),
     whyItExists: `
 It solves two costly problems at once:
 
 - Untestable business logic, welded to a real database, network, or
   filesystem.
-- Rigid systems, where switching a storage engine, payment provider, or
+- Rigid systems, where switching a storage engine, payment provider or
   library means rewriting core logic instead of writing a new
   implementation of an existing abstraction.
   `.trim(),
     whenToUse: `
-Apply it where core logic meets something volatile, slow, or hard to
+Apply it where core logic meets something volatile, slow or hard to
 test alone: databases, third-party APIs, the filesystem, the current
 time, randomness. If a test is blocked by "that would need a real X",
-dependency inversion probably belongs there.
+dependency inversion belongs there.
   `.trim(),
     whenNotToUse: `
-An abstraction plus injection for something with only one
-implementation that's easy to test (e.g., a pure math utility) adds
-indirection that buys nothing. Save it for real seams, where
-substitution is plausible or testing is otherwise blocked.
+An abstraction plus injection for something with one implementation
+that's easy to test (a pure math utility) adds indirection that buys
+nothing. Save it for real seams, where substitution is plausible or
+testing is otherwise blocked.
   `.trim(),
     commonMistakes: [
-      "Creating an interface for every class 'for flexibility', even ones with only one implementation that never needs swapping.",
+      "An interface for every class 'for flexibility', even ones with one implementation that never needs swapping.",
       "Designing the abstraction around the low-level implementation (mirroring what Postgres offers) instead of what the high-level logic needs.",
-      "Still constructing the concrete dependency inside the high-level class (e.g., `new PostgresOrderRepository()` in `OrderService`'s constructor). That recreates the tight coupling even though an interface exists.",
+      "Still constructing the concrete dependency inside the high-level class (`new PostgresOrderRepository()` in `OrderService`'s constructor). That recreates the tight coupling even though an interface exists.",
     ],
     exercises: [
       {
@@ -339,12 +337,12 @@ substitution is plausible or testing is otherwise blocked.
       {
         question: "What is dependency inversion?",
         answer:
-          "A principle where high-level code depends on an abstraction (like an interface) instead of a concrete low-level implementation. The implementation also depends on that abstraction, inverting the naive direct dependency.",
+          "High-level code depends on an abstraction (an interface) instead of a concrete low-level implementation. The implementation also depends on that abstraction, inverting the naive direct dependency.",
       },
       {
         question: "How does dependency inversion improve testability?",
         answer:
-          "A test can swap a fake or in-memory implementation in for the real one (e.g., a real database), so business logic runs in isolation, quickly and deterministically.",
+          "A test swaps a fake or in-memory implementation in for the real one (a real database), so business logic runs in isolation, quickly and deterministically.",
       },
       {
         question: "What's the difference between dependency inversion and dependency injection?",
@@ -364,28 +362,28 @@ substitution is plausible or testing is otherwise blocked.
     description:
       "Keep business logic independent of frameworks, databases, and UI, so you can swap any of them without touching the core.",
     explanation: `
-Layered architecture stacks presentation, business logic, and data
+Layered architecture stacks presentation, business logic and data
 access so each talks to its neighbor. Clean Architecture (and its close
-cousin, Hexagonal Architecture, also called "ports and adapters") keeps
-the same idea but adds one strict rule: business logic sits at the
-**center**, and nothing about frameworks, databases, or UI may leak into
-it. Every dependency points *inward*, toward the business logic.
+cousin Hexagonal Architecture, or "ports and adapters") keeps that idea
+and adds one strict rule: business logic sits at the **center**, and
+nothing about frameworks, databases or UI may leak into it. Every
+dependency points *inward*, toward the business logic.
 
-Your core logic defines abstractions for what it needs, called
-**ports** ("I need something that can save an order", "I need something
-that can look up a user"). Outside the core, **adapters** implement
-those ports with real technology: a Postgres adapter, a REST API
-adapter, a command-line adapter.
+The core defines abstractions for what it needs, called **ports** ("I
+need something that can save an order", "something that can look up a
+user"). Outside the core, **adapters** implement those ports with real
+technology: a Postgres adapter, a REST API adapter, a command-line
+adapter.
 
-The web framework, database driver, and UI toolkit all live in
-adapters. Swap the web framework, or move from REST to a CLI, and the
-core doesn't change, because it never depended on them.
+The web framework, database driver and UI toolkit all live in adapters.
+Swap the framework, or move from REST to a CLI, and the core doesn't
+change, because it never depended on them.
 
-This is dependency inversion applied to a whole application, not just
-one class.
+This is dependency inversion applied to a whole application, not one
+class.
   `.trim(),
     analogy:
-      "A board game's rules don't care whether you play on a physical board, in an app, or by reading moves aloud over a video call. Each is just a different 'adapter' for the same game.",
+      "A board game's rules don't care whether you play on a physical board, in an app, or by reading moves aloud over a video call. Each is a different 'adapter' for the same game.",
     examples: [
       {
         title: "Business logic entangled with a framework",
@@ -399,7 +397,7 @@ app.post("/orders", async (req, res) => {
   res.json({ total });
 });`,
         explanation:
-          "The rule 'an order must have items' and the pricing calculation are stuck in an Express route handler, wired to one database client. None of it can run without a live HTTP + Postgres setup.",
+          "The rule 'an order must have items' and the pricing calculation are stuck in an Express route handler, wired to one database client. None of it runs without a live HTTP + Postgres setup.",
       },
       {
         title: "Business logic isolated behind ports",
@@ -423,7 +421,7 @@ app.post("/orders", async (req, res) => {
   }
 });`,
         explanation:
-          "placeOrder is plain JavaScript that knows nothing of HTTP or Postgres. It runs just as easily behind a CLI, a message queue, or a test. The Express handler is now a thin adapter that turns HTTP into a call to the core.",
+          "placeOrder is plain JavaScript that knows nothing of HTTP or Postgres. It runs as easily behind a CLI, a message queue or a test. The Express handler is a thin adapter that turns HTTP into a call to the core.",
         walkthrough: [
           {
             code: "export function placeOrder(items, orderRepository) { ... }",
@@ -444,10 +442,10 @@ Picture concentric circles:
 - Everything volatile (web frameworks, databases, external APIs, UI) on
   the outside, in **adapters**.
 
-The **Dependency Rule**: source code dependencies only point inward.
+The **Dependency Rule**: source code dependencies point only inward.
 Outer layers know about inner ones; inner layers know nothing of outer
-ones. The core defines the interfaces (ports) it needs, and the
-adapters implement them.
+ones. The core defines the interfaces (ports) it needs; adapters
+implement them.
   `.trim(),
     diagram: `
    ┌─────────────────────────────────────┐
@@ -462,32 +460,32 @@ adapters implement them.
         Dependencies always point inward →
   `.trim(),
     whyItExists: `
-Business logic is usually the most valuable, longest-lived, and
-most-tested part of a system. Frameworks, databases, and UI technology
-churn constantly. A web framework may be replaced in three years, but
-"an order needs at least one item" probably won't change.
+Business logic is usually the most valuable, longest-lived and
+most-tested part of a system. Frameworks, databases and UI technology
+churn constantly. A web framework may be replaced in three years; "an
+order needs at least one item" probably won't change.
 
 Tangling the durable part with the disposable parts means every
 framework upgrade or database migration risks the part you can least
-afford to break. It also makes the core nearly impossible to test
-without running the whole stack.
+afford to break, and the core can't be tested without running the whole
+stack.
   `.trim(),
     whenToUse: `
 It earns its cost in systems with real, evolving business logic that
-outlives any framework or database: systems maintained for years,
-ported across technologies, or tested heavily at the logic level
-without a full stack.
+outlives any framework or database: systems maintained for years, ported
+across technologies, or tested heavily at the logic level without a
+full stack.
   `.trim(),
     whenNotToUse: `
 In a small CRUD app or internal tool that mostly moves data in and out
-of a database, a full ports-and-adapters setup adds a lot of ceremony
-(interfaces, adapters, wiring) while protecting almost nothing, since
-there's barely any core logic.
+of a database, full ports-and-adapters adds ceremony (interfaces,
+adapters, wiring) while protecting almost nothing, since there's barely
+any core logic.
   `.trim(),
     commonMistakes: [
       "Adding ports and adapters but still importing a framework type (like an Express `Request`) into the core, quietly breaking the Dependency Rule.",
-      "Treating it as plain layered architecture and missing the key difference: the strict inward-only dependency direction and a framework-free center.",
-      "Over-applying it to simple apps, producing many interfaces and adapters that wrap almost no real logic.",
+      "Treating it as plain layered architecture and missing the key difference: strict inward-only dependencies and a framework-free center.",
+      "Over-applying it to simple apps, producing many interfaces and adapters wrapping almost no real logic.",
     ],
     exercises: [
       {
@@ -510,17 +508,17 @@ there's barely any core logic.
       {
         question: "What is the core idea behind Clean Architecture / Hexagonal Architecture?",
         answer:
-          "Business logic sits at the center with zero dependency on frameworks, databases, or UI. Those volatile pieces live in outer 'adapters' that depend inward on the core, never the reverse.",
+          "Business logic sits at the center with zero dependency on frameworks, databases or UI. Those volatile pieces live in outer 'adapters' that depend inward on the core, never the reverse.",
       },
       {
         question: "What is a 'port' and what is an 'adapter' in this style of architecture?",
         answer:
-          "A port is an abstraction the core defines for what it needs (e.g., 'something that can save an order'). An adapter implements a port with real technology (e.g., a Postgres-backed order repository, or an HTTP controller).",
+          "A port is an abstraction the core defines for what it needs ('something that can save an order'). An adapter implements a port with real technology (a Postgres-backed order repository, an HTTP controller).",
       },
       {
         question: "Why keep business logic independent of the web framework?",
         answer:
-          "So you can test and evolve the business logic without a running framework or server, and upgrade or replace the framework without risking the app's core rules.",
+          "To test and evolve the business logic without a running framework or server, and upgrade or replace the framework without risking the core rules.",
       },
     ],
     prerequisites: ["dependency-inversion", "layered-architecture"],
@@ -536,7 +534,7 @@ there's barely any core logic.
       "Organize code around the real business concepts it models, with entities, value objects, and a vocabulary shared with domain experts, not around technical convenience.",
     explanation: `
 A common failure: a team builds a shipping feature. With the warehouse
-manager they talk about "packages", "shipments", and "carriers". In the
+manager they talk about "packages", "shipments" and "carriers". In the
 code, it all becomes generic \`Record\` objects with string fields and
 \`type\` flags, shaped however was easiest to store.
 
@@ -544,28 +542,26 @@ Six months later, a new engineer can't tell which fields matter, what a
 "shipment" may do, or how it differs from a "package". The business
 concepts got lost in translation.
 
-**Domain-Driven Design** works the other way. Model the code around the
+**Domain-Driven Design** works the other way: model the code around the
 real business concepts (the "domain"), using the exact words the
-business experts use, everywhere: in conversations, code, and docs.
-That shared vocabulary is the **ubiquitous language**. Using it
-consistently closes the gap between what the business means and what
-the code says.
+business experts use everywhere, in conversations, code and docs. That
+shared vocabulary is the **ubiquitous language**. Used consistently, it
+closes the gap between what the business means and what the code says.
 
 Two building blocks show up constantly:
 
-- An **entity** has a distinct identity that lasts even as its
-  attributes change. An \`Order\` with an ID is still "the same order"
-  after its status goes from "pending" to "shipped".
+- An **entity** has a distinct identity that lasts as its attributes
+  change. An \`Order\` with an ID is still "the same order" after its
+  status goes from "pending" to "shipped".
 - A **value object** has no identity. It's defined entirely by its
-  values, and two with the same values are equal and interchangeable. A
-  \`Money\` of "$20.00 USD" is simply the same value as any other
-  \`Money\` with that amount and currency.
+  values; two with the same values are equal and interchangeable. A
+  \`Money\` of "$20.00 USD" is the same value as any other \`Money\` with
+  that amount and currency.
 
-DDD is a large topic. This is a starting foothold, not the whole
-picture.
+DDD is a large topic. This is a foothold, not the whole picture.
   `.trim(),
     analogy:
-      "A doctor and patient need the same words for the same things: 'the left knee', not 'that joint thing'. DDD insists the code uses the same precise vocabulary as the people who understand the business, not its own generic terms.",
+      "A doctor and patient need the same words for the same things: 'the left knee', not 'that joint thing'. DDD insists the code use the same precise vocabulary as the people who understand the business, not its own generic terms.",
     examples: [
       {
         title: "Before: generic, technically-convenient shapes",
@@ -583,7 +579,7 @@ function process(record) {
   }
 }`,
         explanation:
-          "Nothing here reflects the domain's real concepts. A bare 'amount' number invites bugs (cents vs. dollars), and no code says what a Shipment is allowed to do.",
+          "Nothing here reflects the domain's real concepts. A bare 'amount' number invites bugs (cents vs. dollars), and no code says what a Shipment may do.",
       },
       {
         title: "After: entities and value objects modeling the domain",
@@ -609,7 +605,7 @@ class Shipment {
   }
 }`,
         explanation:
-          "Money is a value object: two with the same amount and currency are interchangeable. Shipment is an entity: its id makes it 'the same shipment' as its status changes, and its own method enforces the rule about when it can be dispatched.",
+          "Money is a value object: two with the same amount and currency are interchangeable. Shipment is an entity: its id keeps it 'the same shipment' as its status changes, and its own method enforces when it can be dispatched.",
         walkthrough: [
           {
             code: "class Money { constructor(amountCents, currency) { ... } equals(other) { ... } }",
@@ -644,25 +640,25 @@ says. Left open, that gap causes:
 
 - Miscommunication: an engineer builds the wrong thing because "order"
   meant something subtly different to them.
-- Code that's hard to trust: business rules are scattered as ad-hoc
-  checks instead of living in one clearly named place that matches how
-  the business describes them.
+- Code that's hard to trust: business rules scattered as ad-hoc checks
+  instead of in one clearly named place matching how the business
+  describes them.
   `.trim(),
     whenToUse: `
 DDD pays off in parts of a system with complex, valuable business
 logic: the "core domain" the business competes on. It's most worth it
-when you have real access to domain experts and the logic is
-complicated enough that getting concepts exactly right matters.
+when you have real access to domain experts and the logic is complex
+enough that getting concepts exactly right matters.
   `.trim(),
     whenNotToUse: `
 For a simple CRUD screen where the "domain" is "store this form and show
-it back", entities, value objects, and a curated ubiquitous language
-are overhead with nothing to justify them. Save full DDD for parts of
-the system where the domain really is complex.
+it back", entities, value objects and a curated ubiquitous language are
+unjustified overhead. Save full DDD for parts of the system where the
+domain really is complex.
   `.trim(),
     commonMistakes: [
-      "Letting the code's vocabulary drift from the business's (e.g., the business now says 'return' but the code still says 'refund') instead of actively maintaining the ubiquitous language.",
-      "Making every object an entity with an ID, even natural value objects (like an amount of money or an address), which adds needless identity tracking.",
+      "Letting the code's vocabulary drift from the business's (the business now says 'return' but the code still says 'refund') instead of maintaining the ubiquitous language.",
+      "Making every object an entity with an ID, even natural value objects (an amount of money, an address), adding needless identity tracking.",
       "Putting business rules in generic service functions instead of on the entities and value objects, losing much of DDD's benefit while still using its vocabulary.",
     ],
     exercises: [
@@ -686,7 +682,7 @@ the system where the domain really is complex.
       {
         question: "What is the 'ubiquitous language' in Domain-Driven Design?",
         answer:
-          "A shared vocabulary that engineers and domain experts build together and use consistently in conversations, docs, and code. It removes the translation gap between how the business talks and how the code is written.",
+          "A shared vocabulary engineers and domain experts build together and use consistently in conversations, docs and code. It removes the translation gap between how the business talks and how the code is written.",
       },
       {
         question: "What's the difference between an entity and a value object?",
@@ -696,7 +692,7 @@ the system where the domain really is complex.
       {
         question: "Why does DDD emphasize putting business rules on the domain objects themselves rather than in separate service functions?",
         answer:
-          "So each rule lives in one place, named in the business's vocabulary, and is enforced wherever the object is used, instead of being reimplemented or forgotten in scattered if-checks.",
+          "So each rule lives in one place, named in the business's vocabulary, and is enforced wherever the object is used, instead of reimplemented or forgotten in scattered if-checks.",
       },
     ],
     prerequisites: ["clean-architecture"],
@@ -711,36 +707,34 @@ the system where the domain really is complex.
     description:
       "Choosing whether to keep multiple projects or packages in one shared repository or in separate ones, and the tradeoffs of each.",
     explanation: `
-Once a system grows past one app (say, a web frontend, a backend API,
-and a couple of shared libraries), you face a structural question that
-has nothing to do with classes or layers: how many git repositories
-should it all live in?
+Once a system grows past one app (a web frontend, a backend API and a
+couple of shared libraries), you face a structural question unrelated
+to classes or layers: how many git repositories should it live in?
 
-Put every app and shared package into **one repository** and you have a
-**monorepo**:
+Every app and shared package in **one repository** is a **monorepo**:
 
 - A change to both the frontend and a shared library is one commit and
   one pull request.
 - Every project always sees the latest version of every shared package,
   since there's only one copy.
-- But the repo grows large, build systems and CI must be taught to
-  handle many projects efficiently, and teams can more easily step on
-  each other's code.
+- But the repo grows large, build systems and CI must learn to handle
+  many projects efficiently, and teams step on each other's code more
+  easily.
 
-Give each project **its own repository** and you have a **polyrepo**:
+Each project in **its own repository** is a **polyrepo**:
 
 - Each team gets a clean, independently versioned space with clear
   ownership. Unrelated changes never show up in your history.
 - But sharing code means publishing and versioning packages instead of
   importing a local file.
 - A change across repos means coordinating several pull requests,
-  reviews, and release timings, which is much more overhead.
+  reviews and release timings: much more overhead.
 
 Neither is universally "correct". Large companies succeed with both,
 and some run a mix.
   `.trim(),
     analogy:
-      "A monorepo is one big shared office building: easy to walk over and coordinate, but you need clear floor plans (tooling) so teams don't clutter each other's space. A polyrepo is a separate building per team: cleaner boundaries, but meetings between buildings take more coordination.",
+      "A monorepo is one shared office building: easy to walk over and coordinate, but you need clear floor plans (tooling) so teams don't clutter each other's space. A polyrepo is a building per team: cleaner boundaries, but meetings between buildings take more coordination.",
     examples: [
       {
         title: "Polyrepo: sharing code requires publishing a package",
@@ -767,7 +761,7 @@ import { formatCurrency } from "../../packages/shared-utils/formatCurrency";
 // A fix to formatCurrency is visible to web-app immediately,
 // in the very same pull request if needed.`,
         explanation:
-          "The fix and its usage are reviewed and merged together, atomically, with no separate release step. The cost: both projects now live in one shared repository, built by shared tooling.",
+          "The fix and its usage are reviewed and merged together, atomically, with no separate release step. The cost: both projects live in one shared repository, built by shared tooling.",
       },
     ],
     howItWorks: `
@@ -779,7 +773,7 @@ upgrade.
 
 In a monorepo, it's just an import. There's no checkpoint (everyone is
 always on the latest version), and you need tooling that works out
-which parts of a huge repo to rebuild or retest for each change, since
+which parts of a huge repo to rebuild or retest per change, since
 rebuilding everything on every commit doesn't scale.
   `.trim(),
     whyItExists: `
@@ -789,13 +783,13 @@ both grow with organization size, but in opposite directions.
 
 Small, tightly coordinated teams feel the coordination cost more. Large
 organizations with many independent teams feel the "everyone in one
-giant repo" cost more. That's why both models succeed at scale.
+giant repo" cost more. That's why both succeed at scale.
   `.trim(),
     whenToUse: `
 A monorepo fits when projects share a lot of code and evolve together,
-you want atomic changes across projects, and you'll invest in tooling
-to keep builds and tests fast as it grows. It also avoids polyrepo
-drift over "which version of the shared library is everyone on".
+you want atomic cross-project changes, and you'll invest in tooling to
+keep builds and tests fast as it grows. It also avoids polyrepo drift
+over "which version of the shared library is everyone on".
   `.trim(),
     whenNotToUse: `
 A polyrepo fits better when:
@@ -807,15 +801,15 @@ A polyrepo fits better when:
 - You want strict, deliberate version boundaries between components.
   `.trim(),
     commonMistakes: [
-      "Adopting a monorepo without investing in tooling (like build caching or affected-project detection), so CI gets painfully slow as it grows.",
-      "Using a polyrepo for tightly coupled projects that always change together, causing a stream of synchronized multi-repo pull requests for nearly every feature.",
-      "Treating the choice as permanent instead of revisiting it as the number of teams, projects, and shared code changes.",
+      "Adopting a monorepo without investing in tooling (build caching, affected-project detection), so CI gets painfully slow as it grows.",
+      "Using a polyrepo for tightly coupled projects that always change together, causing synchronized multi-repo pull requests for nearly every feature.",
+      "Treating the choice as permanent instead of revisiting it as the number of teams, projects and shared code changes.",
     ],
     exercises: [
       {
         difficulty: "Easy",
         prompt:
-          "In your own words, list two concrete costs and two concrete benefits of a monorepo, and the same for a polyrepo, based on the explanation above.",
+          "In your own words, list two concrete costs and two concrete benefits of a monorepo, and the same for a polyrepo.",
       },
       {
         difficulty: "Medium",
@@ -832,17 +826,17 @@ A polyrepo fits better when:
       {
         question: "What is the core tradeoff between a monorepo and a polyrepo?",
         answer:
-          "A monorepo makes cross-project changes atomic and keeps everyone on the same version of shared code, but needs tooling to scale and clearer internal boundaries. A polyrepo gives each project a clean, independently versioned and owned space, but needs package publishing and multi-repo coordination for shared changes.",
+          "A monorepo makes cross-project changes atomic and keeps everyone on the same version of shared code, but needs tooling to scale and clear internal boundaries. A polyrepo gives each project a clean, independently versioned and owned space, but needs package publishing and multi-repo coordination for shared changes.",
       },
       {
         question: "Why does a monorepo need special build tooling as it grows?",
         answer:
-          "Rebuilding and retesting every project on every commit doesn't scale. Tooling must work out which projects a change actually affects and only rebuild and retest those.",
+          "Rebuilding and retesting every project on every commit doesn't scale. Tooling must work out which projects a change affects and rebuild and retest only those.",
       },
       {
         question: "In a polyrepo setup, how does one project pick up a bugfix made in a shared library?",
         answer:
-          "The library publishes a new package version. The consuming project then updates its dependency and goes through its own release process. It's not automatic like a local import.",
+          "The library publishes a new package version. The consuming project updates its dependency and goes through its own release process. It's not automatic like a local import.",
       },
     ],
     relatedTopics: ["layered-architecture", "clean-architecture"],

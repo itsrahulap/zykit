@@ -13,4 +13,5 @@ export const SUBJECT_ICONS: Record<SubjectId, IconName> = {
   aws: 'server',
   'ai-engineering': 'sparkle',
   'programming-fundamentals': 'puzzle',
+  'forward-deployed-engineer': 'sparkle',
 };

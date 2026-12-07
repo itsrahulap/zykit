@@ -4467,6 +4467,6052 @@ export const catalog: LearnCatalog = {
           ]
         }
       ]
+    },
+    {
+      "id": "forward-deployed-engineer",
+      "title": "Forward Deployed Engineer",
+      "description": "The complete path to becoming a forward deployed engineer, from computer science and networking basics to backend, integrations, cloud, security, AI agents and technical leadership. Every topic is theory plus a small exercise.",
+      "topics": [
+        {
+          "id": "how-computers-execute-programs",
+          "title": "How computers execute programs",
+          "level": "beginner",
+          "description": "Computer science fundamentals: how your source code becomes instructions the CPU runs, and why that matters when you deploy it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "cpu-ram-storage-and-i-o",
+            "processes-and-threads",
+            "operating-system-fundamentals"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "cpu-ram-storage-and-i-o",
+          "title": "CPU, RAM, storage and I/O",
+          "level": "beginner",
+          "description": "Computer science fundamentals: the four hardware parts, why their speeds differ by orders of magnitude, and how that shapes design.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "how-computers-execute-programs",
+            "processes-and-threads",
+            "concurrency-and-parallelism",
+            "stack-and-heap"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "processes-and-threads",
+          "title": "Processes and threads",
+          "level": "beginner",
+          "description": "Computer science fundamentals: how the OS runs programs as isolated processes and lightweight threads, and what each costs you.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "concurrency-and-parallelism",
+            "operating-system-fundamentals",
+            "environment-variables-and-processes",
+            "concurrency-in-python"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "concurrency-and-parallelism",
+          "title": "Concurrency and parallelism",
+          "level": "beginner",
+          "description": "Computer science fundamentals: handling many tasks at once versus running them at the same instant, and how to keep both under control.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "processes-and-threads",
+            "cpu-ram-storage-and-i-o",
+            "concurrency-in-python",
+            "operating-system-fundamentals"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "memory-management-and-garbage-collection",
+          "title": "Memory management and garbage collection",
+          "level": "beginner",
+          "description": "Computer science fundamentals: how programs get and free memory, how garbage collection decides what is garbage, and how services still leak.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "stack-and-heap",
+            "processes-and-threads",
+            "operating-system-fundamentals",
+            "environment-variables-and-processes"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "stack-and-heap",
+          "title": "Stack and heap",
+          "level": "beginner",
+          "description": "Computer science fundamentals: the two memory areas a program uses, how they differ, and why deep recursion crashes.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "memory-management-and-garbage-collection",
+            "processes-and-threads",
+            "how-computers-execute-programs",
+            "operating-system-fundamentals"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "operating-system-fundamentals",
+          "title": "Operating system fundamentals",
+          "level": "beginner",
+          "description": "Computer science fundamentals: processes, system calls, file descriptors and limits, and how the OS shapes your service's behavior.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "processes-and-threads",
+            "file-systems-and-permissions",
+            "environment-variables-and-processes",
+            "linux-fundamentals",
+            "cpu-ram-storage-and-i-o"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "linux-fundamentals",
+          "title": "Linux fundamentals",
+          "level": "beginner",
+          "description": "Computer science fundamentals: the Linux commands, pipes, exit codes and habits you need to work safely on customer servers.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "file-systems-and-permissions",
+            "operating-system-fundamentals",
+            "environment-variables-and-processes",
+            "processes-and-threads"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "file-systems-and-permissions",
+          "title": "File systems and permissions",
+          "level": "beginner",
+          "description": "Computer science fundamentals: how files are organized, who may touch them, and how to debug \"permission denied\" on a customer's server.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "linux-fundamentals",
+            "operating-system-fundamentals",
+            "environment-variables-and-processes",
+            "processes-and-threads"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "environment-variables-and-processes",
+          "title": "Environment variables and processes",
+          "level": "beginner",
+          "description": "Computer science fundamentals: how settings and secrets reach a running program, how child processes inherit them, and how that fails in deployments.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "linux-fundamentals",
+            "processes-and-threads",
+            "file-systems-and-permissions",
+            "operating-system-fundamentals"
+          ],
+          "file": "cs-fundamentals"
+        },
+        {
+          "id": "how-the-internet-works",
+          "title": "How the internet works",
+          "level": "beginner",
+          "description": "Networking: how a request travels from your device to a server and back, and which layer to blame when it breaks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "ip-addresses-and-ports",
+            "dns-resolution",
+            "tcp-vs-udp",
+            "http-and-https",
+            "request-response-lifecycle"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "ip-addresses-and-ports",
+          "title": "IP addresses and ports",
+          "level": "beginner",
+          "description": "Networking: how machines and the programs on them are addressed, and why bind and firewall mistakes break integrations.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "how-the-internet-works",
+            "dns-resolution",
+            "tcp-vs-udp",
+            "proxies-and-reverse-proxies",
+            "load-balancers"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "dns-resolution",
+          "title": "DNS resolution",
+          "level": "beginner",
+          "description": "Networking: how a domain name becomes an IP address, how caching and TTLs shape migrations, and how DNS fails.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "how-the-internet-works",
+            "ip-addresses-and-ports",
+            "http-and-https",
+            "load-balancers"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "tcp-vs-udp",
+          "title": "TCP vs UDP",
+          "level": "beginner",
+          "description": "Networking: the two transport choices, reliable byte stream versus unreliable datagrams, and the bugs each one invites.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "how-the-internet-works",
+            "ip-addresses-and-ports",
+            "http-and-https",
+            "websockets-and-server-sent-events"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "http-and-https",
+          "title": "HTTP and HTTPS",
+          "level": "beginner",
+          "description": "Networking: the text protocol of the web, how HTTPS wraps it, and how it behaves when input and networks misbehave.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tls-and-certificates",
+            "request-response-lifecycle",
+            "http-methods-and-status-codes",
+            "headers-cookies-and-sessions"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "tls-and-certificates",
+          "title": "TLS and certificates",
+          "level": "beginner",
+          "description": "Networking: how TLS encrypts traffic, how certificates prove identity, and how to debug the errors customers actually hit.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "http-and-https",
+            "request-response-lifecycle",
+            "proxies-and-reverse-proxies",
+            "load-balancers"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "request-response-lifecycle",
+          "title": "Request/response lifecycle",
+          "level": "beginner",
+          "description": "Networking: every phase one web request passes through, where time goes, and which error points at which phase.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "dns-resolution",
+            "tcp-vs-udp",
+            "tls-and-certificates",
+            "http-methods-and-status-codes",
+            "load-balancers"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "http-methods-and-status-codes",
+          "title": "HTTP methods and status codes",
+          "level": "beginner",
+          "description": "Networking: what each method promises, what each status family means, and how idempotency keeps retries safe.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "http-and-https",
+            "request-response-lifecycle",
+            "headers-cookies-and-sessions",
+            "load-balancers"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "headers-cookies-and-sessions",
+          "title": "Headers, cookies and sessions",
+          "level": "beginner",
+          "description": "Networking: the metadata sent with every request, and how servers remember who you are across stateless HTTP calls.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "http-and-https",
+            "tls-and-certificates",
+            "request-response-lifecycle",
+            "proxies-and-reverse-proxies",
+            "load-balancers"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "websockets-and-server-sent-events",
+          "title": "WebSockets and Server-Sent Events",
+          "level": "beginner",
+          "description": "Networking: two ways for a server to push live data to a client, and the production traps around long-lived connections.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "http-and-https",
+            "tcp-vs-udp",
+            "proxies-and-reverse-proxies",
+            "load-balancers",
+            "request-response-lifecycle"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "proxies-and-reverse-proxies",
+          "title": "Proxies and reverse proxies",
+          "level": "beginner",
+          "description": "Networking: servers that sit in the middle of a connection, what they change, and why they cause so many customer-site mysteries.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "http-and-https",
+            "tls-and-certificates",
+            "load-balancers",
+            "headers-cookies-and-sessions",
+            "websockets-and-server-sent-events"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "load-balancers",
+          "title": "Load balancers",
+          "level": "beginner",
+          "description": "Networking: spreading traffic over several servers, removing unhealthy ones, and the state problems that appear when you scale out.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "proxies-and-reverse-proxies",
+            "dns-resolution",
+            "headers-cookies-and-sessions",
+            "websockets-and-server-sent-events",
+            "http-methods-and-status-codes"
+          ],
+          "file": "networking"
+        },
+        {
+          "id": "python-syntax-and-data-structures",
+          "title": "Python syntax and data structures",
+          "level": "beginner",
+          "description": "Python: syntax, the four built-in containers, how they behave in memory, and the bugs that cost real time.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "functions-and-scope",
+            "classes-and-object-oriented-programming",
+            "type-hints-and-pydantic",
+            "iterators-and-context-managers"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "functions-and-scope",
+          "title": "Functions and scope",
+          "level": "beginner",
+          "description": "Python: arguments, return values, scope rules, closures, and the default-argument and late-binding traps.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "python-syntax-and-data-structures",
+            "decorators-and-generators",
+            "classes-and-object-oriented-programming",
+            "exceptions-and-error-handling"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "classes-and-object-oriented-programming",
+          "title": "Classes and object-oriented programming",
+          "level": "beginner",
+          "description": "Python: classes, dataclasses, inheritance versus composition, and the shared-state traps in class design.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "python-syntax-and-data-structures",
+            "type-hints-and-pydantic",
+            "exceptions-and-error-handling",
+            "testing-with-pytest"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "decorators-and-generators",
+          "title": "Decorators and generators",
+          "level": "beginner",
+          "description": "Python: decorators that wrap functions with shared behaviour, and generators that produce data lazily.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "functions-and-scope",
+            "iterators-and-context-managers",
+            "exceptions-and-error-handling",
+            "asyncio-and-await"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "iterators-and-context-managers",
+          "title": "Iterators and context managers",
+          "level": "beginner",
+          "description": "Python: how for loops really work and how `with` guarantees cleanup, so data pipelines stream and resources never leak.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "decorators-and-generators",
+            "exceptions-and-error-handling",
+            "functions-and-scope",
+            "testing-with-pytest"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "exceptions-and-error-handling",
+          "title": "Exceptions and error handling",
+          "level": "beginner",
+          "description": "Python: raising, catching and designing errors so failures are clear, recoverable when they should be, and never hidden.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "iterators-and-context-managers",
+            "type-hints-and-pydantic",
+            "testing-with-pytest",
+            "profiling-and-debugging"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "type-hints-and-pydantic",
+          "title": "Type hints and Pydantic",
+          "level": "beginner",
+          "description": "Python: annotating types for clarity and validating untrusted data (API payloads, LLM output) at the boundary with Pydantic.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "exceptions-and-error-handling",
+            "classes-and-object-oriented-programming",
+            "testing-with-pytest",
+            "iterators-and-context-managers"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "asyncio-and-await",
+          "title": "Asyncio and await",
+          "level": "beginner",
+          "description": "Python: running many waiting tasks on one thread with async and await, and keeping the event loop unblocked.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "concurrency-in-python",
+            "exceptions-and-error-handling",
+            "decorators-and-generators",
+            "profiling-and-debugging"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "concurrency-in-python",
+          "title": "Concurrency in Python",
+          "level": "beginner",
+          "description": "Python: choosing between threads, processes and asyncio, what the GIL really limits, and how concurrent code fails.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "asyncio-and-await",
+            "concurrency-and-parallelism",
+            "processes-and-threads",
+            "profiling-and-debugging"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "python-packaging-and-virtual-environments",
+          "title": "Python packaging and virtual environments",
+          "level": "beginner",
+          "description": "Python: isolating each project's libraries, pinning versions, and shipping something a customer can install repeatably.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "python-syntax-and-data-structures",
+            "environment-variables-and-processes",
+            "testing-with-pytest",
+            "linux-fundamentals"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "testing-with-pytest",
+          "title": "Testing with pytest",
+          "level": "beginner",
+          "description": "Python: writing fast, focused automated tests with pytest so changes can ship without fear.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "exceptions-and-error-handling",
+            "functions-and-scope",
+            "python-packaging-and-virtual-environments",
+            "profiling-and-debugging"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "profiling-and-debugging",
+          "title": "Profiling and debugging",
+          "level": "beginner",
+          "description": "Python: finding why code is wrong with a debugger and logs, and why it is slow or hungry with a profiler.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "concurrency-in-python",
+            "exceptions-and-error-handling",
+            "testing-with-pytest",
+            "memory-management-and-garbage-collection"
+          ],
+          "file": "python"
+        },
+        {
+          "id": "javascript-execution-model",
+          "title": "JavaScript execution model",
+          "level": "beginner",
+          "description": "Programming depth: how JavaScript runs your code on one thread with a call stack, so you can predict what runs when and why servers stall.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "promises-and-event-loop",
+            "closures-and-scope",
+            "async-await"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "closures-and-scope",
+          "title": "Closures and scope",
+          "level": "beginner",
+          "description": "Programming depth: how a function remembers variables from where it was created, and how scope decides what code can see.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "javascript-execution-model",
+            "async-await",
+            "promises-and-event-loop"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "promises-and-event-loop",
+          "title": "Promises and event loop",
+          "level": "beginner",
+          "description": "Programming depth: how promises represent future results and in what order the event loop runs callbacks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "javascript-execution-model",
+            "async-await",
+            "error-handling-patterns",
+            "closures-and-scope"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "async-await",
+          "title": "Async/await",
+          "level": "beginner",
+          "description": "Programming depth: writing promise-based code that reads top to bottom, with try/catch for errors, and avoiding the sequential and fire-and-forget traps.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "promises-and-event-loop",
+            "error-handling-patterns",
+            "javascript-execution-model",
+            "closures-and-scope"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "prototype-and-inheritance",
+          "title": "Prototype and inheritance",
+          "level": "beginner",
+          "description": "Programming depth: how JavaScript objects share behaviour through the prototype chain and what class really does.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "closures-and-scope",
+            "typescript-generics",
+            "error-handling-patterns"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "typescript-generics",
+          "title": "TypeScript generics",
+          "level": "beginner",
+          "description": "Programming depth: writing one function or type that works with many types while staying type safe.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "utility-types",
+            "union-and-intersection-types",
+            "advanced-type-narrowing",
+            "prototype-and-inheritance"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "union-and-intersection-types",
+          "title": "Union and intersection types",
+          "level": "beginner",
+          "description": "Programming depth: combining types with | (one of) and & (all of) to model real data accurately.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "advanced-type-narrowing",
+            "typescript-generics",
+            "utility-types",
+            "error-handling-patterns"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "utility-types",
+          "title": "Utility types",
+          "level": "beginner",
+          "description": "Programming depth: built-in TypeScript helpers like Partial, Pick, Omit and Record that reshape existing types.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "typescript-generics",
+            "union-and-intersection-types",
+            "advanced-type-narrowing"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "advanced-type-narrowing",
+          "title": "Advanced type narrowing",
+          "level": "beginner",
+          "description": "Programming depth: using checks, type guards, discriminated unions and exhaustive switches so TypeScript knows exactly what a value is.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "union-and-intersection-types",
+            "error-handling-patterns",
+            "typescript-generics"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "modules-and-package-management",
+          "title": "Modules and package management",
+          "level": "beginner",
+          "description": "Programming depth: splitting code into ES modules and managing dependencies with npm, semver ranges and a lockfile.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "testing-with-jest-or-vitest",
+            "error-handling-patterns",
+            "javascript-execution-model"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "error-handling-patterns",
+          "title": "Error handling patterns",
+          "level": "beginner",
+          "description": "Programming depth: throwing and catching typed errors in TypeScript, wrapping with cause, and when to return a result instead of throwing.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "advanced-type-narrowing",
+            "async-await",
+            "testing-with-jest-or-vitest",
+            "promises-and-event-loop"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "testing-with-jest-or-vitest",
+          "title": "Testing with Jest or Vitest",
+          "level": "beginner",
+          "description": "Programming depth: writing fast, deterministic unit tests with describe, it and expect, and mocking outside dependencies.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "error-handling-patterns",
+            "async-await",
+            "modules-and-package-management",
+            "advanced-type-narrowing"
+          ],
+          "file": "typescript"
+        },
+        {
+          "id": "big-o-notation",
+          "title": "Big O notation",
+          "level": "beginner",
+          "description": "Data structures and algorithms: how the work (time or memory) of a program grows as its input grows, and how to spot a slow shape before a customer does.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "arrays-and-strings",
+            "hash-maps-and-sets",
+            "sorting-and-searching"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "arrays-and-strings",
+          "title": "Arrays and strings",
+          "level": "beginner",
+          "description": "Data structures and algorithms: ordered lists and text, the data you handle most, what their operations cost, and where text handling bites.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "big-o-notation",
+            "hash-maps-and-sets",
+            "two-pointers-and-sliding-window",
+            "stacks-and-queues"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "hash-maps-and-sets",
+          "title": "Hash maps and sets",
+          "level": "beginner",
+          "description": "Data structures and algorithms: key-value lookups and unique collections in constant average time, the most useful tool for speeding up code and for deduplicating data.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "big-o-notation",
+            "arrays-and-strings",
+            "graphs",
+            "two-pointers-and-sliding-window"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "linked-lists",
+          "title": "Linked lists",
+          "level": "beginner",
+          "description": "Data structures and algorithms: a chain of nodes where each points to the next, with cheap inserts at a known spot but slow lookups, and the pointer bugs that come with it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "stacks-and-queues",
+            "arrays-and-strings",
+            "hash-maps-and-sets",
+            "graphs"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "stacks-and-queues",
+          "title": "Stacks and queues",
+          "level": "beginner",
+          "description": "Data structures and algorithms: last-in-first-out and first-in-first-out collections used for undo, parsing, graph search and job processing, plus how queues fail under load.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "linked-lists",
+            "arrays-and-strings",
+            "heaps-and-priority-queues",
+            "graphs",
+            "recursion-and-backtracking"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "binary-trees-and-bsts",
+          "title": "Binary trees and BSTs",
+          "level": "beginner",
+          "description": "Data structures and algorithms: tree shaped data where each node has up to two children, and sorted trees that search fast until they go lopsided.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "recursion-and-backtracking",
+            "heaps-and-priority-queues",
+            "graphs",
+            "sorting-and-searching"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "heaps-and-priority-queues",
+          "title": "Heaps and priority queues",
+          "level": "beginner",
+          "description": "Data structures and algorithms: a structure that always hands you the smallest (or largest) item first, used for top-k, scheduling and shortest paths.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "binary-trees-and-bsts",
+            "sorting-and-searching",
+            "graphs",
+            "arrays-and-strings"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "graphs",
+          "title": "Graphs",
+          "level": "beginner",
+          "description": "Data structures and algorithms: nodes connected by edges, used for maps, dependencies and relationships, with BFS, DFS and cycle detection.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "stacks-and-queues",
+            "recursion-and-backtracking",
+            "heaps-and-priority-queues",
+            "binary-trees-and-bsts"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "recursion-and-backtracking",
+          "title": "Recursion and backtracking",
+          "level": "beginner",
+          "description": "Data structures and algorithms: solving a problem by calling the same function on smaller pieces, and trying then undoing choices.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "dynamic-programming-basics",
+            "binary-trees-and-bsts",
+            "graphs",
+            "stacks-and-queues"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "sorting-and-searching",
+          "title": "Sorting and searching",
+          "level": "beginner",
+          "description": "Data structures and algorithms: how sorting works, which sorts to trust, and how to sort and search real data without off-by-one bugs.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "binary-search",
+            "big-o-notation",
+            "heaps-and-priority-queues",
+            "two-pointers-and-sliding-window"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "binary-search",
+          "title": "Binary search",
+          "level": "beginner",
+          "description": "Data structures and algorithms: finding a value, or the point where a yes/no answer flips, in sorted data by halving the range in O(log n).",
+          "prerequisites": [],
+          "relatedTopics": [
+            "big-o-notation",
+            "sorting-and-searching",
+            "arrays-and-strings",
+            "two-pointers-and-sliding-window"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "two-pointers-and-sliding-window",
+          "title": "Two pointers and sliding window",
+          "level": "beginner",
+          "description": "Data structures and algorithms: two indexes moving over an array or string to turn nested loops into a single O(n) pass.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "big-o-notation",
+            "arrays-and-strings",
+            "hash-maps-and-sets",
+            "binary-search"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "dynamic-programming-basics",
+          "title": "Dynamic programming basics",
+          "level": "beginner",
+          "description": "Data structures and algorithms: solving a problem by storing answers to overlapping subproblems instead of recomputing them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "big-o-notation",
+            "recursion-and-backtracking",
+            "hash-maps-and-sets",
+            "arrays-and-strings"
+          ],
+          "file": "dsa"
+        },
+        {
+          "id": "rest-api-architecture",
+          "title": "REST API architecture",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): designing HTTP APIs around resources, verbs, status codes and idempotency so other systems can rely on them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-versioning",
+            "request-validation",
+            "response-serialization",
+            "error-handling-and-error-contracts",
+            "pagination-and-filtering"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "api-versioning",
+          "title": "API versioning",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): changing an API without breaking the customers who already depend on it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rest-api-architecture",
+            "api-compatibility-and-deprecation",
+            "response-serialization",
+            "api-documentation-with-openapi"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "request-validation",
+          "title": "Request validation",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): checking and cleaning incoming data at the edge so bad input never reaches your logic.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rest-api-architecture",
+            "error-handling-and-error-contracts",
+            "response-serialization",
+            "webhook-implementation"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "response-serialization",
+          "title": "Response serialization",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): turning internal data into the exact, stable wire format your API promises.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rest-api-architecture",
+            "api-versioning",
+            "request-validation",
+            "pagination-and-filtering",
+            "api-documentation-with-openapi"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "pagination-and-filtering",
+          "title": "Pagination and filtering",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): returning big lists in small, stable pages and letting clients narrow results safely, with cursors instead of offsets at scale.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rest-api-architecture",
+            "request-validation",
+            "indexes-and-b-tree-indexes",
+            "rate-limiting"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "error-handling-and-error-contracts",
+          "title": "Error handling and error contracts",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): returning every error in one predictable, safe shape that clients can act on, and keeping internals out of responses.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rest-api-architecture",
+            "request-validation",
+            "middleware",
+            "rate-limiting"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "middleware",
+          "title": "Middleware",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): composable functions around your handler that implement shared concerns like auth, logging and error handling, and why their order matters.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "error-handling-and-error-contracts",
+            "request-validation",
+            "rate-limiting",
+            "rest-api-architecture"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "dependency-injection",
+          "title": "Dependency injection",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): passing a component's collaborators in from outside, with a composition root, so code is easy to swap, test and reason about.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "modular-monolith-architecture",
+            "middleware",
+            "rest-api-architecture",
+            "background-jobs"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "background-jobs",
+          "title": "Background jobs",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): moving slow or retryable work out of the request so users do not wait, and surviving crashes, retries and duplicates.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "webhook-implementation",
+            "rate-limiting",
+            "error-handling-and-error-contracts",
+            "service-to-service-communication"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "file-uploads-and-downloads",
+          "title": "File uploads and downloads",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): accepting and serving files safely, with size caps, type checks, streaming and permission checks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "request-validation",
+            "rest-api-architecture",
+            "error-handling-and-error-contracts",
+            "middleware"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "webhook-implementation",
+          "title": "Webhook implementation",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): sending and receiving HTTP callbacks that tell another system an event happened, verified, deduplicated and retried.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "background-jobs",
+            "rate-limiting",
+            "api-versioning",
+            "error-handling-and-error-contracts"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "api-documentation-with-openapi",
+          "title": "API documentation with OpenAPI",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): describing an API in a standard contract file that powers docs, clients, mocks and tests, and keeping it true.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rest-api-architecture",
+            "api-versioning",
+            "request-validation",
+            "error-handling-and-error-contracts",
+            "api-compatibility-and-deprecation"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "graphql-fundamentals",
+          "title": "GraphQL fundamentals",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): a typed query language where the client asks for exactly the fields it needs from one endpoint, and the server pays for it in resolvers.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "websocket-implementation",
+            "rate-limiting",
+            "api-gateway-fundamentals"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "websocket-implementation",
+          "title": "WebSocket implementation",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): keeping a two-way connection open for live updates, and surviving dead connections, reconnect storms and scaling out.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "graphql-fundamentals",
+            "rate-limiting",
+            "api-gateway-fundamentals"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "rate-limiting",
+          "title": "Rate limiting",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): capping how many requests a client can make so one caller cannot hurt everyone, and choosing the algorithm and key that fit.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-gateway-fundamentals",
+            "websocket-implementation",
+            "graphql-fundamentals"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "api-gateway-fundamentals",
+          "title": "API gateway fundamentals",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): a single front door that routes, secures and monitors calls to many backend services, and the failure behavior it must own.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rate-limiting",
+            "graphql-fundamentals",
+            "websocket-implementation"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "microservices-fundamentals",
+          "title": "Microservices fundamentals",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): splitting a system into small independently deployed services, and the costs of doing so.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "modular-monolith-architecture",
+            "service-to-service-communication",
+            "knowing-when-not-to-use-microservices",
+            "api-gateway-fundamentals"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "modular-monolith-architecture",
+          "title": "Modular monolith architecture",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): one deployable app with strict internal boundaries between business modules.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "microservices-fundamentals",
+            "knowing-when-not-to-use-microservices",
+            "dependency-injection",
+            "building-reusable-solutions"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "service-to-service-communication",
+          "title": "Service-to-service communication",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): how services call each other, using sync requests or async messages, and survive failures.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "microservices-fundamentals",
+            "background-jobs",
+            "webhook-implementation",
+            "rate-limiting",
+            "distributed-tracing"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "api-compatibility-and-deprecation",
+          "title": "API compatibility and deprecation",
+          "level": "intermediate",
+          "description": "Phase 2 (Backend): changing an API safely and retiring old behaviour without surprising customers.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-versioning",
+            "api-documentation-with-openapi",
+            "error-handling-and-error-contracts",
+            "rest-api-architecture",
+            "webhook-implementation"
+          ],
+          "file": "phase-2"
+        },
+        {
+          "id": "relational-database-fundamentals",
+          "title": "Relational database fundamentals",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): how tables, keys and SQL model data, how the engine answers a query, and the NULL and transaction traps that bite in production.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "postgresql-architecture",
+            "tables-constraints-and-relationships",
+            "joins-and-subqueries",
+            "transactions"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "postgresql-architecture",
+          "title": "PostgreSQL architecture",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): processes, shared buffers, the write-ahead log, MVCC and vacuum, and what each means when a customer's database misbehaves.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "connection-pooling",
+            "database-backups-and-recovery",
+            "isolation-levels",
+            "locks-and-deadlocks"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "tables-constraints-and-relationships",
+          "title": "Tables, constraints and relationships",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): using types, constraints and foreign keys so the database refuses bad data, and modelling one-to-many and many-to-many links.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "primary-and-foreign-keys",
+            "database-normalization",
+            "relational-database-fundamentals",
+            "database-migrations"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "database-normalization",
+          "title": "Database normalization",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): storing each fact once to avoid anomalies, and denormalizing deliberately when measurements justify it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tables-constraints-and-relationships",
+            "primary-and-foreign-keys",
+            "joins-and-subqueries",
+            "caching-strategies"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "primary-and-foreign-keys",
+          "title": "Primary and foreign keys",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): the columns that identify a row and link it to rows in other tables, and the rules the database enforces for you.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tables-constraints-and-relationships",
+            "database-normalization",
+            "joins-and-subqueries",
+            "indexes-and-b-tree-indexes"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "joins-and-subqueries",
+          "title": "Joins and subqueries",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): combining rows from several tables and nesting one query inside another, including the pitfalls that return wrong answers.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "primary-and-foreign-keys",
+            "tables-constraints-and-relationships",
+            "query-execution-plans",
+            "indexes-and-b-tree-indexes"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "indexes-and-b-tree-indexes",
+          "title": "Indexes and B-tree indexes",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): the sorted structures that let the database find rows without reading the whole table, and what they cost.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "composite-and-partial-indexes",
+            "query-execution-plans",
+            "explain-and-explain-analyze",
+            "primary-and-foreign-keys",
+            "joins-and-subqueries"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "composite-and-partial-indexes",
+          "title": "Composite and partial indexes",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): indexes over several columns, over only some rows, or carrying extra columns, for precise speed-ups at lower cost.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "indexes-and-b-tree-indexes",
+            "query-execution-plans",
+            "explain-and-explain-analyze",
+            "joins-and-subqueries"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "query-execution-plans",
+          "title": "Query execution plans",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): how the planner chooses scans, joins and orders from cost estimates, and how to read and steer that choice.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "explain-and-explain-analyze",
+            "indexes-and-b-tree-indexes",
+            "composite-and-partial-indexes",
+            "joins-and-subqueries"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "explain-and-explain-analyze",
+          "title": "EXPLAIN and EXPLAIN ANALYZE",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): reading estimated versus actual plans, spotting the real bottleneck, and running ANALYZE safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "query-execution-plans",
+            "indexes-and-b-tree-indexes",
+            "transactions",
+            "connection-pooling"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "transactions",
+          "title": "Transactions",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): grouping statements so they commit or roll back together, and keeping them short, safe and retry-friendly.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "acid-properties",
+            "isolation-levels",
+            "locks-and-deadlocks",
+            "optimistic-and-pessimistic-locking",
+            "connection-pooling"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "acid-properties",
+          "title": "ACID properties",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): what atomicity, consistency, isolation and durability each guarantee, what they do not, and how they break.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "transactions",
+            "isolation-levels",
+            "locks-and-deadlocks",
+            "tables-constraints-and-relationships",
+            "database-backups-and-recovery"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "isolation-levels",
+          "title": "Isolation levels",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): how much concurrent transactions can see of each other, the anomalies each level allows, and how to retry safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "transactions",
+            "acid-properties",
+            "locks-and-deadlocks",
+            "optimistic-and-pessimistic-locking"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "locks-and-deadlocks",
+          "title": "Locks and deadlocks",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): how the database stops conflicting writes, how waiting turns into deadlock, and how to design around it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "isolation-levels",
+            "optimistic-and-pessimistic-locking",
+            "transactions",
+            "connection-pooling"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "optimistic-and-pessimistic-locking",
+          "title": "Optimistic and pessimistic locking",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): two ways to handle concurrent edits, locking first or checking a version at write time, and when each wins.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "locks-and-deadlocks",
+            "isolation-levels",
+            "transactions",
+            "caching-strategies"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "database-migrations",
+          "title": "Database migrations",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): versioned, repeatable schema changes, and how to ship them to a live system without downtime.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "transactions",
+            "locks-and-deadlocks",
+            "tables-constraints-and-relationships",
+            "database-backups-and-recovery"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "connection-pooling",
+          "title": "Connection pooling",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): reusing a limited set of database connections instead of opening one per request, and surviving when the pool runs dry.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "postgresql-architecture",
+            "transactions",
+            "locks-and-deadlocks",
+            "redis-fundamentals"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "redis-fundamentals",
+          "title": "Redis fundamentals",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): an in-memory data store used for caching, counters, locks, queues and fast shared state, and where it bites.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "caching-strategies",
+            "connection-pooling",
+            "transactions"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "caching-strategies",
+          "title": "Caching strategies",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): keeping copies of hot data nearby to speed up reads, keeping them fresh, and surviving stampedes.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "redis-fundamentals",
+            "connection-pooling",
+            "indexes-and-b-tree-indexes",
+            "explain-and-explain-analyze"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "database-backups-and-recovery",
+          "title": "Database backups and recovery",
+          "level": "intermediate",
+          "description": "Phase 3 (Databases): taking backups, replaying logs to a point in time, and proving you can actually restore them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "postgresql-architecture",
+            "transactions",
+            "database-migrations",
+            "redis-fundamentals"
+          ],
+          "file": "phase-3"
+        },
+        {
+          "id": "understanding-unfamiliar-applications",
+          "title": "Understanding unfamiliar applications",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): how to quickly learn what a customer's system does, who uses it and where its data lives, before you integrate with it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-discovery",
+            "reading-api-documentation",
+            "openapi-and-swagger"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "reading-api-documentation",
+          "title": "Reading API documentation",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): how to read API docs in a smart order, prove them with a real call, and spot where they lie.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "openapi-and-swagger",
+            "api-authentication",
+            "api-discovery",
+            "rate-limit-handling-phase-4"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "openapi-and-swagger",
+          "title": "OpenAPI and Swagger",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): the standard file format that describes a REST API so people and tools can read, test and generate code from it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "reading-api-documentation",
+            "api-discovery",
+            "api-connector-architecture",
+            "integration-testing-phase-4"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "api-discovery",
+          "title": "API discovery",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): finding out what an API can do, safely and with permission, when docs are missing or incomplete.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "openapi-and-swagger",
+            "understanding-unfamiliar-applications",
+            "reading-api-documentation",
+            "credential-management"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "api-authentication",
+          "title": "API authentication",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): how an API decides who is calling, and why that is a separate question from what they may do.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-keys",
+            "oauth-2-0",
+            "jwt-and-refresh-tokens",
+            "credential-management"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "api-keys",
+          "title": "API keys",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): simple long-lived secrets that identify a calling app, and how to issue, store and rotate them safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-authentication",
+            "credential-management",
+            "oauth-2-0",
+            "rate-limit-handling-phase-4"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "oauth-2-0",
+          "title": "OAuth 2.0",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): how an app gets limited, revocable access to a user's data without learning their password - and how it breaks in production.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-authentication",
+            "openid-connect",
+            "jwt-and-refresh-tokens",
+            "credential-management",
+            "sso-fundamentals"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "openid-connect",
+          "title": "OpenID Connect",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): the identity layer on top of OAuth 2.0 that tells an app who the user is, using a signed ID token.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "oauth-2-0",
+            "jwt-and-refresh-tokens",
+            "sso-fundamentals",
+            "api-authentication"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "jwt-and-refresh-tokens",
+          "title": "JWT and refresh tokens",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): signed tokens that carry claims, the long-lived tokens that renew them, and the mistakes that make them unsafe.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "oauth-2-0",
+            "openid-connect",
+            "api-authentication",
+            "sso-fundamentals",
+            "credential-management"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "sso-fundamentals",
+          "title": "SSO fundamentals",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): letting employees sign in once with their company account across many apps, using SAML or OIDC, and keeping accounts in sync.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "openid-connect",
+            "oauth-2-0",
+            "jwt-and-refresh-tokens",
+            "credential-management"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "webhook-architecture",
+          "title": "Webhook architecture",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): how one system pushes events to your HTTP endpoint, and how to build a receiver that survives retries, bursts, duplicates and reordering.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "webhook-signature-verification",
+            "idempotency",
+            "polling-vs-event-driven-integrations",
+            "retries-and-exponential-backoff"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "webhook-signature-verification",
+          "title": "Webhook signature verification",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): proving a webhook really came from the provider, was not altered, and is not a replay.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "webhook-architecture",
+            "idempotency",
+            "credential-management",
+            "api-keys"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "polling-vs-event-driven-integrations",
+          "title": "Polling vs event-driven integrations",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): choosing between asking a system for changes and being told about them, and combining both safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "webhook-architecture",
+            "idempotency",
+            "rate-limit-handling-phase-4",
+            "pagination-across-external-apis",
+            "retries-and-exponential-backoff"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "idempotency",
+          "title": "Idempotency",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): designing operations and consumers so that repeating the same request or event has the same effect as doing it once.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "webhook-architecture",
+            "retries-and-exponential-backoff",
+            "third-party-api-failure-handling",
+            "rate-limit-handling-phase-4"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "retries-and-exponential-backoff",
+          "title": "Retries and exponential backoff",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): retrying transient failures safely, with growing, randomized waits, deadlines and limits so retries help instead of hurting.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "idempotency",
+            "rate-limit-handling-phase-4",
+            "third-party-api-failure-handling",
+            "webhook-architecture"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "rate-limit-handling-phase-4",
+          "title": "Rate-limit handling",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): staying within an external API's request limits and recovering cleanly when you hit them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "retries-and-exponential-backoff",
+            "idempotency",
+            "third-party-api-failure-handling",
+            "polling-vs-event-driven-integrations",
+            "pagination-across-external-apis"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "pagination-across-external-apis",
+          "title": "Pagination across external APIs",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): fetching every record from APIs that return data in pages, without skipping or repeating rows.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rate-limit-handling-phase-4",
+            "polling-vs-event-driven-integrations",
+            "idempotency",
+            "data-transformation-and-mapping",
+            "third-party-api-failure-handling"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "data-transformation-and-mapping",
+          "title": "Data transformation and mapping",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): converting one system's data shape into another's without losing, corrupting or silently inventing data.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "schema-evolution",
+            "api-connector-architecture",
+            "idempotency",
+            "third-party-api-failure-handling",
+            "integration-testing-phase-4"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "schema-evolution",
+          "title": "Schema evolution",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): coping with changes to another system's data fields, types and endpoints over time.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "data-transformation-and-mapping",
+            "backward-compatibility",
+            "openapi-and-swagger",
+            "third-party-api-failure-handling",
+            "external-api-sandbox-environments"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "third-party-api-failure-handling",
+          "title": "Third-party API failure handling",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): keeping your system useful and honest when an external API is slow, wrong or down, with timeouts, retries, circuit breakers and fallbacks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "retries-and-exponential-backoff",
+            "idempotency",
+            "rate-limit-handling-phase-4",
+            "external-api-sandbox-environments",
+            "integration-testing-phase-4"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "external-api-sandbox-environments",
+          "title": "External API sandbox environments",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): safe test copies of external APIs where you can try things without real consequences, and where they stop being a faithful copy.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "credential-management",
+            "integration-testing-phase-4",
+            "webhook-architecture",
+            "third-party-api-failure-handling",
+            "reading-api-documentation"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "mcp-fundamentals",
+          "title": "MCP fundamentals",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): the Model Context Protocol, a standard way to connect AI apps to tools and data, and how to run it safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "mcp-client-and-server",
+            "tool-calling",
+            "tool-permissions",
+            "agent-guardrails",
+            "api-connector-architecture"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "api-connector-architecture",
+          "title": "API connector architecture",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): structuring reusable code that connects your system to an external API, from client to mapper to sync.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "hexagonal-architecture",
+            "data-transformation-and-mapping",
+            "pagination-across-external-apis",
+            "idempotency",
+            "retries-and-exponential-backoff"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "credential-management",
+          "title": "Credential management",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): storing, using, rotating and revoking customer and API secrets so a leak stays small and recoverable.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-keys",
+            "oauth-2-0",
+            "api-authentication",
+            "api-connector-architecture",
+            "jwt-and-refresh-tokens"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "integration-testing-phase-4",
+          "title": "Integration testing",
+          "level": "intermediate",
+          "description": "Phase 4 (Enterprise integration): proving your code works with the external systems it connects to, including when they fail, with fakes, contract checks and sandbox runs.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "external-api-sandbox-environments",
+            "third-party-api-failure-handling",
+            "api-connector-architecture",
+            "credential-management",
+            "retries-and-exponential-backoff"
+          ],
+          "file": "phase-4"
+        },
+        {
+          "id": "solid-principles",
+          "title": "SOLID principles",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): five guidelines for writing classes and modules that are easy to change, and when to stop applying them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "dependency-inversion",
+            "clean-code-and-refactoring",
+            "design-patterns",
+            "clean-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "clean-code-and-refactoring",
+          "title": "Clean code and refactoring",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): write code others can read, and improve it safely, in small tested steps, without changing what it does.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "solid-principles",
+            "design-patterns",
+            "dependency-inversion",
+            "architecture-decision-records"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "design-patterns",
+          "title": "Design patterns",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): named, reusable solutions to problems that recur in code, and the judgement to know when a plain function is better.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "solid-principles",
+            "clean-code-and-refactoring",
+            "dependency-inversion",
+            "hexagonal-architecture",
+            "pub-sub-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "dependency-inversion",
+          "title": "Dependency inversion",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): business logic depends on an abstraction it owns, and details like databases and mailers plug in from outside.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "solid-principles",
+            "clean-architecture",
+            "hexagonal-architecture",
+            "design-patterns",
+            "domain-models"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "clean-architecture",
+          "title": "Clean architecture",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): arrange code in layers so business rules sit in the middle and never depend on frameworks, databases or vendors.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "dependency-inversion",
+            "hexagonal-architecture",
+            "solid-principles",
+            "domain-models",
+            "dependency-injection"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "hexagonal-architecture",
+          "title": "Hexagonal architecture",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): the application core talks to the world only through ports, with adapters plugged in for each system, including legacy customer systems.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "clean-architecture",
+            "dependency-inversion",
+            "domain-driven-design",
+            "dependency-injection",
+            "design-patterns"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "domain-driven-design",
+          "title": "Domain-driven design",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): shape the code around the customer's business language and rules, with aggregates that protect invariants.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "bounded-contexts",
+            "domain-models",
+            "event-driven-architecture",
+            "outbox-pattern",
+            "clean-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "bounded-contexts",
+          "title": "Bounded contexts",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): split a large system into areas where each term has exactly one meaning, and define how the areas talk to each other.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "domain-driven-design",
+            "modular-monolith-architecture",
+            "microservices-fundamentals",
+            "event-driven-architecture",
+            "hexagonal-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "domain-models",
+          "title": "Domain models",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): objects that hold business data and the rules that keep it valid, so bad states cannot exist in your code.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "domain-driven-design",
+            "bounded-contexts",
+            "hexagonal-architecture",
+            "clean-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "event-driven-architecture",
+          "title": "Event-driven architecture",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): parts of a system react to published facts instead of calling each other directly, and what that costs you in debugging and consistency.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "message-queues",
+            "outbox-pattern",
+            "eventual-consistency",
+            "pub-sub-architecture",
+            "saga-pattern"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "message-queues",
+          "title": "Message queues",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): a buffer that holds work until a worker is ready, with acknowledgements, retries and dead-letter handling.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "job-queues",
+            "dead-letter-queues",
+            "idempotent-workers",
+            "event-driven-architecture",
+            "rabbitmq-and-kafka-fundamentals"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "rabbitmq-and-kafka-fundamentals",
+          "title": "RabbitMQ and Kafka fundamentals",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): two popular brokers, one routes messages to queues and the other stores an ordered, replayable log.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "message-queues",
+            "event-driven-architecture",
+            "pub-sub-architecture",
+            "dead-letter-queues",
+            "eventual-consistency"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "pub-sub-architecture",
+          "title": "Pub/sub architecture",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): publishers send messages to a topic and every subscriber gets its own copy, so producers never need to know who is listening.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "event-driven-architecture",
+            "message-queues",
+            "rabbitmq-and-kafka-fundamentals",
+            "idempotency",
+            "webhook-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "outbox-pattern",
+          "title": "Outbox pattern",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): write the event to an outbox table in the same database transaction as the business data, then a relay publishes it, so data and events never drift apart.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "saga-pattern",
+            "message-queues",
+            "eventual-consistency",
+            "idempotency",
+            "event-driven-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "saga-pattern",
+          "title": "Saga pattern",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): split a business process spanning services into local transactions, each with a compensating step that undoes it if a later step fails.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "distributed-transactions",
+            "outbox-pattern",
+            "eventual-consistency",
+            "idempotency",
+            "event-driven-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "eventual-consistency",
+          "title": "Eventual consistency",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): copies of data may disagree for a short time but converge once updates stop, and the design must make that gap safe for users.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "data-consistency",
+            "distributed-transactions",
+            "saga-pattern",
+            "outbox-pattern",
+            "event-driven-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "distributed-transactions",
+          "title": "Distributed transactions",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): making one change across several databases or services succeed or fail together, and what to do when you cannot.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "saga-pattern",
+            "outbox-pattern",
+            "data-consistency",
+            "eventual-consistency",
+            "event-driven-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "horizontal-and-vertical-scaling",
+          "title": "Horizontal and vertical scaling",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): handle more load by making one machine bigger or by adding more machines, and what each choice costs you.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "load-balancing",
+            "capacity-estimation",
+            "distributed-caching",
+            "service-discovery"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "load-balancing",
+          "title": "Load balancing",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): spread incoming requests across several servers, avoid broken ones, and understand how each algorithm behaves under real conditions.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "horizontal-and-vertical-scaling",
+            "service-discovery",
+            "capacity-estimation",
+            "distributed-caching"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "capacity-estimation",
+          "title": "Capacity estimation",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): do rough math on traffic, storage, bandwidth and servers before choosing a design, and know how wrong it can be.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "horizontal-and-vertical-scaling",
+            "load-balancing",
+            "distributed-caching",
+            "multi-tenant-architecture"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "multi-tenant-architecture",
+          "title": "Multi-tenant architecture",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): one system that serves many customers while keeping each customer's data, performance and configuration separate.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "attribute-based-access-control",
+            "authentication-vs-authorization",
+            "horizontal-and-vertical-scaling",
+            "data-consistency"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "service-discovery",
+          "title": "Service discovery",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): how services find the current, healthy address of other services when instances start, stop and move.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "load-balancing",
+            "dns-resolution",
+            "timeouts",
+            "horizontal-and-vertical-scaling"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "distributed-caching",
+          "title": "Distributed caching",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): a shared in-memory cache such as Redis that many app servers use to avoid repeated slow work, and how it fails.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "caching-strategies",
+            "redis-fundamentals",
+            "data-consistency",
+            "eventual-consistency",
+            "load-balancing"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "data-consistency",
+          "title": "Data consistency",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): how up to date and in agreement your data is across copies, the levels of guarantee, and what each costs.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "eventual-consistency",
+            "distributed-transactions",
+            "distributed-caching",
+            "saga-pattern"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "architecture-decision-records",
+          "title": "Architecture decision records",
+          "level": "intermediate",
+          "description": "Phase 5 (Software architecture): short, dated, immutable documents that record why an important technical choice was made, what was rejected, and when to revisit it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "writing-technical-design-documents",
+            "technical-decision-making",
+            "architecture-reviews",
+            "communicating-trade-offs",
+            "code-reviews"
+          ],
+          "file": "phase-5"
+        },
+        {
+          "id": "linux-administration",
+          "title": "Linux administration",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): the everyday Linux skills for files, permissions, processes, services, disks, networking and logs, and a calm method for diagnosing a customer's server.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "linux-fundamentals",
+            "file-systems-and-permissions",
+            "environment-variables-and-processes",
+            "shell-scripting",
+            "ssh-and-remote-servers"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "shell-scripting",
+          "title": "Shell scripting",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): writing small, safe bash scripts that automate setup, checks and deploy steps, and stay correct when run twice or fail half-way.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "linux-administration",
+            "ssh-and-remote-servers",
+            "environment-variables-and-processes",
+            "ci-cd-fundamentals",
+            "docker-fundamentals"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "ssh-and-remote-servers",
+          "title": "SSH and remote servers",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): logging in to remote machines securely with SSH keys, jump hosts and config files, copying files, tunnelling, and handling failures safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "linux-administration",
+            "shell-scripting",
+            "security-groups",
+            "aws-ec2",
+            "aws-iam"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "docker-fundamentals",
+          "title": "Docker fundamentals",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): what containers really are (isolated Linux processes), how they differ from VMs, and how they behave and fail in production.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "docker-images-and-containers",
+            "docker-networking",
+            "docker-volumes",
+            "docker-compose",
+            "container-registries"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "docker-images-and-containers",
+          "title": "Docker images and containers",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): how Dockerfiles become layered images, how the build cache works, and how to build small, safe, reproducible images.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "docker-fundamentals",
+            "docker-volumes",
+            "docker-compose",
+            "container-registries",
+            "ci-cd-fundamentals"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "docker-networking",
+          "title": "Docker networking",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): how containers reach each other and the outside world through bridge networks, name resolution and published ports.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "docker-compose",
+            "security-groups",
+            "docker-fundamentals",
+            "aws-vpc-and-subnets"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "docker-volumes",
+          "title": "Docker volumes",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): keeping data alive beyond a container with named volumes, bind mounts and tmpfs, and avoiding data-loss and permission traps.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "docker-compose",
+            "aws-rds",
+            "docker-fundamentals",
+            "docker-images-and-containers",
+            "aws-s3"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "docker-compose",
+          "title": "Docker Compose",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): describing, starting and debugging a multi-container app with one YAML file, and where Compose stops being enough.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "docker-fundamentals",
+            "docker-networking",
+            "docker-volumes",
+            "container-registries"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "container-registries",
+          "title": "Container registries",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): storing, tagging, pinning and pulling container images from Docker Hub, GHCR or ECR, and how that breaks in production.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "docker-images-and-containers",
+            "docker-compose",
+            "ci-cd-fundamentals",
+            "secrets-manager",
+            "production-release-management"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "ci-cd-fundamentals",
+          "title": "CI/CD fundamentals",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): building, testing and shipping every change through an automated, fail-fast pipeline, and keeping that pipeline trustworthy.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "github-actions",
+            "container-registries",
+            "production-release-management",
+            "blue-green-deployments",
+            "canary-releases"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "github-actions",
+          "title": "GitHub Actions",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): building CI/CD pipelines as YAML workflows on GitHub, with safe secrets, caching, matrices and deployment gates.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "ci-cd-fundamentals",
+            "container-registries",
+            "secrets-manager",
+            "production-release-management"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "aws-iam",
+          "title": "AWS IAM",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): controlling who and what can do which actions in AWS with users, roles and policies, and how requests are evaluated.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "secrets-manager",
+            "aws-lambda",
+            "aws-s3",
+            "aws-ec2"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "aws-ec2",
+          "title": "AWS EC2",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): renting virtual servers in AWS, and the lifecycle, storage, access and scaling choices that decide whether they stay reliable and affordable.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "security-groups",
+            "aws-vpc-and-subnets",
+            "aws-iam",
+            "cloudwatch",
+            "cost-optimization"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "aws-s3",
+          "title": "AWS S3",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): storing files as objects in buckets, with safe access, versioning, lifecycle and temporary sharing.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "aws-iam",
+            "cost-optimization",
+            "aws-lambda",
+            "sqs-and-sns"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "aws-rds",
+          "title": "AWS RDS",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): running managed relational databases such as PostgreSQL or MySQL on AWS, including backups, failover and what you still own.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "aws-vpc-and-subnets",
+            "secrets-manager",
+            "security-groups",
+            "postgresql-architecture",
+            "cloudwatch"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "aws-vpc-and-subnets",
+          "title": "AWS VPC and subnets",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): your private network in AWS, how CIDR ranges, subnets and route tables decide who can talk to whom, and what to check when traffic does not flow.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "security-groups",
+            "aws-ec2",
+            "ip-addresses-and-ports",
+            "docker-networking",
+            "terraform"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "security-groups",
+          "title": "Security groups",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): stateful allow-list firewalls for AWS resources, how rules and group references work, and how mistakes turn into outages or exposure.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "aws-vpc-and-subnets",
+            "aws-ec2",
+            "aws-rds",
+            "load-balancers",
+            "aws-iam"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "aws-ecs-and-ecr",
+          "title": "AWS ECS and ECR",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): storing images in ECR and running them as services on ECS with Fargate, including rolling deployments, roles and the failures that block a rollout.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "docker-fundamentals",
+            "container-registries",
+            "aws-vpc-and-subnets",
+            "security-groups",
+            "cloud-deployment-strategies"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "aws-lambda",
+          "title": "AWS Lambda",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): event-driven functions without servers, how execution environments, cold starts, retries and concurrency behave, and how to make handlers safe to run twice.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "sqs-and-sns",
+            "aws-iam",
+            "cloudwatch",
+            "aws-s3",
+            "aws-ecs-and-ecr"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "sqs-and-sns",
+          "title": "SQS and SNS",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): decoupling services with queues (SQS) and publish/subscribe messaging (SNS), and living with at-least-once delivery.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "aws-lambda",
+            "cloudwatch",
+            "aws-iam",
+            "terraform"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "cloudwatch",
+          "title": "CloudWatch",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): collecting logs and metrics in AWS, alerting on user-visible symptoms, and avoiding noisy or silent alarms.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "infrastructure-monitoring",
+            "aws-lambda",
+            "sqs-and-sns",
+            "cost-optimization"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "secrets-manager",
+          "title": "Secrets Manager",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): storing credentials centrally, reading them at runtime with caching, rotating them safely and keeping them out of logs and git.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "aws-iam",
+            "aws-rds",
+            "aws-lambda",
+            "terraform"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "terraform",
+          "title": "Terraform",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): defining cloud resources as code, reading plans, managing state safely and handing environments over.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "cloud-deployment-strategies",
+            "aws-s3",
+            "aws-iam",
+            "ci-cd-fundamentals",
+            "github-actions"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "cloud-deployment-strategies",
+          "title": "Cloud deployment strategies",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): rolling, blue-green and canary releases, feature flags, safe database changes and how to roll back without drama.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "ci-cd-fundamentals",
+            "aws-ecs-and-ecr",
+            "load-balancing",
+            "infrastructure-monitoring"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "infrastructure-monitoring",
+          "title": "Infrastructure monitoring",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): golden signals, SLOs and error budgets, alerts that page for real problems, health checks and runbooks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "cloudwatch",
+            "workflow-monitoring",
+            "cloud-deployment-strategies",
+            "audit-logging"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "cost-optimization",
+          "title": "Cost optimization",
+          "level": "intermediate",
+          "description": "Phase 6 (Cloud and infrastructure): seeing where cloud money goes, then removing waste with right-sizing, scheduling, commitments and storage tiers without hurting reliability.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "aws-ec2",
+            "aws-s3",
+            "cloudwatch",
+            "terraform"
+          ],
+          "file": "phase-6"
+        },
+        {
+          "id": "authentication-vs-authorization",
+          "title": "Authentication vs authorization",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): authentication proves who you are; authorization decides what you may do, on every request, on the server.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "role-based-access-control",
+            "attribute-based-access-control",
+            "api-authentication",
+            "owasp-top-10"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "role-based-access-control",
+          "title": "Role-based access control",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): give permissions to roles, assign roles to users, and check permissions in code.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "attribute-based-access-control",
+            "authentication-vs-authorization",
+            "least-privilege-permissions",
+            "tenant-isolation"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "attribute-based-access-control",
+          "title": "Attribute-based access control",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): decide access from attributes of the user, the resource and the context, using rules kept in one place.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "role-based-access-control",
+            "authentication-vs-authorization",
+            "tenant-isolation",
+            "least-privilege-permissions"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "owasp-top-10",
+          "title": "OWASP Top 10",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): the community-maintained list of the most critical web application security risk categories, used as a review checklist.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "authentication-vs-authorization",
+            "api-authentication",
+            "least-privilege-permissions",
+            "cross-site-scripting",
+            "csrf"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "sql-injection",
+          "title": "SQL injection",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): untrusted input changes the meaning of a database query; fix it with parameters, allow-lists and least privilege.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "owasp-top-10",
+            "least-privilege-permissions",
+            "secure-api-design",
+            "threat-modeling"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "cross-site-scripting",
+          "title": "Cross-site scripting",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): attacker-supplied script runs in another user's browser; fix it with context-aware output encoding, safe URLs and CSP.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "owasp-top-10",
+            "csrf",
+            "cors",
+            "secure-api-design"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "csrf",
+          "title": "CSRF",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): a malicious site makes the victim's browser send an authenticated request; stop it with SameSite cookies, tokens and Origin checks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "cors",
+            "cross-site-scripting",
+            "authentication-vs-authorization",
+            "secure-api-design",
+            "owasp-top-10"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "ssrf",
+          "title": "SSRF",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): an attacker makes your server fetch a URL, often one that reaches internal systems; defend with allow-lists, resolved-IP checks and network isolation.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "owasp-top-10",
+            "secure-api-design",
+            "least-privilege-permissions",
+            "threat-modeling",
+            "cors"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "cors",
+          "title": "CORS",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): the browser rule that decides which sites may read your API's responses, and how to configure it without opening holes.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "csrf",
+            "authentication-vs-authorization",
+            "secure-api-design",
+            "cross-site-scripting"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "secure-api-design",
+          "title": "Secure API design",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): habits that make an API hard to misuse, from object-level authorization and validation to limits and safe errors.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "authentication-vs-authorization",
+            "owasp-top-10",
+            "sql-injection",
+            "tenant-isolation",
+            "cors"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "password-hashing",
+          "title": "Password hashing",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): store passwords with a slow, salted hash so a database leak does not reveal them, and know when not to store them at all.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "authentication-vs-authorization",
+            "owasp-top-10",
+            "secret-rotation",
+            "encryption-at-rest"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "encryption-at-rest",
+          "title": "Encryption at rest",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): protect stored data (disks, databases, backups) with encryption and keys managed separately, and know what it does not cover.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "encryption-in-transit",
+            "secret-rotation",
+            "data-privacy",
+            "password-hashing",
+            "tenant-isolation"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "encryption-in-transit",
+          "title": "Encryption in transit",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): encrypt data as it moves between clients, services and databases, and verify who is on the other end.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tls-and-certificates",
+            "encryption-at-rest",
+            "secret-rotation",
+            "secure-api-design"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "secret-rotation",
+          "title": "Secret rotation",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): replace keys, tokens and passwords on a schedule and after a leak, without downtime.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "secrets-manager",
+            "credential-management",
+            "webhook-signature-verification",
+            "encryption-in-transit"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "tenant-isolation",
+          "title": "Tenant isolation",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): make sure one customer can never see or change another customer's data.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "multi-tenant-architecture",
+            "attribute-based-access-control",
+            "authentication-vs-authorization",
+            "audit-logging"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "audit-logging",
+          "title": "Audit logging",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): keep a trustworthy record of who did what, and when, for security and compliance.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "data-privacy",
+            "tenant-isolation",
+            "error-monitoring",
+            "least-privilege-permissions"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "data-privacy",
+          "title": "Data privacy",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): handle personal data lawfully by collecting little, protecting it, tracking where it flows and deleting it on time.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "audit-logging",
+            "call-recording-and-consent",
+            "encryption-at-rest",
+            "tenant-isolation"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "least-privilege-permissions",
+          "title": "Least-privilege permissions",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): give every user, service and token only the access it needs, on only the resources it needs, for only as long as it needs.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "aws-iam",
+            "role-based-access-control",
+            "secret-rotation",
+            "authentication-vs-authorization"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "secure-file-handling",
+          "title": "Secure file handling",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): treat uploaded files as hostile, from name, type and size to storage and how you serve them back.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "file-uploads-and-downloads",
+            "cross-site-scripting",
+            "owasp-top-10",
+            "secure-api-design"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "threat-modeling",
+          "title": "Threat modeling",
+          "level": "intermediate",
+          "description": "Phase 7 (Security engineering): think through who would attack your system, how, and what to do about it before and while building it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "owasp-top-10",
+            "architecture-reviews",
+            "secure-api-design",
+            "tenant-isolation"
+          ],
+          "file": "phase-7"
+        },
+        {
+          "id": "what-is-artificial-intelligence",
+          "title": "What is artificial intelligence?",
+          "level": "advanced",
+          "description": "LLM fundamentals: AI is software that does tasks we normally link with human thinking; learn how it differs from rules, where it is reliable and where it is not.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "machine-learning-vs-deep-learning",
+            "hallucinations",
+            "model-limitations",
+            "model-selection"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "machine-learning-vs-deep-learning",
+          "title": "Machine learning vs deep learning",
+          "level": "advanced",
+          "description": "LLM fundamentals: deep learning is machine learning with many-layered neural networks; know when each is the right tool and how overfitting shows up.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "what-is-artificial-intelligence",
+            "neural-network-fundamentals",
+            "model-limitations",
+            "model-benchmarks"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "neural-network-fundamentals",
+          "title": "Neural network fundamentals",
+          "level": "advanced",
+          "description": "LLM fundamentals: layers of simple math units whose weights are adjusted by gradient descent to map inputs to outputs, and how training goes wrong.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "machine-learning-vs-deep-learning",
+            "transformer-architecture",
+            "model-quantization",
+            "llm-inference"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "transformer-architecture",
+          "title": "Transformer architecture",
+          "level": "advanced",
+          "description": "LLM fundamentals: the network design behind modern LLMs, built around attention; why context length drives cost and memory.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "attention-mechanism",
+            "tokens-and-context-windows",
+            "llm-inference",
+            "model-latency-and-throughput",
+            "temperature-and-sampling"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "attention-mechanism",
+          "title": "Attention mechanism",
+          "level": "advanced",
+          "description": "LLM fundamentals: how each token decides which other tokens matter when building its meaning.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "transformer-architecture",
+            "tokens-and-context-windows",
+            "embeddings",
+            "llm-inference"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "tokenization",
+          "title": "Tokenization",
+          "level": "advanced",
+          "description": "LLM fundamentals: text is split into tokens (pieces of words) before a model can read it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tokens-and-context-windows",
+            "embeddings",
+            "token-usage-and-pricing",
+            "llm-inference"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "tokens-and-context-windows",
+          "title": "Tokens and context windows",
+          "level": "advanced",
+          "description": "LLM fundamentals: the context window is the maximum number of tokens a model can consider in one request.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tokenization",
+            "context-engineering",
+            "token-usage-and-pricing",
+            "attention-mechanism",
+            "model-limitations"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "embeddings",
+          "title": "Embeddings",
+          "level": "advanced",
+          "description": "LLM fundamentals: vectors of numbers that capture meaning, so similar things end up close together.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tokenization",
+            "attention-mechanism",
+            "tokens-and-context-windows",
+            "model-limitations"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "llm-inference",
+          "title": "LLM inference",
+          "level": "advanced",
+          "description": "LLM fundamentals: how a trained model produces an answer, one token at a time, and what that means for latency, cost and timeouts.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tokenization",
+            "tokens-and-context-windows",
+            "temperature-and-sampling",
+            "model-latency-and-throughput",
+            "token-usage-and-pricing"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "temperature-and-sampling",
+          "title": "Temperature and sampling",
+          "level": "advanced",
+          "description": "LLM fundamentals: the settings that control how random or predictable the next-token choice is, and how to use them safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "llm-inference",
+            "model-parameters",
+            "hallucinations",
+            "model-limitations"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "model-parameters",
+          "title": "Model parameters",
+          "level": "advanced",
+          "description": "LLM fundamentals: the word means two things, the model's learned weights and the settings you send with a request.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tokens-and-context-windows",
+            "model-quantization",
+            "temperature-and-sampling",
+            "model-selection",
+            "llm-inference"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "hallucinations",
+          "title": "Hallucinations",
+          "level": "advanced",
+          "description": "LLM fundamentals: fluent output that is false, made up or not supported by the source, and how to reduce and catch it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "model-limitations",
+            "temperature-and-sampling",
+            "context-engineering",
+            "embeddings",
+            "llm-inference"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "model-limitations",
+          "title": "Model limitations",
+          "level": "advanced",
+          "description": "LLM fundamentals: what LLMs are poor at, why, and the design patterns that make a product reliable anyway.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "hallucinations",
+            "tokenization",
+            "context-engineering",
+            "llm-application-testing",
+            "prompt-injection"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "open-weight-vs-proprietary-models",
+          "title": "Open-weight vs proprietary models",
+          "level": "advanced",
+          "description": "LLM fundamentals: models you can download and run yourself versus models you reach only through a vendor's API, and how to choose.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "model-selection",
+            "provider-abstraction",
+            "model-quantization",
+            "model-fallback",
+            "token-usage-and-pricing"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "model-quantization",
+          "title": "Model quantization",
+          "level": "advanced",
+          "description": "LLM fundamentals: storing model weights with fewer bits so models use less memory and run faster, at a quality cost you must measure.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "model-parameters",
+            "llm-inference",
+            "open-weight-vs-proprietary-models",
+            "model-latency-and-throughput",
+            "model-selection"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "context-engineering",
+          "title": "Context engineering",
+          "level": "advanced",
+          "description": "LLM fundamentals: deciding exactly what goes into the model's context window, in what order and within what budget, so it can do the job well.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tokens-and-context-windows",
+            "context-window-management",
+            "conversation-history",
+            "prompt-injection",
+            "system-and-developer-instructions"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "model-selection",
+          "title": "Model selection",
+          "level": "advanced",
+          "description": "LLM fundamentals: picking the cheapest model that meets your quality, speed and data requirements.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "model-benchmarks",
+            "token-usage-and-pricing",
+            "model-comparison",
+            "golden-test-cases"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "model-latency-and-throughput",
+          "title": "Model latency and throughput",
+          "level": "advanced",
+          "description": "LLM fundamentals: how long one request takes versus how many requests a system handles at once.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "llm-inference",
+            "latency-measurement",
+            "voice-agent-latency",
+            "streaming-responses"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "token-usage-and-pricing",
+          "title": "Token usage and pricing",
+          "level": "advanced",
+          "description": "LLM fundamentals: providers charge by tokens, so input and output size drive your bill.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "cost-tracking",
+            "token-consumption-monitoring",
+            "tokenization",
+            "model-selection"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "model-benchmarks",
+          "title": "Model benchmarks",
+          "level": "advanced",
+          "description": "LLM fundamentals: public test sets that compare models, and why you still need your own tests.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "evaluation-datasets",
+            "model-selection",
+            "golden-test-cases",
+            "model-comparison"
+          ],
+          "file": "phase-8"
+        },
+        {
+          "id": "prompt-engineering",
+          "title": "Prompt engineering",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): writing clear instructions so a language model gives useful, repeatable answers, and testing them like code.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "system-and-developer-instructions",
+            "few-shot-prompting",
+            "structured-outputs",
+            "prompt-versioning"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "system-and-developer-instructions",
+          "title": "System and developer instructions",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): standing instructions that set the role and rules before the user speaks, and what they cannot guarantee.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "prompt-engineering",
+            "prompt-injection",
+            "prompt-versioning",
+            "conversation-history"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "few-shot-prompting",
+          "title": "Few-shot prompting",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): showing the model a few input and output examples so it copies the pattern, and avoiding the traps examples create.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "prompt-engineering",
+            "structured-outputs",
+            "llm-application-testing",
+            "model-response-validation"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "structured-outputs",
+          "title": "Structured outputs",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): getting model answers in a fixed shape like JSON that code can read, and handling the replies that break it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "json-schema-enforcement",
+            "function-calling",
+            "model-response-validation",
+            "llm-error-handling"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "json-schema-enforcement",
+          "title": "JSON schema enforcement",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): defining the exact shape of a response and rejecting anything that does not match.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "structured-outputs",
+            "function-calling",
+            "model-response-validation",
+            "llm-error-handling"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "function-calling",
+          "title": "Function calling",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): letting the model ask your code to run a function and use the result.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tool-selection",
+            "tool-argument-validation",
+            "json-schema-enforcement",
+            "llm-error-handling",
+            "prompt-injection"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "tool-selection",
+          "title": "Tool selection",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): helping the model pick the right tool, or no tool at all.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "function-calling",
+            "tool-argument-validation",
+            "llm-application-testing",
+            "prompt-engineering"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "tool-argument-validation",
+          "title": "Tool argument validation",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): checking what the model sends to a tool before running it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "function-calling",
+            "tool-selection",
+            "prompt-injection",
+            "model-response-validation",
+            "json-schema-enforcement"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "multi-turn-conversations",
+          "title": "Multi-turn conversations",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): how chats really work when the model forgets everything, and how to keep each user's conversation correct and separate.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "conversation-history",
+            "context-window-management",
+            "streaming-responses",
+            "system-and-developer-instructions"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "conversation-history",
+          "title": "Conversation history",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): storing, trimming and summarizing past messages so long chats stay accurate, affordable and valid.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "multi-turn-conversations",
+            "context-window-management",
+            "system-and-developer-instructions",
+            "prompt-injection"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "context-window-management",
+          "title": "Context window management",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): budgeting the model's input size across instructions, history, documents and the reply, and surviving the limit.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "conversation-history",
+            "multi-turn-conversations",
+            "streaming-responses",
+            "llm-error-handling"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "streaming-responses",
+          "title": "Streaming responses",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): sending the answer to the user token by token for fast first output, and handling partial, cut-off and cancelled streams.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "context-window-management",
+            "multi-turn-conversations",
+            "llm-error-handling",
+            "structured-outputs"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "provider-abstraction",
+          "title": "Provider abstraction",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): hiding which model vendor you use behind one small interface, so swapping or adding a model is a one-file change.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "model-fallback",
+            "llm-error-handling",
+            "model-response-validation"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "model-fallback",
+          "title": "Model fallback",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): switching to a backup model or provider when the first fails, and knowing which failures deserve it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "provider-abstraction",
+            "rate-limit-handling-phase-9",
+            "llm-error-handling"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "rate-limit-handling-phase-9",
+          "title": "Rate-limit handling",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): coping with provider limits on requests and tokens per minute using backoff, jitter and client-side throttling.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "llm-error-handling",
+            "model-fallback",
+            "provider-abstraction"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "llm-error-handling",
+          "title": "LLM error handling",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): planning for timeouts, failed calls, cut-off or empty answers, refusals and malformed output.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rate-limit-handling-phase-9",
+            "model-fallback",
+            "model-response-validation",
+            "provider-abstraction"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "prompt-versioning",
+          "title": "Prompt versioning",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): tracking changes to prompts like code so you can test, compare and roll back.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "llm-application-testing",
+            "prompt-engineering",
+            "model-fallback",
+            "structured-outputs"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "prompt-injection",
+          "title": "Prompt injection",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): attacks where text inside user or document input tries to take over the model's instructions.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "model-response-validation",
+            "tool-argument-validation",
+            "system-and-developer-instructions",
+            "llm-application-testing"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "model-response-validation",
+          "title": "Model response validation",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): checking model answers for format, safety and correctness before using them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "structured-outputs",
+            "json-schema-enforcement",
+            "tool-argument-validation",
+            "model-fallback",
+            "prompt-injection"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "llm-application-testing",
+          "title": "LLM application testing",
+          "level": "advanced",
+          "description": "Phase 9 (Applied LLM engineering): building a saved set of examples to measure and protect answer quality.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "prompt-versioning",
+            "model-response-validation",
+            "prompt-injection",
+            "few-shot-prompting"
+          ],
+          "file": "phase-9"
+        },
+        {
+          "id": "rag-architecture",
+          "title": "RAG architecture",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): the overall design of retrieval-augmented generation, from documents to a grounded, cited answer, and where each stage fails.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "document-ingestion",
+            "chunking-strategies",
+            "vector-databases",
+            "retrieval-evaluation",
+            "grounded-responses"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "document-ingestion",
+          "title": "Document ingestion",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): the repeatable pipeline that loads, cleans, versions and stores documents so they can be searched and kept fresh.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "rag-architecture",
+            "chunking-strategies",
+            "knowledge-updates",
+            "document-permissions",
+            "embedding-generation"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "pdf-and-document-parsing",
+          "title": "PDF and document parsing",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): getting reliable text, reading order and structure out of PDFs, Word files and web pages, and detecting when parsing has failed.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "text-extraction",
+            "document-ingestion",
+            "chunking-strategies",
+            "rag-architecture"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "text-extraction",
+          "title": "Text extraction",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): cleaning parsed content into consistent plain text without losing meaning, structure or traceability.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "pdf-and-document-parsing",
+            "document-ingestion",
+            "chunking-strategies",
+            "embedding-generation"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "chunking-strategies",
+          "title": "Chunking strategies",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): splitting documents into pieces small enough to search precisely and large enough to make sense on their own.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "document-ingestion",
+            "text-extraction",
+            "embedding-generation",
+            "retrieval-evaluation",
+            "rag-architecture"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "embedding-generation",
+          "title": "Embedding generation",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): converting text into vectors so that similar meanings land close together, and operating that pipeline reliably.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "chunking-strategies",
+            "vector-databases",
+            "similarity-search",
+            "hybrid-search",
+            "rag-architecture"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "vector-databases",
+          "title": "Vector databases",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): storage that finds the nearest vectors to a query quickly, with metadata filters and an accuracy-versus-speed trade-off.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "embedding-generation",
+            "pgvector",
+            "similarity-search",
+            "metadata-filtering",
+            "hybrid-search"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "pgvector",
+          "title": "pgvector",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): a PostgreSQL extension that stores vectors and runs similarity search in plain SQL next to your relational data.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "vector-databases",
+            "similarity-search",
+            "metadata-filtering",
+            "embedding-generation",
+            "hybrid-search"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "similarity-search",
+          "title": "Similarity search",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): ranking stored vectors by how close they are to the query vector, and what that costs at scale.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "vector-databases",
+            "embedding-generation",
+            "semantic-search",
+            "reranking"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "metadata-filtering",
+          "title": "Metadata filtering",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): narrowing search to chunks matching fields like tenant, date or document type, and doing it safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "document-permissions",
+            "similarity-search",
+            "vector-databases",
+            "rag-security"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "hybrid-search",
+          "title": "Hybrid search",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): combining keyword search and vector search, and merging their rankings robustly.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "semantic-search",
+            "reranking",
+            "retrieval-evaluation",
+            "metadata-filtering",
+            "similarity-search"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "semantic-search",
+          "title": "Semantic search",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): finding results by meaning instead of exact words, and knowing where that breaks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "similarity-search",
+            "hybrid-search",
+            "embedding-generation",
+            "retrieval-evaluation",
+            "reranking"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "reranking",
+          "title": "Reranking",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): re-scoring the first search results with a more accurate model to put the best on top.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "hybrid-search",
+            "semantic-search",
+            "similarity-search",
+            "retrieval-evaluation"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "retrieval-evaluation",
+          "title": "Retrieval evaluation",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): measuring whether search finds the right chunks, separate from answer quality.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "reranking",
+            "chunking-strategies",
+            "hybrid-search",
+            "grounded-responses"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "citation-generation",
+          "title": "Citation generation",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): showing which source passages support each part of an answer.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "grounded-responses",
+            "rag-architecture",
+            "document-permissions",
+            "retrieval-evaluation"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "grounded-responses",
+          "title": "Grounded responses",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): making the model answer only from the supplied sources and admit when it cannot.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "citation-generation",
+            "retrieval-evaluation",
+            "rag-security",
+            "rag-architecture"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "knowledge-updates",
+          "title": "Knowledge updates",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): keeping the searchable index in sync as documents change or are deleted.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "document-ingestion",
+            "embedding-generation",
+            "chunking-strategies",
+            "vector-databases"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "document-permissions",
+          "title": "Document permissions",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): making sure users only get answers from documents they are allowed to see.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "metadata-filtering",
+            "rag-security",
+            "vector-databases",
+            "knowledge-updates"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "rag-security",
+          "title": "RAG security",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): defending against data leaks and malicious instructions hidden in documents.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "document-permissions",
+            "grounded-responses",
+            "citation-generation",
+            "knowledge-updates"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "advanced-retrieval-strategies",
+          "title": "Advanced retrieval strategies",
+          "level": "advanced",
+          "description": "Phase 10 (RAG and knowledge engineering): techniques beyond plain top-k search for harder questions.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "retrieval-evaluation",
+            "reranking",
+            "hybrid-search",
+            "chunking-strategies"
+          ],
+          "file": "phase-10"
+        },
+        {
+          "id": "what-is-an-ai-agent",
+          "title": "What is an AI agent?",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): An AI model that picks its own next step in a loop, using tools, until the goal is done, and when a fixed workflow is the better design.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-architecture",
+            "agent-execution-loop",
+            "when-to-use-workflows-instead-of-agents"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-architecture",
+          "title": "Agent architecture",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): The parts every agent is built from (model, tools, memory, loop and guardrails) and how they fail independently.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "what-is-an-ai-agent",
+            "agent-execution-loop"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-execution-loop",
+          "title": "Agent execution loop",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): The cycle of call the model, run its tools, feed back results, until done, and the limits that keep it from running away.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "what-is-an-ai-agent",
+            "tool-calling",
+            "agent-termination-conditions",
+            "agent-failure-recovery",
+            "agent-tracing"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "planning-and-reasoning",
+          "title": "Planning and reasoning",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): How an agent breaks a goal into steps, chooses what to do next, and recovers when the plan meets reality.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-execution-loop",
+            "multi-step-execution"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "tool-calling",
+          "title": "Tool calling",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): How a model requests a function with structured arguments, and how your code validates, runs and answers it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-execution-loop",
+            "tool-registry",
+            "tool-discovery",
+            "tool-permissions",
+            "mcp-client-and-server"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "tool-registry",
+          "title": "Tool registry",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): One place that lists every tool an agent can use, with specs, validation and code, so calls are safe and traceable.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tool-calling",
+            "tool-discovery",
+            "tool-permissions"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "tool-discovery",
+          "title": "Tool discovery",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): How an agent finds out which tools exist, especially when there are dozens, and how to avoid name clashes and wrong picks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tool-registry",
+            "mcp-client-and-server"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "tool-permissions",
+          "title": "Tool permissions",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Controlling which tools an agent may call, with what arguments, for whom, and when a human must approve.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tool-calling",
+            "tool-registry",
+            "human-in-the-loop-workflows",
+            "agent-guardrails",
+            "agent-handoffs"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-state-management",
+          "title": "Agent state management",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Keeping what an agent has done as saved data, so a run can be resumed, paused, inspected and replayed.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-execution-loop",
+            "short-term-memory",
+            "long-term-memory",
+            "human-in-the-loop-workflows",
+            "agent-failure-recovery"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "short-term-memory",
+          "title": "Short-term memory",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): The messages the model can see right now, bounded by its context window, and how to trim them safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "conversation-management",
+            "long-term-memory",
+            "agent-state-management",
+            "agent-execution-loop",
+            "tool-calling"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "long-term-memory",
+          "title": "Long-term memory",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Facts an agent stores outside the prompt and retrieves later across runs, with scoping, freshness and privacy.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "short-term-memory",
+            "agent-state-management",
+            "conversation-management",
+            "agent-guardrails",
+            "agent-evaluation"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "conversation-management",
+          "title": "Conversation management",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Handling many turns with a user: roles, sessions, history length, concurrency and when to reset.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "short-term-memory",
+            "long-term-memory",
+            "agent-state-management",
+            "agent-guardrails",
+            "human-in-the-loop-workflows"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "multi-step-execution",
+          "title": "Multi-step execution",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Running tasks that need several dependent tool calls, passing results forward and handling failure partway through.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-execution-loop",
+            "planning-and-reasoning",
+            "agent-failure-recovery",
+            "agent-termination-conditions",
+            "agent-state-management"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "human-in-the-loop-workflows",
+          "title": "Human-in-the-loop workflows",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Pausing an agent so a person can approve, edit or reject a risky action, and resuming safely afterwards.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tool-permissions",
+            "agent-state-management",
+            "agent-guardrails",
+            "agent-handoffs"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-handoffs",
+          "title": "Agent handoffs",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Passing a task from one agent (or a human) to another without losing context, looping or dropping the customer.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "multi-agent-architecture",
+            "agent-communication",
+            "human-in-the-loop-workflows",
+            "agent-termination-conditions"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-guardrails",
+          "title": "Agent guardrails",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Layered checks and limits around an agent so it stays safe, on-topic, correct in format and within budget.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tool-permissions",
+            "agent-termination-conditions",
+            "human-in-the-loop-workflows",
+            "agent-failure-recovery",
+            "agent-evaluation"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "multi-agent-architecture",
+          "title": "Multi-agent architecture",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Using several specialist agents together, the common layouts, and when one agent is the better answer.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-handoffs",
+            "agent-communication",
+            "agent-orchestration-frameworks",
+            "when-to-use-workflows-instead-of-agents"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-communication",
+          "title": "Agent communication",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): How agents exchange tasks and results through structured, validated, traceable messages.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-handoffs",
+            "multi-agent-architecture",
+            "tool-calling",
+            "agent-tracing"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-termination-conditions",
+          "title": "Agent termination conditions",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): The rules that decide when an agent must stop, and how it reports the reason honestly.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-execution-loop",
+            "agent-failure-recovery",
+            "human-in-the-loop-workflows",
+            "agent-guardrails",
+            "multi-step-execution"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-failure-recovery",
+          "title": "Agent failure recovery",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Classifying failures and recovering from them with retries, error feedback, checkpoints and escalation.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-execution-loop",
+            "agent-termination-conditions",
+            "agent-tracing",
+            "human-in-the-loop-workflows",
+            "tool-calling"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "mcp-client-and-server",
+          "title": "MCP client and server",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Model Context Protocol, the open standard for connecting AI applications to tools and data exposed by separate servers.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "tool-calling",
+            "tool-discovery",
+            "tool-permissions",
+            "agent-guardrails",
+            "tool-registry"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-evaluation",
+          "title": "Agent evaluation",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Measuring whether an agent finishes tasks correctly, safely, consistently and affordably, and gating changes on it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-tracing",
+            "agent-failure-recovery",
+            "agent-guardrails",
+            "agent-execution-loop"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-tracing",
+          "title": "Agent tracing",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Recording every model call and tool call as structured, redacted spans so you can debug, audit and cost an agent run.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-evaluation",
+            "agent-execution-loop",
+            "agent-guardrails",
+            "agent-failure-recovery"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "agent-orchestration-frameworks",
+          "title": "Agent orchestration frameworks",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): What agent frameworks wrap (loop, tools, state, checkpoints, tracing), what they cost you, and how to choose.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "agent-execution-loop",
+            "when-to-use-workflows-instead-of-agents",
+            "agent-state-management",
+            "human-in-the-loop-workflows",
+            "agent-tracing"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "when-to-use-workflows-instead-of-agents",
+          "title": "When to use workflows instead of agents",
+          "level": "advanced",
+          "description": "Phase 11 (AI agent engineering): Choosing code-controlled steps over a free-running agent, and the standard workflow patterns that cover most real cases.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "what-is-an-ai-agent",
+            "agent-architecture",
+            "agent-execution-loop",
+            "agent-orchestration-frameworks",
+            "agent-evaluation"
+          ],
+          "file": "phase-11"
+        },
+        {
+          "id": "synchronous-vs-asynchronous-execution",
+          "title": "Synchronous vs asynchronous execution",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): the caller waits on the same connection, or gets a receipt and the work finishes later - and how to design the async path safely.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "job-queues",
+            "worker-architecture",
+            "idempotent-workers",
+            "timeouts",
+            "dead-letter-queues"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "job-queues",
+          "title": "Job queues",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): a queue holds pending work, hands each job to a worker with a lease, and redelivers it if the worker never confirms.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "worker-architecture",
+            "dead-letter-queues",
+            "idempotent-workers",
+            "workflow-retries",
+            "synchronous-vs-asynchronous-execution"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "worker-architecture",
+          "title": "Worker architecture",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): how the processes that run background jobs are structured, limited, scaled, observed and shut down without losing work.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "job-queues",
+            "task-scheduling",
+            "idempotent-workers",
+            "timeouts",
+            "dead-letter-queues"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "task-scheduling",
+          "title": "Task scheduling",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): running jobs at set times or intervals, and what happens with missed runs, overlaps, time zones and several scheduler instances.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "job-queues",
+            "worker-architecture",
+            "distributed-locking",
+            "duplicate-task-prevention",
+            "durable-execution"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "durable-execution",
+          "title": "Durable execution",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): long-running code that survives crashes by recording each step's result and replaying to resume exactly where it stopped.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "temporal-fundamentals",
+            "workflow-state-persistence",
+            "idempotent-workers",
+            "workflow-retries",
+            "job-queues"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "temporal-fundamentals",
+          "title": "Temporal fundamentals",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): how Temporal runs workflows as deterministic code replayed from an event history, with activities, workers and task queues.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "workflow-definitions",
+            "activity-execution",
+            "durable-execution",
+            "workflow-state-persistence"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "workflow-definitions",
+          "title": "Workflow definitions",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): writing deterministic workflow code, the rules that keep replay safe, signals and timers, and changing code without breaking running executions.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "temporal-fundamentals",
+            "activity-execution",
+            "workflow-state-persistence",
+            "workflow-retries",
+            "saga-pattern"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "activity-execution",
+          "title": "Activity execution",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): how activities run side effects with timeouts, retries and heartbeats, and why they must be idempotent.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "idempotent-workers",
+            "workflow-retries",
+            "timeouts",
+            "temporal-fundamentals"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "workflow-state-persistence",
+          "title": "Workflow state persistence",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): how a workflow's progress lives in an event history, how replay rebuilds state, history limits and continue-as-new.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "temporal-fundamentals",
+            "workflow-definitions",
+            "durable-execution"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "workflow-retries",
+          "title": "Workflow retries",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): automatic retry with backoff when a step fails, and how to keep retries safe, bounded and honest.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "durable-execution",
+            "temporal-fundamentals",
+            "idempotent-workers",
+            "dead-letter-queues",
+            "timeouts"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "timeouts",
+          "title": "Timeouts",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): the different time limits on a step and a workflow, and how they combine with retries and deadlines.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "workflow-retries",
+            "durable-execution",
+            "temporal-fundamentals",
+            "signals-and-queries",
+            "workflow-monitoring"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "signals-and-queries",
+          "title": "Signals and queries",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): talk to a running workflow: send it data with signals, read its state with queries, and when to use updates.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "durable-execution",
+            "temporal-fundamentals",
+            "workflow-state-persistence",
+            "timeouts",
+            "cancellation"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "cancellation",
+          "title": "Cancellation",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): stopping work cleanly when it is no longer needed, and how cancellation differs from termination.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "durable-execution",
+            "temporal-fundamentals",
+            "timeouts",
+            "signals-and-queries",
+            "saga-pattern"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "compensation",
+          "title": "Compensation",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): undoing earlier steps when a later step fails, in reverse order, with undos that are retried and idempotent.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "idempotent-workers",
+            "workflow-retries",
+            "durable-execution",
+            "dead-letter-queues"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "idempotent-workers",
+          "title": "Idempotent workers",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): workers that produce the same outcome whether a job is delivered once or five times.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "duplicate-task-prevention",
+            "workflow-retries",
+            "compensation",
+            "job-queues",
+            "idempotency"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "duplicate-task-prevention",
+          "title": "Duplicate task prevention",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): stopping the same job from being created in the first place, using stable keys and a unique constraint.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "idempotent-workers",
+            "distributed-locking",
+            "job-queues",
+            "task-scheduling",
+            "idempotency"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "distributed-locking",
+          "title": "Distributed locking",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): letting only one machine do a task at a time, using leases with expiry and fencing tokens.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "duplicate-task-prevention",
+            "task-scheduling",
+            "idempotent-workers",
+            "worker-architecture"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "dead-letter-queues",
+          "title": "Dead-letter queues",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): a holding area for messages and jobs that keep failing, so one bad item cannot block everything and nothing is silently lost.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "job-queues",
+            "idempotent-workers",
+            "workflow-retries",
+            "message-queues",
+            "recovery-from-system-failures"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "workflow-monitoring",
+          "title": "Workflow monitoring",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): watching long-running workflows so you notice stuck, slow or failing ones before the customer does.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "durable-execution",
+            "workflow-retries",
+            "dead-letter-queues",
+            "distributed-tracing",
+            "error-monitoring"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "recovery-from-system-failures",
+          "title": "Recovery from system failures",
+          "level": "advanced",
+          "description": "Phase 12 (Distributed AI workflows): what happens, and what you do, when workers, databases, networks or AI providers go down mid-workflow.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "durable-execution",
+            "workflow-state-persistence",
+            "idempotent-workers",
+            "dead-letter-queues",
+            "disaster-recovery"
+          ],
+          "file": "phase-12"
+        },
+        {
+          "id": "unit-testing-ai-systems",
+          "title": "Unit testing AI systems",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): test the deterministic code around the model, and replace the model with a scripted fake so tests are fast, free and repeatable.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "integration-testing-phase-13",
+            "evaluation-datasets",
+            "regression-testing",
+            "error-monitoring"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "integration-testing-phase-13",
+          "title": "Integration testing",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): check that your API, database, queue and model client work together, with real or sandboxed dependencies.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "unit-testing-ai-systems",
+            "regression-testing",
+            "error-monitoring",
+            "production-ai-incident-handling"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "evaluation-datasets",
+          "title": "Evaluation datasets",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): a representative set of inputs with expected qualities that turns 'it seems better' into a measured score.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "golden-test-cases",
+            "regression-testing",
+            "llm-as-a-judge",
+            "human-evaluation",
+            "prompt-evaluation"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "golden-test-cases",
+          "title": "Golden test cases",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): a small, trusted set of must-pass examples run on every change as a fast quality gate.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "evaluation-datasets",
+            "regression-testing",
+            "prompt-evaluation",
+            "llm-as-a-judge"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "llm-as-a-judge",
+          "title": "LLM-as-a-judge",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): use a second model to grade answers against a rubric, and prove the judge itself is trustworthy.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "human-evaluation",
+            "golden-test-cases",
+            "hallucination-evaluation",
+            "regression-testing"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "human-evaluation",
+          "title": "Human evaluation",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): people review outputs and provide the ground truth that every automatic metric is checked against.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "llm-as-a-judge",
+            "golden-test-cases",
+            "evaluation-datasets",
+            "hallucination-evaluation"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "tool-call-accuracy",
+          "title": "Tool-call accuracy",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): did the model pick the right tool, with valid and correct arguments, and no extra calls?",
+          "prerequisites": [],
+          "relatedTopics": [
+            "golden-test-cases",
+            "unit-testing-ai-systems",
+            "regression-testing",
+            "production-ai-incident-handling"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "retrieval-quality",
+          "title": "Retrieval quality",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): does the search step return the documents that hold the answer, measured apart from generation?",
+          "prerequisites": [],
+          "relatedTopics": [
+            "evaluation-datasets",
+            "golden-test-cases",
+            "hallucination-evaluation",
+            "regression-testing"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "hallucination-evaluation",
+          "title": "Hallucination evaluation",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): measure how often the model states things the sources do not support, and whether it admits when it does not know.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "llm-as-a-judge",
+            "retrieval-quality",
+            "evaluation-datasets",
+            "golden-test-cases",
+            "human-evaluation"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "regression-testing",
+          "title": "Regression testing",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): rerun your eval set after every change so improvements in one place do not silently break another.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "golden-test-cases",
+            "evaluation-datasets",
+            "prompt-evaluation",
+            "model-comparison",
+            "unit-testing-ai-systems"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "prompt-evaluation",
+          "title": "Prompt evaluation",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): compare prompt versions on the same data with the same metrics, so changes are decided by evidence.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "evaluation-datasets",
+            "golden-test-cases",
+            "regression-testing",
+            "llm-as-a-judge",
+            "model-comparison"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "model-comparison",
+          "title": "Model comparison",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): choose a model by testing candidates on your own task for quality, latency and cost.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "evaluation-datasets",
+            "prompt-evaluation",
+            "regression-testing",
+            "cost-tracking",
+            "latency-measurement"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "latency-measurement",
+          "title": "Latency measurement",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): measure how long AI requests take with percentiles and time to first token, and find which step is slow.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "distributed-tracing",
+            "cost-tracking",
+            "token-consumption-monitoring",
+            "model-comparison"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "token-consumption-monitoring",
+          "title": "Token consumption monitoring",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): track input, output and cached tokens per request, by feature and customer, and catch spikes early.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "cost-tracking",
+            "latency-measurement",
+            "model-comparison",
+            "error-monitoring"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "cost-tracking",
+          "title": "Cost tracking",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): turn token usage into money per request, feature and customer, with budgets and hard caps on runaway loops.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "token-consumption-monitoring",
+            "model-comparison",
+            "latency-measurement",
+            "error-monitoring"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "distributed-tracing",
+          "title": "Distributed tracing",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): follow one request across services, queues and AI steps using trace ids, spans and context propagation.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "opentelemetry",
+            "latency-measurement",
+            "langfuse",
+            "error-monitoring"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "opentelemetry",
+          "title": "OpenTelemetry",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): the open standard for producing traces, metrics and logs, and how to carry a trace across services and model calls.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "distributed-tracing",
+            "langfuse",
+            "latency-measurement",
+            "error-monitoring"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "langfuse",
+          "title": "Langfuse",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): an open source platform for tracing, scoring and cost tracking of LLM applications.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "opentelemetry",
+            "cost-tracking",
+            "regression-testing",
+            "error-monitoring"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "error-monitoring",
+          "title": "Error monitoring",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): capture, group and alert on hard and soft failures in production.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "production-ai-incident-handling",
+            "workflow-monitoring",
+            "opentelemetry",
+            "langfuse"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "production-ai-incident-handling",
+          "title": "Production AI incident handling",
+          "level": "advanced",
+          "description": "Phase 13 (AI evaluation and reliability): contain, fix and learn from the moments an AI feature misbehaves for real users.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "error-monitoring",
+            "regression-testing",
+            "langfuse",
+            "workflow-monitoring"
+          ],
+          "file": "phase-13"
+        },
+        {
+          "id": "speech-recognition-fundamentals",
+          "title": "Speech recognition fundamentals",
+          "level": "advanced",
+          "description": "Voice AI: how a computer turns sound waves into text, and why accents, noise and vocabulary affect accuracy.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "speech-to-text",
+            "audio-formats-and-codecs",
+            "voice-activity-detection",
+            "voice-agent-testing"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "speech-to-text",
+          "title": "Speech-to-text",
+          "level": "advanced",
+          "description": "Voice AI: using a speech-to-text service to get transcripts, in batch or live, and what to look for when choosing one.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "speech-recognition-fundamentals",
+            "streaming-audio",
+            "websocket-audio-streaming",
+            "voice-agent-latency",
+            "conversational-turn-detection"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "text-to-speech",
+          "title": "Text-to-speech",
+          "level": "advanced",
+          "description": "Voice AI: turning text into spoken audio, choosing voices, and why streaming the audio matters for speed.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "streaming-llm-responses",
+            "voice-agent-latency",
+            "speech-interruption-handling",
+            "audio-formats-and-codecs",
+            "telephony-integrations"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "audio-formats-and-codecs",
+          "title": "Audio formats and codecs",
+          "level": "advanced",
+          "description": "Voice AI: sample rate, bit depth, channels and codecs, and why phone audio differs from web audio.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "streaming-audio",
+            "webrtc-fundamentals",
+            "telephony-integrations",
+            "speech-to-text",
+            "text-to-speech"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "streaming-audio",
+          "title": "Streaming audio",
+          "level": "advanced",
+          "description": "Phase 14 (Voice AI): Sending and receiving audio in small frames instead of whole files, and how frame size, buffering and packet loss shape delay and quality.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "audio-formats-and-codecs",
+            "voice-activity-detection",
+            "websocket-audio-streaming",
+            "voice-agent-latency",
+            "webrtc-fundamentals"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "voice-activity-detection",
+          "title": "Voice activity detection",
+          "level": "advanced",
+          "description": "Phase 14 (Voice AI): Deciding frame by frame whether audio contains speech, then turning those decisions into stable speech segments without clipping or flicker.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "streaming-audio",
+            "conversational-turn-detection",
+            "speech-interruption-handling",
+            "voice-agent-latency",
+            "speech-to-text"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "speaker-detection",
+          "title": "Speaker detection",
+          "level": "advanced",
+          "description": "Phase 14 (Voice AI): Working out who spoke when (diarization): using separate channels where possible, and assigning words to speakers when overlap and errors are expected.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "speech-to-text",
+            "speech-recognition-fundamentals",
+            "call-recording-and-consent",
+            "telephony-integrations",
+            "voice-agent-testing"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "webrtc-fundamentals",
+          "title": "WebRTC fundamentals",
+          "level": "advanced",
+          "description": "Phase 14 (Voice AI): How browsers and apps set up low-delay audio over UDP: signaling, SDP offer/answer, ICE with STUN and TURN, and how connections fail.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "streaming-audio",
+            "websocket-audio-streaming",
+            "audio-formats-and-codecs",
+            "telephony-integrations",
+            "call-failure-recovery"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "websocket-audio-streaming",
+          "title": "WebSocket audio streaming",
+          "level": "advanced",
+          "description": "Voice AI: using a WebSocket to stream audio to and from a server, the common choice for voice agent backends.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "streaming-audio",
+            "webrtc-fundamentals",
+            "telephony-integrations",
+            "audio-formats-and-codecs"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "speech-interruption-handling",
+          "title": "Speech interruption handling",
+          "level": "advanced",
+          "description": "Voice AI: what the agent does when a person talks over it, often called barge-in.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "voice-activity-detection",
+            "conversational-turn-detection",
+            "text-to-speech",
+            "websocket-audio-streaming"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "conversational-turn-detection",
+          "title": "Conversational turn detection",
+          "level": "advanced",
+          "description": "Voice AI: deciding when the user has finished their turn so the agent can reply, without cutting them off or waiting too long.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "voice-activity-detection",
+            "speech-interruption-handling",
+            "speech-to-text",
+            "voice-agent-latency"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "voice-agent-latency",
+          "title": "Voice-agent latency",
+          "level": "advanced",
+          "description": "Voice AI: where delay comes from in a voice agent and how to measure and reduce it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "streaming-llm-responses",
+            "text-to-speech",
+            "voice-observability",
+            "conversational-turn-detection",
+            "speech-interruption-handling"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "streaming-llm-responses",
+          "title": "Streaming LLM responses",
+          "level": "advanced",
+          "description": "Voice AI: receiving LLM output token by token and passing complete sentences to TTS as soon as they are ready, while staying cancellable for interruptions.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "voice-agent-latency",
+            "speech-interruption-handling",
+            "text-to-speech",
+            "streaming-audio",
+            "conversational-turn-detection"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "telephony-integrations",
+          "title": "Telephony integrations",
+          "level": "advanced",
+          "description": "Voice AI: connecting a voice agent to the phone network through providers and SIP, including inbound and outbound calls, webhooks, media streams and signature checks.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "audio-formats-and-codecs",
+            "websocket-audio-streaming",
+            "webrtc-fundamentals",
+            "call-state-management",
+            "call-failure-recovery"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "call-state-management",
+          "title": "Call state management",
+          "level": "advanced",
+          "description": "Voice AI: tracking where each call is, from ringing to hang-up, with explicit transitions, per-call data keyed by call id, and guaranteed cleanup.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "telephony-integrations",
+            "call-failure-recovery",
+            "human-escalation",
+            "websocket-audio-streaming",
+            "voice-observability"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "call-recording-and-consent",
+          "title": "Call recording and consent",
+          "level": "advanced",
+          "description": "Voice AI: recording calls responsibly, telling callers, proving consent, and handling stored audio and transcripts with retention, redaction and access limits.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "telephony-integrations",
+            "call-state-management",
+            "human-escalation",
+            "voice-observability"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "voice-agent-testing",
+          "title": "Voice-agent testing",
+          "level": "advanced",
+          "description": "Phase 14 (Voice AI): Testing voice agents with scripted calls, recorded audio and checks on transcripts, actions and timing.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "voice-observability",
+            "call-failure-recovery",
+            "speech-to-text",
+            "voice-agent-latency"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "human-escalation",
+          "title": "Human escalation",
+          "level": "advanced",
+          "description": "Phase 14 (Voice AI): Handing a call from the agent to a person at the right moment, with context and a fallback when nobody is free.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "call-state-management",
+            "call-failure-recovery",
+            "telephony-integrations",
+            "voice-observability"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "call-failure-recovery",
+          "title": "Call failure recovery",
+          "level": "advanced",
+          "description": "Phase 14 (Voice AI): Handling dropped connections, provider errors and timeouts so the caller is never left in silence.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "human-escalation",
+            "call-state-management",
+            "voice-observability",
+            "voice-agent-testing"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "voice-observability",
+          "title": "Voice observability",
+          "level": "advanced",
+          "description": "Phase 14 (Voice AI): Logs, metrics and traces that show what happened on a call and surface problems before callers complain.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "voice-agent-latency",
+            "voice-agent-testing",
+            "call-failure-recovery",
+            "call-recording-and-consent"
+          ],
+          "file": "phase-14"
+        },
+        {
+          "id": "understanding-customer-businesses",
+          "title": "Understanding customer businesses",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): learn how the customer makes money, where they lose it, and which numbers they trust, before touching their systems.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "customer-discovery",
+            "identifying-business-pain-points",
+            "requirement-gathering",
+            "measuring-business-outcomes"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "customer-discovery",
+          "title": "Customer discovery",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): run a structured set of conversations to find the real problem, who owns it and what success means, before anyone proposes a solution.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "understanding-customer-businesses",
+            "asking-technical-discovery-questions",
+            "identifying-business-pain-points",
+            "requirement-gathering"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "asking-technical-discovery-questions",
+          "title": "Asking technical discovery questions",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): ask the questions that reveal systems, data, scale, access and failure behaviour, and turn vague answers into numbers you can design against.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "customer-discovery",
+            "existing-system-analysis",
+            "identifying-constraints",
+            "requirement-gathering"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "identifying-business-pain-points",
+          "title": "Identifying business pain points",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): find, measure and rank the recurring problems that cost the customer time, money or trust.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "understanding-customer-businesses",
+            "process-mapping",
+            "requirement-gathering",
+            "estimation-and-prioritization"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "process-mapping",
+          "title": "Process mapping",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): draw how work really happens today, with owners, tools, handoffs, waits and exceptions.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "identifying-business-pain-points",
+            "existing-system-analysis",
+            "requirement-gathering",
+            "functional-requirements"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "existing-system-analysis",
+          "title": "Existing-system analysis",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): inventory what is already running, how it connects, how good its data is and how risky it is to change.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "process-mapping",
+            "solution-feasibility",
+            "identifying-constraints",
+            "requirement-gathering"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "requirement-gathering",
+          "title": "Requirement gathering",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): turn discovery findings into written, testable, prioritized requirements that the customer has agreed to.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "customer-discovery",
+            "functional-requirements",
+            "non-functional-requirements",
+            "scope-definition",
+            "requirement-changes"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "functional-requirements",
+          "title": "Functional requirements",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): describe what the system does, in a form you can test.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "non-functional-requirements",
+            "requirement-gathering",
+            "scope-definition",
+            "requirement-changes"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "non-functional-requirements",
+          "title": "Non-functional requirements",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): define how well the system must work, with numbers you can test.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "functional-requirements",
+            "identifying-constraints",
+            "technical-trade-off-analysis",
+            "solution-feasibility"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "scope-definition",
+          "title": "Scope definition",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): agree in writing what is included, what is not, and what you assume.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "requirement-gathering",
+            "requirement-changes",
+            "estimation-and-prioritization",
+            "functional-requirements"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "identifying-constraints",
+          "title": "Identifying constraints",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): find the fixed limits a solution must respect before you design it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "solution-feasibility",
+            "architecture-proposals",
+            "non-functional-requirements",
+            "scope-definition"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "solution-feasibility",
+          "title": "Solution feasibility",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): prove cheaply that an idea can work, with evidence, before anyone commits time or money.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "identifying-constraints",
+            "proof-of-concept-development",
+            "architecture-proposals",
+            "estimation-and-prioritization"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "architecture-proposals",
+          "title": "Architecture proposals",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): write a short design document the customer can understand, challenge and approve.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "solution-feasibility",
+            "technical-trade-off-analysis",
+            "non-functional-requirements",
+            "stakeholder-communication",
+            "production-handover"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "technical-trade-off-analysis",
+          "title": "Technical trade-off analysis",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): compare realistic options against the customer's priorities and record a defensible decision.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "architecture-proposals",
+            "identifying-constraints",
+            "solution-feasibility",
+            "estimation-and-prioritization",
+            "non-functional-requirements"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "estimation-and-prioritization",
+          "title": "Estimation and prioritization",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): give honest ranges for time and effort, and order work by value and risk.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "scope-definition",
+            "solution-feasibility",
+            "proof-of-concept-development",
+            "requirement-changes",
+            "stakeholder-communication"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "proof-of-concept-development",
+          "title": "Proof-of-concept development",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): build the smallest real test of the riskiest assumption, judged against success criteria written down before you start.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "scope-definition",
+            "solution-feasibility",
+            "technical-demonstrations",
+            "stakeholder-communication"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "technical-demonstrations",
+          "title": "Technical demonstrations",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): Show working software so the customer can judge it, and turn the session into decisions and feedback.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "proof-of-concept-development",
+            "stakeholder-communication",
+            "customer-feedback",
+            "requirement-changes"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "stakeholder-communication",
+          "title": "Stakeholder communication",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): Keep every stakeholder informed in the language they need, including when the news is bad.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "technical-demonstrations",
+            "requirement-changes",
+            "customer-feedback",
+            "technical-documentation"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "requirement-changes",
+          "title": "Requirement changes",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): Handle new or changed requests with options and a decision, without losing control of scope or trust.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "scope-definition",
+            "estimation-and-prioritization",
+            "stakeholder-communication",
+            "customer-feedback"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "customer-feedback",
+          "title": "Customer feedback",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): Collect, sort, prioritise and respond to what customers tell you, then close the loop.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "technical-demonstrations",
+            "requirement-changes",
+            "stakeholder-communication",
+            "measuring-business-outcomes"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "technical-documentation",
+          "title": "Technical documentation",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): write the guides the customer team needs to run, debug and change the system after you leave.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "knowledge-transfer",
+            "production-handover",
+            "architecture-proposals",
+            "requirement-changes"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "knowledge-transfer",
+          "title": "Knowledge transfer",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): plan and run the process that makes the customer team able to own, operate and extend the solution.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "technical-documentation",
+            "production-handover",
+            "stakeholder-communication",
+            "customer-feedback"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "production-handover",
+          "title": "Production handover",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): move a live system to the team that will run it, with owned monitoring, access, runbooks and a defined hypercare exit.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "knowledge-transfer",
+            "technical-documentation",
+            "runbooks",
+            "customer-incident-communication"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "measuring-business-outcomes",
+          "title": "Measuring business outcomes",
+          "level": "advanced",
+          "description": "Phase 15 (Customer discovery): prove the solution helped, using a baseline, a few metrics the customer cares about and honest attribution.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "identifying-business-pain-points",
+            "customer-feedback",
+            "stakeholder-communication",
+            "customer-discovery"
+          ],
+          "file": "phase-15"
+        },
+        {
+          "id": "browser-rendering-lifecycle",
+          "title": "Browser rendering lifecycle",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): the pipeline that turns HTML, CSS and JavaScript into pixels, which changes are cheap or expensive, and how to find jank.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "dom-and-event-loop",
+            "frontend-performance",
+            "accessibility",
+            "responsive-design"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "dom-and-event-loop",
+          "title": "DOM and event loop",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): how the live page tree and JavaScript's single-threaded event loop decide when your code and the UI run.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "browser-rendering-lifecycle",
+            "frontend-performance",
+            "real-time-ui-updates",
+            "websocket-clients"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "react-advanced-concepts",
+          "title": "React advanced concepts",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): the React ideas behind most real bugs: rendering, effects, stale closures, keys, memoization and avoiding extra renders.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "state-management",
+            "error-boundaries",
+            "frontend-performance",
+            "frontend-testing",
+            "form-architecture"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "angular-advanced-concepts",
+          "title": "Angular advanced concepts",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): dependency injection, change detection, signals and RxJS in Angular apps, and the leaks and perf traps around them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "state-management",
+            "frontend-performance",
+            "frontend-testing",
+            "real-time-ui-updates",
+            "react-advanced-concepts"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "state-management",
+          "title": "State management",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): deciding where each piece of data lives (local, shared, server or URL) and keeping one source of truth.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "react-advanced-concepts",
+            "angular-advanced-concepts",
+            "api-integration-patterns",
+            "form-architecture",
+            "frontend-testing"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "api-integration-patterns",
+          "title": "API integration patterns",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): calling backend APIs from the browser safely, with loading, errors, timeouts, retries and cancellation.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "state-management",
+            "authentication-flows",
+            "real-time-ui-updates",
+            "error-boundaries",
+            "frontend-testing"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "authentication-flows",
+          "title": "Authentication flows",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): how a browser app signs users in, keeps the session safe and handles expiry and refresh.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "api-integration-patterns",
+            "state-management",
+            "real-time-ui-updates",
+            "websocket-clients",
+            "error-boundaries"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "real-time-ui-updates",
+          "title": "Real-time UI updates",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): choosing between polling, server-sent events and WebSockets to keep a screen fresh, and recovering when the connection drops.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "websocket-clients",
+            "api-integration-patterns",
+            "state-management",
+            "authentication-flows",
+            "frontend-performance"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "websocket-clients",
+          "title": "WebSocket clients",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): writing a WebSocket client that reconnects with backoff, survives bad, duplicate and missed messages, and cleans up.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "real-time-ui-updates",
+            "api-integration-patterns",
+            "browser-rendering-lifecycle",
+            "error-boundaries"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "frontend-performance",
+          "title": "Frontend performance",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): making pages load fast and feel responsive by measuring first, then fixing the biggest cost.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "browser-rendering-lifecycle",
+            "dom-and-event-loop",
+            "react-advanced-concepts",
+            "responsive-design"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "accessibility",
+          "title": "Accessibility",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): building UIs that work with keyboards, screen readers and low vision, and checking it automatically.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "form-architecture",
+            "design-systems",
+            "frontend-testing",
+            "responsive-design"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "error-boundaries",
+          "title": "Error boundaries",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): stopping one broken component from blanking the whole screen, and reporting what broke.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "react-advanced-concepts",
+            "frontend-testing",
+            "state-management",
+            "websocket-clients"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "form-architecture",
+          "title": "Form architecture",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): structuring forms with validation, error messages, state and safe, retry-friendly submission.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "accessibility",
+            "api-integration-patterns",
+            "error-boundaries",
+            "frontend-testing"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "data-visualization",
+          "title": "Data visualization",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): choosing the right chart and building readable, honest, accessible charts for customers.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "accessibility",
+            "frontend-performance",
+            "responsive-design",
+            "admin-and-configuration-dashboards"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "responsive-design",
+          "title": "Responsive design",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): making layouts that work from a phone to a wide monitor, including touch, zoom and long content.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "browser-rendering-lifecycle",
+            "accessibility",
+            "frontend-performance",
+            "design-systems"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "frontend-testing",
+          "title": "Frontend testing",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): testing UI behavior at the right level (unit, component, end-to-end) and keeping tests from flaking.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "form-architecture",
+            "accessibility",
+            "api-integration-patterns",
+            "responsive-design"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "design-systems",
+          "title": "Design systems",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): a shared kit of tokens, components and rules so products look and work consistently, and can be re-themed per customer.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "accessibility",
+            "responsive-design",
+            "frontend-testing",
+            "developer-experience"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "admin-and-configuration-dashboards",
+          "title": "Admin and configuration dashboards",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): safe internal screens where operators change settings and manage customer data, with roles, validation, audit logs and conflict handling.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "authentication-flows",
+            "form-architecture",
+            "data-visualization",
+            "design-systems"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "developer-experience",
+          "title": "Developer experience",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): making a codebase quick to set up, run, test and change, so the customer's team can inherit it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "frontend-testing",
+            "design-systems",
+            "frontend-performance",
+            "api-integration-patterns"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "user-experience-for-ai-applications",
+          "title": "User experience for AI applications",
+          "level": "advanced",
+          "description": "Phase 16 (Frontend): designing screens for AI features that are slow, variable and sometimes wrong: streaming, stop and retry, sources and safe actions.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "real-time-ui-updates",
+            "websocket-clients",
+            "error-boundaries",
+            "accessibility"
+          ],
+          "file": "phase-16"
+        },
+        {
+          "id": "production-release-management",
+          "title": "Production release management",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): shipping changes to customers in a controlled, repeatable and reversible way.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "zero-downtime-deployments",
+            "canary-releases",
+            "blue-green-deployments",
+            "incident-response",
+            "runbooks"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "backward-compatibility",
+          "title": "Backward compatibility",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): changing a system without breaking the clients that already depend on it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "database-migration-safety",
+            "zero-downtime-deployments",
+            "production-release-management",
+            "long-term-maintenance"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "zero-downtime-deployments",
+          "title": "Zero-downtime deployments",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): updating a running service without users noticing an outage, from rolling updates and health checks to draining and version skew.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "blue-green-deployments",
+            "canary-releases",
+            "backward-compatibility",
+            "database-migration-safety",
+            "production-release-management"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "database-migration-safety",
+          "title": "Database migration safety",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): changing database schemas and data without losing rows, blocking the app, or breaking the running version.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "backward-compatibility",
+            "zero-downtime-deployments",
+            "backup-verification",
+            "production-release-management",
+            "disaster-recovery"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "blue-green-deployments",
+          "title": "Blue-green deployments",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): running two identical environments and switching traffic between them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "canary-releases",
+            "zero-downtime-deployments",
+            "database-migration-safety",
+            "production-release-management",
+            "backward-compatibility"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "canary-releases",
+          "title": "Canary releases",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): sending a new version to a small share of traffic first to catch problems early.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "blue-green-deployments",
+            "production-release-management",
+            "zero-downtime-deployments",
+            "slos-and-slis",
+            "incident-response"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "incident-response",
+          "title": "Incident response",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): a calm, structured way to detect, declare, mitigate, communicate and learn from production outages.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "root-cause-analysis",
+            "customer-incident-communication",
+            "on-call-fundamentals",
+            "runbooks",
+            "production-debugging"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "root-cause-analysis",
+          "title": "Root cause analysis",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): finding why an incident really happened, blamelessly, so the fixes prevent a repeat.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "incident-response",
+            "production-debugging",
+            "runbooks",
+            "slos-and-slis",
+            "customer-incident-communication"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "slos-and-slis",
+          "title": "SLOs and SLIs",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): defining service quality as measurable indicators, targets and error budgets that guide engineering decisions.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "availability-and-reliability",
+            "incident-response",
+            "canary-releases",
+            "disaster-recovery",
+            "root-cause-analysis"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "availability-and-reliability",
+          "title": "Availability and reliability",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): keeping a system up and behaving correctly, even when parts fail.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "slos-and-slis",
+            "incident-response",
+            "disaster-recovery",
+            "zero-downtime-deployments",
+            "production-debugging"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "disaster-recovery",
+          "title": "Disaster recovery",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): the plan and practice for bringing a system back after a major failure.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "backup-verification",
+            "availability-and-reliability",
+            "runbooks",
+            "incident-response",
+            "slos-and-slis"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "backup-verification",
+          "title": "Backup verification",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): proving that backups can really be restored before you need them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "disaster-recovery",
+            "runbooks",
+            "production-handover",
+            "availability-and-reliability",
+            "long-term-maintenance"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "performance-optimization",
+          "title": "Performance optimization",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): finding and fixing the real bottleneck in a slow production system.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "resource-utilization",
+            "production-debugging",
+            "slos-and-slis",
+            "non-functional-requirements",
+            "cloud-cost-management"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "resource-utilization",
+          "title": "Resource utilization",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): read CPU, memory, disk and network signals to size systems, find leaks and act before users notice.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "performance-optimization",
+            "cloud-cost-management",
+            "slos-and-slis",
+            "production-debugging"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "cloud-cost-management",
+          "title": "Cloud cost management",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): trace the cloud bill to owners, remove waste, and stop surprise spikes without hurting reliability.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "resource-utilization",
+            "performance-optimization",
+            "availability-and-reliability",
+            "long-term-maintenance"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "production-debugging",
+          "title": "Production debugging",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): find the cause of a live problem from logs, metrics and traces, without making the incident worse.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "incident-response",
+            "root-cause-analysis",
+            "runbooks",
+            "resource-utilization"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "runbooks",
+          "title": "Runbooks",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): written, step-by-step guides for handling known alerts and operational tasks, and how to keep them trustworthy.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "on-call-fundamentals",
+            "incident-response",
+            "customer-incident-communication",
+            "production-debugging",
+            "long-term-maintenance"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "on-call-fundamentals",
+          "title": "On-call fundamentals",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): carry the pager sustainably with clear alerts, escalation paths and a calm routine for when it rings.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "incident-response",
+            "runbooks",
+            "slos-and-slis",
+            "customer-incident-communication",
+            "production-debugging"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "customer-incident-communication",
+          "title": "Customer incident communication",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): telling customers what is happening during and after an outage, with a fixed update shape, a cadence you keep, and no guessing.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "incident-response",
+            "root-cause-analysis",
+            "runbooks",
+            "on-call-fundamentals",
+            "slos-and-slis"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "long-term-maintenance",
+          "title": "Long-term maintenance",
+          "level": "advanced",
+          "description": "Phase 17 (Production operations): keeping a delivered system healthy, secure and understandable for years, with clear owners, expiry tracking and a scheduled upkeep rhythm.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "runbooks",
+            "on-call-fundamentals",
+            "incident-response",
+            "customer-incident-communication"
+          ],
+          "file": "phase-17"
+        },
+        {
+          "id": "writing-technical-design-documents",
+          "title": "Writing technical design documents",
+          "level": "advanced",
+          "description": "Technical leadership: writing a short design doc that gets agreement before you build.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "architecture-reviews",
+            "technical-decision-making",
+            "communicating-trade-offs",
+            "risk-assessment"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "architecture-reviews",
+          "title": "Architecture reviews",
+          "level": "advanced",
+          "description": "Technical leadership: running or joining a review of a system design to find problems early and agree on next steps.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "writing-technical-design-documents",
+            "risk-assessment",
+            "technical-decision-making",
+            "code-reviews"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "code-reviews",
+          "title": "Code reviews",
+          "level": "advanced",
+          "description": "Technical leadership: reviewing code for correctness and clarity, and giving feedback people can act on.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "architecture-reviews",
+            "technical-mentoring",
+            "managing-technical-debt",
+            "owning-outcomes-rather-than-tasks"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "technical-decision-making",
+          "title": "Technical decision-making",
+          "level": "advanced",
+          "description": "Technical leadership: choosing between options with clear criteria and recording the decision.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "writing-technical-design-documents",
+            "communicating-trade-offs",
+            "knowing-when-not-to-use-ai",
+            "managing-technical-debt",
+            "risk-assessment"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "communicating-trade-offs",
+          "title": "Communicating trade-offs",
+          "level": "advanced",
+          "description": "Technical leadership: explaining options, costs and risks so non-technical people can decide.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "technical-decision-making",
+            "writing-technical-design-documents",
+            "risk-assessment",
+            "managing-competing-priorities"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "managing-technical-debt",
+          "title": "Managing technical debt",
+          "level": "advanced",
+          "description": "Technical leadership: deciding which shortcuts to repay, when, and how to explain the cost.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "balancing-delivery-speed-and-reliability",
+            "code-reviews",
+            "risk-assessment",
+            "managing-competing-priorities"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "breaking-down-ambiguous-problems",
+          "title": "Breaking down ambiguous problems",
+          "level": "advanced",
+          "description": "Technical leadership: turning a vague request into clear questions, small steps and a first deliverable.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "project-planning",
+            "risk-assessment",
+            "communicating-trade-offs",
+            "managing-competing-priorities"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "project-planning",
+          "title": "Project planning",
+          "level": "advanced",
+          "description": "Technical leadership: turning scope into milestones, estimates and a plan you can track.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "breaking-down-ambiguous-problems",
+            "risk-assessment",
+            "managing-competing-priorities",
+            "communicating-trade-offs"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "risk-assessment",
+          "title": "Risk assessment",
+          "level": "advanced",
+          "description": "Technical leadership: finding what could go wrong, rating it and deciding what to do about it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "project-planning",
+            "technical-decision-making",
+            "balancing-delivery-speed-and-reliability",
+            "managing-technical-debt"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "technical-mentoring",
+          "title": "Technical mentoring",
+          "level": "advanced",
+          "description": "Technical leadership: helping others grow through guidance, questions and feedback without doing their work for them.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "code-reviews",
+            "explaining-complex-systems-simply",
+            "owning-outcomes-rather-than-tasks",
+            "cross-functional-collaboration"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "cross-functional-collaboration",
+          "title": "Cross-functional collaboration",
+          "level": "advanced",
+          "description": "Technical leadership: working well with product, design, sales, support and the customer's teams.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "communicating-trade-offs",
+            "project-planning",
+            "managing-competing-priorities",
+            "technical-decision-making",
+            "explaining-complex-systems-simply"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "managing-competing-priorities",
+          "title": "Managing competing priorities",
+          "level": "advanced",
+          "description": "Technical leadership: deciding what to do first when many people want different things at once.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "project-planning",
+            "cross-functional-collaboration",
+            "communicating-trade-offs",
+            "balancing-delivery-speed-and-reliability",
+            "owning-outcomes-rather-than-tasks"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "explaining-complex-systems-simply",
+          "title": "Explaining complex systems simply",
+          "level": "advanced",
+          "description": "Phase 18 (Technical leadership): making a technical system understandable to any audience without lying about it.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "communicating-trade-offs",
+            "technical-mentoring",
+            "cross-functional-collaboration"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "building-reusable-solutions",
+          "title": "Building reusable solutions",
+          "level": "advanced",
+          "description": "Phase 18 (Technical leadership): turning one customer's work into something others can reuse, without over-engineering.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "technical-decision-making",
+            "managing-technical-debt",
+            "writing-technical-design-documents"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "knowing-when-not-to-use-ai",
+          "title": "Knowing when not to use AI",
+          "level": "advanced",
+          "description": "Phase 18 (Technical leadership): spotting problems where rules, search or a normal program beat an LLM.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "technical-decision-making",
+            "knowing-when-not-to-use-microservices",
+            "communicating-trade-offs",
+            "risk-assessment"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "knowing-when-not-to-use-microservices",
+          "title": "Knowing when not to use microservices",
+          "level": "advanced",
+          "description": "Phase 18 (Technical leadership): why a simple single application is often the right start, and when splitting up pays off.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "technical-decision-making",
+            "knowing-when-not-to-use-ai",
+            "architecture-reviews",
+            "managing-technical-debt"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "balancing-delivery-speed-and-reliability",
+          "title": "Balancing delivery speed and reliability",
+          "level": "advanced",
+          "description": "Technical leadership: shipping quickly while keeping things safe, by choosing where to be careful.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "risk-assessment",
+            "technical-decision-making",
+            "communicating-trade-offs",
+            "managing-technical-debt"
+          ],
+          "file": "phase-18"
+        },
+        {
+          "id": "owning-outcomes-rather-than-tasks",
+          "title": "Owning outcomes rather than tasks",
+          "level": "advanced",
+          "description": "Technical leadership: caring whether the customer's problem is solved, not only whether your tickets are closed.",
+          "prerequisites": [],
+          "relatedTopics": [
+            "project-planning",
+            "cross-functional-collaboration",
+            "managing-competing-priorities",
+            "communicating-trade-offs"
+          ],
+          "file": "phase-18"
+        }
+      ]
     }
   ],
   "problems": [

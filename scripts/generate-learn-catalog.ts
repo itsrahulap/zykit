@@ -9,6 +9,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { subjects } from '../src/learn/content/index.ts';
+import { forwardDeployedEngineerTopicFiles } from '../src/learn/content/forward-deployed-engineer/index.ts';
 import { caseStudies } from '../src/learn/content/case-studies/index.ts';
 import type { Problem } from '../src/learn/types/problem.ts';
 
@@ -40,6 +41,7 @@ async function caseStudyFiles() {
   return byId;
 }
 
+const SEARCH_TEXT_LIMIT = 500;
 const clean = (s: string) => s.replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
 
 async function main() {
@@ -57,6 +59,7 @@ async function main() {
         description: t.description,
         prerequisites: t.prerequisites ?? [],
         relatedTopics: t.relatedTopics,
+        ...(s.id === 'forward-deployed-engineer' ? { file: forwardDeployedEngineerTopicFiles[t.id] } : {}),
       })),
     })),
     problems: files.flatMap(({ file, problems }) =>
@@ -80,7 +83,7 @@ async function main() {
         id: t.id,
         title: t.title,
         description: t.description,
-        text: clean([t.title, t.description, ...(t.keywords ?? []), t.explanation].join(' ')).toLowerCase(),
+        text: clean([t.title, t.description, ...(t.keywords ?? []), t.explanation.slice(0, SEARCH_TEXT_LIMIT)].join(' ')).toLowerCase(),
       })),
     ),
     ...files.flatMap(({ problems }) =>

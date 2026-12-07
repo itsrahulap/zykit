@@ -13,7 +13,8 @@ export type SubjectId =
   | "software-architecture"
   | "aws"
   | "ai-engineering"
-  | "programming-fundamentals";
+  | "programming-fundamentals"
+  | "forward-deployed-engineer";
 
 export type TopicLevel = "beginner" | "intermediate" | "advanced";
 

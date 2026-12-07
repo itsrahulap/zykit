@@ -10,6 +10,7 @@ import { softwareArchitectureSubject } from "./software-architecture";
 import { awsSubject } from "./aws";
 import { aiEngineeringSubject } from "./ai-engineering";
 import { programmingFundamentalsSubject } from "./programming-fundamentals";
+import { forwardDeployedEngineerSubject } from "./forward-deployed-engineer";
 
 export const subjects: Subject[] = [
   programmingFundamentalsSubject,
@@ -23,6 +24,7 @@ export const subjects: Subject[] = [
   softwareArchitectureSubject,
   awsSubject,
   aiEngineeringSubject,
+  forwardDeployedEngineerSubject,
 ];
 
 const subjectsById: Record<SubjectId, Subject> = {
@@ -37,6 +39,7 @@ const subjectsById: Record<SubjectId, Subject> = {
   aws: awsSubject,
   "ai-engineering": aiEngineeringSubject,
   "programming-fundamentals": programmingFundamentalsSubject,
+  "forward-deployed-engineer": forwardDeployedEngineerSubject,
 };
 
 export function getSubject(id: string): Subject | undefined {
@@ -91,4 +94,5 @@ export {
   softwareArchitectureSubject,
   awsSubject,
   aiEngineeringSubject,
+  forwardDeployedEngineerSubject,
 };
