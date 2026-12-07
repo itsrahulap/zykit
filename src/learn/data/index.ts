@@ -77,6 +77,7 @@ const subjectModules: Record<SubjectId, () => Promise<Subject>> = {
   aws: () => import('../content/aws').then((m) => m.awsSubject),
   'ai-engineering': () => import('../content/ai-engineering').then((m) => m.aiEngineeringSubject),
   'programming-fundamentals': () => import('../content/programming-fundamentals').then((m) => m.programmingFundamentalsSubject),
+  'forward-deployed-engineer': () => import('../content/forward-deployed-engineer').then((m) => m.forwardDeployedEngineerSubject),
 };
 
 const problemModules = import.meta.glob<Record<string, unknown>>(['../content/problems/*.ts', '!**/index.ts', '!**/categories.ts']);
