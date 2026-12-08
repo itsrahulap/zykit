@@ -5,7 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useDocumentMeta } from '../../shared/hooks/useDocumentMeta';
 import { Segmented } from '../../shared/ui/tool';
-import { Badge, Icon } from '../../shared/ui/ui';
+import { Badge, Icon, type IconName } from '../../shared/ui/ui';
 import { CodeExampleBlock } from '../components/CodeExampleBlock';
 import { Diagram } from '../components/Diagram';
 import { LearnBreadcrumb } from '../components/LearnBreadcrumb';
@@ -79,12 +79,34 @@ interface SectionDef {
   title: string;
 }
 
+const SECTION_STYLE: Record<string, { icon: IconName; chip: string }> = {
+  'what-is-it': { icon: 'book', chip: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300' },
+  'explain-like-im-10': { icon: 'lightbulb', chip: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
+  examples: { icon: 'code', chip: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' },
+  'how-it-works': { icon: 'layers', chip: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' },
+  'why-it-exists': { icon: 'puzzle', chip: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300' },
+  'when-to-use': { icon: 'check', chip: 'bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300' },
+  'common-mistakes': { icon: 'warn', chip: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' },
+  practice: { icon: 'play', chip: 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300' },
+  'practice-problems': { icon: 'braces', chip: 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300' },
+  'real-world-examples': { icon: 'building', chip: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300' },
+  'try-it-in-a-tool': { icon: 'sparkle', chip: 'bg-lime-100 text-lime-700 dark:bg-lime-500/15 dark:text-lime-300' },
+  'interview-questions': { icon: 'chart', chip: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' },
+  'related-topics': { icon: 'link', chip: 'bg-slate-200 text-slate-700 dark:bg-slate-700/50 dark:text-slate-300' },
+};
+
 function Section({ id, title, children }: SectionDef & { children: ReactNode }) {
+  const style = SECTION_STYLE[id] ?? SECTION_STYLE['related-topics'];
   return (
     <section aria-labelledby={id} className="scroll-mt-6">
-      <h2 id={id} className="mb-4 scroll-mt-6 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-        {title}
-      </h2>
+      <div className="mb-5 flex items-center gap-3">
+        <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${style.chip}`}>
+          <Icon name={style.icon} className="h-5 w-5" />
+        </span>
+        <h2 id={id} className="scroll-mt-6 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          {title}
+        </h2>
+      </div>
       {children}
     </section>
   );
@@ -133,15 +155,15 @@ function TopicView({ subject, topic }: { subject: SubjectMeta; topic: Topic }) {
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_11rem] xl:gap-10">
       <article className="min-w-0 space-y-12">
-        <header className="space-y-5">
+        <header className="space-y-5 rounded-3xl border border-emerald-200/70 bg-linear-to-br from-emerald-50 via-sky-50 to-violet-50 p-5 sm:p-8 dark:border-slate-800 dark:from-emerald-950/60 dark:via-slate-900 dark:to-violet-950/40">
           <LearnBreadcrumb trail={[{ label: subject.title, to: subjectPath(subject.id) }, { label: topic.title }]} />
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <LevelBadge level={topic.level} />
               <span className="eyebrow text-slate-500 dark:text-slate-400">{subject.title}</span>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-balance text-slate-900 sm:text-4xl dark:text-white">{topic.title}</h1>
-            <p className="max-w-2xl text-lg text-slate-600 dark:text-slate-400">
+            <h1 className="text-4xl font-extrabold tracking-tight text-balance text-slate-900 sm:text-5xl dark:text-white">{topic.title}</h1>
+            <p className="max-w-2xl text-lg leading-relaxed text-slate-700 sm:text-xl dark:text-slate-300">
               <InlineText text={topic.description} />
             </p>
           </div>
@@ -182,7 +204,7 @@ function TopicView({ subject, topic }: { subject: SubjectMeta; topic: Topic }) {
 
         {topic.analogy && (
           <Section {...def('explain-like-im-10')}>
-            <div className="flex gap-4 rounded-3xl border border-amber-200 bg-amber-50 p-5 sm:p-6 dark:border-amber-900/60 dark:bg-amber-950/30">
+            <div className="flex gap-4 rounded-3xl border-2 border-amber-300 bg-linear-to-br from-amber-50 to-orange-50 p-5 shadow-sm sm:p-6 dark:border-amber-700/50 dark:from-amber-950/40 dark:to-orange-950/30">
               <Icon name="lightbulb" className="mt-0.5 h-6 w-6 shrink-0 text-amber-600 dark:text-amber-400" />
               <p className="font-serif text-lg italic leading-relaxed text-slate-800 dark:text-amber-50">
                 <InlineText text={topic.analogy} />
@@ -219,13 +241,13 @@ function TopicView({ subject, topic }: { subject: SubjectMeta; topic: Topic }) {
         {(topic.whenToUse || topic.whenNotToUse) && (
           <Section {...def('when-to-use')}>
             <div className="grid gap-4 md:grid-cols-2">
-              <div className={`${cardClass} p-5`}>
+              <div className="rounded-3xl border border-emerald-200 border-t-4 border-t-emerald-500 bg-emerald-50/60 p-5 dark:border-emerald-900/60 dark:border-t-emerald-500 dark:bg-emerald-950/20">
                 <h3 className="mb-3 flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-300">
                   <Icon name="check" className="h-5 w-5" /> When to use it
                 </h3>
                 <RichText text={topic.whenToUse} className="text-[15px]" />
               </div>
-              <div className={`${cardClass} p-5`}>
+              <div className="rounded-3xl border border-rose-200 border-t-4 border-t-rose-500 bg-rose-50/60 p-5 dark:border-rose-900/60 dark:border-t-rose-500 dark:bg-rose-950/20">
                 <h3 className="mb-3 flex items-center gap-2 font-semibold text-red-800 dark:text-red-300">
                   <Icon name="x" className="h-5 w-5" /> When not to use it
                 </h3>
@@ -239,8 +261,8 @@ function TopicView({ subject, topic }: { subject: SubjectMeta; topic: Topic }) {
           <Section {...def('common-mistakes')}>
             <ul className="space-y-3">
               {topic.commonMistakes.map((m, i) => (
-                <li key={i} className="flex gap-3 leading-relaxed text-slate-700 dark:text-slate-300">
-                  <Icon name="warn" className="mt-1 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <li key={i} className="flex gap-3 rounded-2xl border border-rose-200 border-l-4 border-l-rose-400 bg-rose-50/50 p-4 leading-relaxed text-slate-700 dark:border-rose-900/50 dark:border-l-rose-500 dark:bg-rose-950/20 dark:text-slate-300">
+                  <Icon name="warn" className="mt-1 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                   <span className="min-w-0">
                     <InlineText text={m} />
                   </span>
@@ -254,7 +276,7 @@ function TopicView({ subject, topic }: { subject: SubjectMeta; topic: Topic }) {
           <Section {...def('practice')}>
             <ol className="space-y-3">
               {topic.exercises.map((ex, i) => (
-                <li key={i} className={`${cardClass} flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:gap-4`}>
+                <li key={i} className={`${cardClass} flex flex-col gap-2 border-l-4 border-l-orange-400 p-4 sm:flex-row sm:items-start sm:gap-4`}>
                   <span className="flex shrink-0 items-center gap-2">
                     <span className="text-sm font-semibold tabular-nums text-slate-500 dark:text-slate-400">{i + 1}.</span>
                     <DifficultyBadge difficulty={ex.difficulty} />
@@ -318,7 +340,7 @@ function TopicView({ subject, topic }: { subject: SubjectMeta; topic: Topic }) {
           <Section {...def('interview-questions')}>
             <div className="space-y-3">
               {topic.interviewQuestions.map((q, i) => (
-                <details key={i} className={`${cardClass} group overflow-hidden`}>
+                <details key={i} className={`${cardClass} group overflow-hidden border-l-4 border-l-indigo-400 open:shadow-md open:shadow-indigo-500/10`}>
                   <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 font-semibold text-slate-900 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/40 pointer-coarse:min-h-11 dark:text-white dark:hover:bg-slate-800/60 [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0">
                       <InlineText text={q.question} />
