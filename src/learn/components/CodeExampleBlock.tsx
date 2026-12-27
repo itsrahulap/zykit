@@ -26,7 +26,11 @@ export interface CodeExampleBlockProps {
 const TIME_LIMIT_MS = 5000;
 
 const smallButton =
-  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium pointer-coarse:min-h-11 text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800';
+  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium pointer-coarse:min-h-11 text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800'
+const runButton =
+  'inline-flex items-center gap-1.5 rounded-lg bg-green-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-green-300 pointer-coarse:min-h-11'
+const ghostOnDark =
+  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium pointer-coarse:min-h-11 text-slate-300 hover:bg-white/10';
 
 export function CodeExampleBlock({ example, testCases }: CodeExampleBlockProps) {
   const plan = useMemo(() => playgroundPlan(example), [example]);
@@ -37,21 +41,28 @@ export function CodeExampleBlock({ example, testCases }: CodeExampleBlockProps) 
   return (
     <div className="min-w-0 space-y-3">
       {example.title && (
-        <h3 className="font-semibold text-slate-900 dark:text-slate-100">
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
           <InlineText text={example.title} />
         </h3>
       )}
 
-      <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-1.5 sm:px-4 dark:border-slate-800">
-          <span className="eyebrow text-slate-500 dark:text-slate-400">{label}</span>
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-lg shadow-slate-900/10 ring-1 ring-emerald-500/10">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-slate-900 px-3 py-1.5 sm:px-4">
+          <span className="flex items-center gap-3">
+            <span aria-hidden="true" className="flex gap-1.5">
+              <span className="h-3 w-3 rounded-full bg-rose-400" />
+              <span className="h-3 w-3 rounded-full bg-amber-400" />
+              <span className="h-3 w-3 rounded-full bg-green-400" />
+            </span>
+            <span className="rounded-md bg-emerald-400/15 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-300">{label}</span>
+          </span>
           <div className="flex flex-wrap items-center gap-1">
             {plan && !open && (
               <>
-                <button type="button" className={smallButton} onClick={() => setOpen({ autoRun: true })}>
+                <button type="button" className={runButton} onClick={() => setOpen({ autoRun: true })}>
                   <Icon name="play" className="h-4 w-4" /> Run
                 </button>
-                <button type="button" className={smallButton} onClick={() => setOpen({ autoRun: false })}>
+                <button type="button" className={ghostOnDark} onClick={() => setOpen({ autoRun: false })}>
                   <Icon name="code" className="h-4 w-4" /> Edit &amp; run
                 </button>
               </>
@@ -65,7 +76,7 @@ export function CodeExampleBlock({ example, testCases }: CodeExampleBlockProps) 
           <pre
             tabIndex={0}
             aria-label={`${label} code${example.title ? `: ${example.title}` : ''}`}
-            className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/40 sm:text-sm dark:text-slate-300"
+            className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500/40 sm:text-sm"
           >
             <code>{example.code}</code>
           </pre>
@@ -79,8 +90,8 @@ export function CodeExampleBlock({ example, testCases }: CodeExampleBlockProps) 
       )}
 
       {example.walkthrough && example.walkthrough.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-          <p className="eyebrow mb-3 text-slate-500 dark:text-slate-400">Line by line</p>
+        <div className="rounded-2xl border border-sky-200 border-l-4 border-l-sky-400 bg-sky-50/50 p-4 dark:border-sky-900/50 dark:border-l-sky-500 dark:bg-sky-950/20">
+          <p className="eyebrow mb-3 text-sky-700 dark:text-sky-300">Line by line</p>
           <ol className="space-y-3">
             {example.walkthrough.map((step, i) => (
               <li key={i} className="grid gap-1.5 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] sm:gap-4">

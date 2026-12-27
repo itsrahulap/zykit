@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useDocumentMeta } from '../../shared/hooks/useDocumentMeta';
-import { Headline, IconTile } from '../../shared/ui/page';
+import { Headline } from '../../shared/ui/page';
 import { Icon } from '../../shared/ui/ui';
 import { ProgressBar } from '../components/ProgressBar';
 import { StatusBadge } from '../components/status';
-import { cardClass, cardLinkClass, SectionHeading, StatTile } from '../components/learnUi';
+import { cardClass, cardLinkClass, heroClass, SectionHeading, StatTile, toneFor } from '../components/learnUi';
 import { examPath } from '../exams';
 import { awsCloudPractitioner } from '../exams/aws-clf-c02/exam';
 import { caseStudies, caseStudiesPath, getSubjectMeta, getTopicMeta, problemCategories, problems, problemsPath, progressPath, subjectPath, subjects, topicPath } from '../data';
@@ -34,7 +34,7 @@ function ContinueLearning() {
         {items.map(({ subject, topic, subjectId, topicId }) => (
           <li key={`${subjectId}/${topicId}`}>
             <Link to={topicPath(subjectId, topicId)} className={`${cardLinkClass} flex items-center gap-4 p-4`}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${toneFor(subjectId).chip}`}>
                 <Icon name={SUBJECT_ICONS[subject!.id]} className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
@@ -69,9 +69,9 @@ function DueForReview() {
       <SectionHeading id="due-for-review">Due for review</SectionHeading>
       <ul className="grid gap-3 sm:grid-cols-2">
         {items.map(({ key, reason, days, subject, topic, subjectId, topicId }) => (
-          <li key={key} className={`${cardClass} flex items-center gap-3 p-4`}>
+          <li key={key} className={`${cardClass} flex items-center gap-3 border-l-4 border-l-amber-400 p-4`}>
             <Link to={topicPath(subjectId, topicId)} className="flex min-w-0 flex-1 items-center gap-4 rounded-xl pointer-coarse:min-h-11">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${toneFor(subjectId).chip}`}>
                 <Icon name={SUBJECT_ICONS[subject!.id]} className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
@@ -108,10 +108,10 @@ export default function LearnHomePage() {
 
   return (
     <div className="space-y-14">
-      <section className="space-y-5">
+      <section className={`space-y-5 ${heroClass}`}>
         <p className="eyebrow text-emerald-700 dark:text-emerald-400">Learn · Software engineering</p>
         <Headline accent="deeply">Learn once. Understand </Headline>
-        <p className="max-w-2xl text-lg text-slate-600 dark:text-slate-400">
+        <p className="max-w-2xl text-lg leading-relaxed text-slate-700 sm:text-xl dark:text-slate-300">
           Never start from zero again. {totalTopics} plain-language lessons across {subjects.length} subjects, from your first variable to
           distributed systems, each with an analogy, worked examples, common mistakes and interview questions.
         </p>
@@ -132,8 +132,10 @@ export default function LearnHomePage() {
             const pct = completion(s.id, s.topics.map((t) => t.id));
             return (
               <li key={s.id}>
-                <Link to={subjectPath(s.id)} className={`${cardLinkClass} flex h-full flex-col p-6`}>
-                  <IconTile icon={SUBJECT_ICONS[s.id]} />
+                <Link to={subjectPath(s.id)} className={`${cardLinkClass} flex h-full flex-col border-t-4 p-6 hover:-translate-y-0.5 ${toneFor(s.id).bar}`}>
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${toneFor(s.id).chip}`}>
+                    <Icon name={SUBJECT_ICONS[s.id]} className="h-6 w-6" />
+                  </span>
                   <h3 className="mt-4 text-lg font-bold tracking-tight text-slate-900 dark:text-white">{s.title}</h3>
                   <p className="mt-1 flex-1 text-sm text-slate-600 dark:text-slate-400">{s.description}</p>
                   <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
@@ -152,8 +154,10 @@ export default function LearnHomePage() {
         <SectionHeading id="practice">Practice</SectionHeading>
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           <li>
-            <Link to={problemsPath} className={`${cardLinkClass} flex h-full flex-col p-6`}>
-              <IconTile icon="puzzle" />
+            <Link to={problemsPath} className={`${cardLinkClass} flex h-full flex-col border-t-4 p-6 ${toneFor(3).bar}`}>
+              <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${toneFor(3).chip}`}>
+                <Icon name="puzzle" className="h-6 w-6" />
+              </span>
               <h3 className="mt-4 text-lg font-bold tracking-tight text-slate-900 dark:text-white">DSA problems</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {problems.length} problems across {problemCategories.length} patterns, each with hints and solutions from brute force to optimal.
@@ -172,8 +176,10 @@ export default function LearnHomePage() {
             </Link>
           </li>
           <li>
-            <Link to={caseStudiesPath} className={`${cardLinkClass} flex h-full flex-col p-6`}>
-              <IconTile icon="building" />
+            <Link to={caseStudiesPath} className={`${cardLinkClass} flex h-full flex-col border-t-4 p-6 ${toneFor(5).bar}`}>
+              <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${toneFor(5).chip}`}>
+                <Icon name="building" className="h-6 w-6" />
+              </span>
               <h3 className="mt-4 text-lg font-bold tracking-tight text-slate-900 dark:text-white">System design case studies</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {caseStudies.length} worked walkthroughs: requirements, capacity estimates, APIs, data models, deep dives and trade-offs.
@@ -184,8 +190,10 @@ export default function LearnHomePage() {
             </Link>
           </li>
           <li>
-            <Link to={examPath(awsCloudPractitioner.id)} className={`${cardLinkClass} flex h-full flex-col p-6`}>
-              <IconTile icon="check" />
+            <Link to={examPath(awsCloudPractitioner.id)} className={`${cardLinkClass} flex h-full flex-col border-t-4 p-6 ${toneFor(6).bar}`}>
+              <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${toneFor(6).chip}`}>
+                <Icon name="check" className="h-6 w-6" />
+              </span>
               <h3 className="mt-4 text-lg font-bold tracking-tight text-slate-900 dark:text-white">AWS Cloud Practitioner exam</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 Practice questions and timed {awsCloudPractitioner.questionCount}-question mock tests for {awsCloudPractitioner.code}, with an explanation for every answer.
